@@ -255,7 +255,8 @@ Since 0.7.0 the only data sources are Google Flights and Kiwi, both via RapidAPI
 **RapidAPIBaseClient** (base class)
 - Shared `httpx.AsyncClient` instance
 - Automatic `x-rapidapi-key` / `x-rapidapi-host` header injection
-- HTTP 429 triggers a per-host 1-hour backoff
+- HTTP 429 triggers a per-host 1-hour backoff; the 429 body (monthly quota vs. rate limit) is logged
+- Quota exhaustion is surfaced, not hidden: when a search comes back empty and a source it used is backing off, `raise_if_quota_exhausted()` raises `QuotaExceededError`. The API returns 503 `{"detail": <localized>, "code": "quota_exceeded"}` with `Retry-After: 3600`; agent tools (`BaseAgent.run_tool`) return the same message as a tool error so Claude can tell the user. Partial results (one source still working) are returned as usual
 - Graceful error handling: returns empty dict/list on failure
 
 **GoogleFlightsClient** (extends RapidAPIBaseClient) -- primary flight source

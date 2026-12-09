@@ -600,6 +600,7 @@ RapidAPI 免費額度（每月，依回應 header 實測）：Google Flights 110
 
 - Monitor daemon 24/7 常駐運行，Docker `restart: always`
 - RapidAPI 429 自動 backoff（1 小時）
+- 額度用完時，搜尋與比價回傳 503 和在地化提示「資料來源查詢次數已用完，請稍後再試」，不可顯示成「找不到結果」；AI 對話也需告知使用者原因。仍有一個來源可用時，照常回傳該來源的結果
 - Token bucket 速率控制，避免超出 API 配額
 - Bug Fare 偵測即時觸發，不受排程降頻影響
 

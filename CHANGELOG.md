@@ -7,6 +7,13 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 **Versioning**: `MAJOR.MINOR.PATCH` — Minor (new features, API changes) and patch (bug fixes, tests, docs) are bumped by the dev team. Major bumps (1.0.0, 2.0.0, ...) are owner-decided only.
 
+## [0.7.4] - 2026-12-10
+
+### Fixed
+
+- **RapidAPI quota exhaustion**: When the monthly quota ran out, the clients swallowed the 429 and every search returned an empty list, so users saw "no results". Now, when a search comes back empty and a source it used is backing off after a 429, `QuotaExceededError` is raised. Flight, hotel, direct and adventure search and flight compare return HTTP 503 `{"detail": <localized message>, "code": "quota_exceeded"}` with `Retry-After: 3600`. The frontend already shows `detail`. Agent tools return the message as a tool error so Claude tells the user. Partial results from a still-working source are returned as before
+- **429 logging**: Backend and monitor log the 429 response body, which says whether the monthly quota or a rate limit was hit
+
 ## [0.7.3] - 2026-12-10
 
 ### Fixed

@@ -1,26 +1,55 @@
 import { test, expect } from "@playwright/test";
 import { setupAuthenticated } from "./helpers";
 
+/** Build an SSE body in the backend's format (see backend/app/api/v1/chat.py). */
+function sse(events: Array<[string, unknown]>): string {
+  return events
+    .map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+    .join("");
+}
+
 test.describe("Chat page", () => {
   test.beforeEach(async ({ page }) => {
     await setupAuthenticated(page);
   });
 
-  test("shows coming soon message", async ({ page }) => {
-    await page.goto("/chat");
+  test("streams the answer and continues the same conversation", async ({ page }) => {
+    const requests: Array<Record<string, unknown>> = [];
+    await page.route("**/api/chat", async (route) => {
+      requests.push(route.request().postDataJSON());
+      const reply = requests.length === 1 ? "Flights from TPE to NRT start at NT$5,767." : "Osaka too.";
+      await route.fulfill({
+        status: 200,
+        contentType: "text/event-stream",
+        body: sse([
+          ["status", { agents: ["search"] }],
+          ["text", { content: reply }],
+          ["done", { session_id: "session-1" }],
+        ]),
+      });
+    });
 
-    await expect(page.getByText("AI Chat — Coming Soon")).toBeVisible();
-    await expect(
-      page.getByText("Chat feature is temporarily unavailable")
-    ).toBeVisible();
+    await page.goto("/chat");
+    await expect(page.getByText("Travel AI Assistant")).toBeVisible();
+
+    const input = page.getByLabel("Chat message input");
+    await input.fill("Flights from Taipei to Tokyo?");
+    await input.press("Enter");
+
+    await expect(page.getByText("Flights from TPE to NRT start at NT$5,767.")).toBeVisible();
+    // The raw SSE JSON must never reach the chat bubble
+    await expect(page.getByText('{"content"')).toHaveCount(0);
+    expect(requests[0].session_id).toBeUndefined();
+
+    await input.fill("And Osaka?");
+    await input.press("Enter");
+    await expect(page.getByText("Osaka too.")).toBeVisible();
+    expect(requests[1]).toMatchObject({ message: "And Osaka?", session_id: "session-1" });
   });
 
-  test("has link back to home", async ({ page }) => {
-    await page.goto("/chat");
-
-    const backLink = page.getByRole("link", { name: "Back to Home" });
-    await expect(backLink).toBeVisible();
-    await backLink.click();
-    await expect(page).toHaveURL("/");
+  test("is reachable from the header", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Chat" }).first().click();
+    await expect(page).toHaveURL(/\/chat$/);
   });
 });

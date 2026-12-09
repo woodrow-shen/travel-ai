@@ -169,9 +169,21 @@
     }
   },
   "chat": {
-    "title": "AI 对话 — 即将推出",
-    "comingSoon": "对话功能暂时不可用，我们正在配置 AI 供应商。",
-    "backToHome": "返回首页"
+    "title": "AI 对话",
+    "heading": "Travel AI 旅行助理",
+    "intro": "问我航班、酒店、行程规划或旅行建议。",
+    "placeholder": "想去哪里玩？告诉我你的旅行计划……",
+    "inputLabel": "输入消息",
+    "send": "发送",
+    "stop": "停止",
+    "working": "处理中…",
+    "status": {
+      "search": "正在搜索航班和酒店",
+      "price": "正在比较价格",
+      "recommend": "正在挑选推荐",
+      "itinerary": "正在规划行程",
+      "budget": "正在估算预算"
+    }
   },
   "auth": {
     "callback": {

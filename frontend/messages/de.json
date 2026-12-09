@@ -169,9 +169,21 @@
     }
   },
   "chat": {
-    "title": "KI-Chat — Demnächst verfügbar",
-    "comingSoon": "Die Chat-Funktion ist vorübergehend nicht verfügbar, während wir den KI-Anbieter konfigurieren.",
-    "backToHome": "Zurück zur Startseite"
+    "title": "KI-Chat",
+    "heading": "Travel AI Assistent",
+    "intro": "Frag mich zu Flügen, Hotels, Reiseplänen oder Reisetipps.",
+    "placeholder": "Erzähl mir von deinen Reiseplänen...",
+    "inputLabel": "Nachricht eingeben",
+    "send": "Senden",
+    "stop": "Stopp",
+    "working": "Wird bearbeitet…",
+    "status": {
+      "search": "Flüge und Hotels werden gesucht",
+      "price": "Preise werden verglichen",
+      "recommend": "Empfehlungen werden gesucht",
+      "itinerary": "Reiseplan wird erstellt",
+      "budget": "Budget wird geschätzt"
+    }
   },
   "auth": {
     "callback": {

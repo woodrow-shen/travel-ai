@@ -1,19 +1,21 @@
 "use client";
 
 import { useRef, useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useTranslations } from "next-intl";
 import { useChat } from "@/hooks/useChat";
 import { ChatMessage } from "./ChatMessage";
 import { Button } from "@/components/ui/Button";
 
 export function ChatWindow() {
-  const { messages, isStreaming, error, sendMessage, stopStreaming } = useChat();
+  const t = useTranslations("chat");
+  const { messages, isStreaming, error, status, sendMessage, stopStreaming } = useChat();
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, status]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -52,11 +54,9 @@ export function ChatWindow() {
           <div className="flex h-full items-center justify-center">
             <div className="text-center">
               <h2 className="text-xl font-semibold text-[var(--color-foreground)]">
-                Travel AI Assistant
+                {t("heading")}
               </h2>
-              <p className="mt-2 text-[var(--color-muted)]">
-                Ask me about flights, hotels, itineraries, or travel tips.
-              </p>
+              <p className="mt-2 text-[var(--color-muted)]">{t("intro")}</p>
             </div>
           </div>
         ) : (
@@ -64,6 +64,16 @@ export function ChatWindow() {
             {messages.map((msg) => (
               <ChatMessage key={msg.id} message={msg} />
             ))}
+            {isStreaming && (
+              <p
+                role="status"
+                className="animate-pulse text-sm text-[var(--color-muted)]"
+              >
+                {status && status.length > 0
+                  ? status.map((agent) => t(`status.${agent}`)).join(" · ")
+                  : t("working")}
+              </p>
+            )}
           </div>
         )}
         <div ref={messagesEndRef} />
@@ -87,7 +97,7 @@ export function ChatWindow() {
         >
           <div className="flex-1">
             <label htmlFor="chat-input" className="sr-only">
-              Type your message
+              {t("inputLabel")}
             </label>
             <textarea
               ref={textareaRef}
@@ -96,7 +106,7 @@ export function ChatWindow() {
               value={input}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
-              placeholder="Ask me about your travel plans..."
+              placeholder={t("placeholder")}
               className="w-full resize-none rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-2.5 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30"
               disabled={isStreaming}
               aria-label="Chat message input"
@@ -111,7 +121,7 @@ export function ChatWindow() {
               onClick={stopStreaming}
               aria-label="Stop generating response"
             >
-              Stop
+              {t("stop")}
             </Button>
           ) : (
             <Button
@@ -120,7 +130,7 @@ export function ChatWindow() {
               size="md"
               aria-label="Send message"
             >
-              Send
+              {t("send")}
             </Button>
           )}
         </form>

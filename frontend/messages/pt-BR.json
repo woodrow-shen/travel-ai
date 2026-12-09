@@ -169,9 +169,21 @@
     }
   },
   "chat": {
-    "title": "Chat com IA — Em Breve",
-    "comingSoon": "O recurso de chat está temporariamente indisponível enquanto configuramos o provedor de IA.",
-    "backToHome": "Voltar para Início"
+    "title": "Chat IA",
+    "heading": "Assistente Travel AI",
+    "intro": "Pergunte sobre voos, hotéis, roteiros ou dicas de viagem.",
+    "placeholder": "Conte-me seus planos de viagem...",
+    "inputLabel": "Digite sua mensagem",
+    "send": "Enviar",
+    "stop": "Parar",
+    "working": "Processando…",
+    "status": {
+      "search": "Buscando voos e hotéis",
+      "price": "Comparando preços",
+      "recommend": "Buscando recomendações",
+      "itinerary": "Planejando o roteiro",
+      "budget": "Estimando o orçamento"
+    }
   },
   "auth": {
     "callback": {

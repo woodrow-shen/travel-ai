@@ -7,6 +7,10 @@ interface ChatState {
   isStreaming: boolean;
   error: string | null;
   tripId: string | null;
+  /** Server chat session; sent back so Claude sees the earlier turns */
+  sessionId: string | null;
+  /** Specialist agents currently working (from `status` events), or null */
+  status: string[] | null;
 
   addUserMessage: (content: string) => string;
   startAssistantMessage: () => string;
@@ -14,6 +18,8 @@ interface ChatState {
   finishStreaming: () => void;
   setError: (error: string | null) => void;
   setTripId: (tripId: string | null) => void;
+  setSessionId: (sessionId: string | null) => void;
+  setStatus: (status: string[] | null) => void;
   clearMessages: () => void;
 }
 
@@ -22,6 +28,8 @@ export const useChatStore = create<ChatState>((set) => ({
   isStreaming: false,
   error: null,
   tripId: null,
+  sessionId: null,
+  status: null,
 
   addUserMessage: (content) => {
     const id = generateId();
@@ -60,11 +68,15 @@ export const useChatStore = create<ChatState>((set) => ({
       ),
     })),
 
-  finishStreaming: () => set({ isStreaming: false }),
+  finishStreaming: () => set({ isStreaming: false, status: null }),
 
-  setError: (error) => set({ error, isStreaming: false }),
+  setError: (error) => set({ error, isStreaming: false, status: null }),
 
   setTripId: (tripId) => set({ tripId }),
 
-  clearMessages: () => set({ messages: [], error: null }),
+  setSessionId: (sessionId) => set({ sessionId }),
+
+  setStatus: (status) => set({ status }),
+
+  clearMessages: () => set({ messages: [], error: null, sessionId: null, status: null }),
 }));

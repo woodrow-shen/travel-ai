@@ -169,9 +169,21 @@
     }
   },
   "chat": {
-    "title": "AI 채팅 — 곧 출시",
-    "comingSoon": "AI 제공업체 설정 중이므로 채팅 기능을 일시적으로 사용할 수 없습니다.",
-    "backToHome": "홈으로 돌아가기"
+    "title": "AI 채팅",
+    "heading": "Travel AI 어시스턴트",
+    "intro": "항공권, 호텔, 일정, 여행 팁에 대해 물어보세요.",
+    "placeholder": "여행 계획을 알려 주세요...",
+    "inputLabel": "메시지 입력",
+    "send": "보내기",
+    "stop": "중지",
+    "working": "처리 중…",
+    "status": {
+      "search": "항공권과 호텔 검색 중",
+      "price": "가격 비교 중",
+      "recommend": "추천 찾는 중",
+      "itinerary": "일정 계획 중",
+      "budget": "예산 산정 중"
+    }
   },
   "auth": {
     "callback": {

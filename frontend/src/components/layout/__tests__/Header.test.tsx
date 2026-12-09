@@ -125,12 +125,13 @@ describe("Header", () => {
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("marks Chat link as disabled", () => {
+  it("Chat link is enabled and points to /chat", () => {
     render(<Header />);
     const chatLinks = screen.getAllByText("Chat");
-    const disabledChat = chatLinks.find(
-      (link) => link.getAttribute("aria-disabled") === "true"
-    );
-    expect(disabledChat).toBeDefined();
+    expect(chatLinks.length).toBeGreaterThan(0);
+    for (const link of chatLinks) {
+      expect(link).not.toHaveAttribute("aria-disabled", "true");
+      expect(link.closest("a")).toHaveAttribute("href", "/chat");
+    }
   });
 });

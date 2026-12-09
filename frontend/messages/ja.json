@@ -169,9 +169,21 @@
     }
   },
   "chat": {
-    "title": "AIチャット — 近日公開",
-    "comingSoon": "AIプロバイダーの設定中のため、チャット機能は一時的にご利用いただけません。",
-    "backToHome": "ホームに戻る"
+    "title": "AIチャット",
+    "heading": "Travel AI アシスタント",
+    "intro": "航空券、ホテル、旅程、旅のヒントについて聞いてください。",
+    "placeholder": "旅行の予定を教えてください…",
+    "inputLabel": "メッセージを入力",
+    "send": "送信",
+    "stop": "停止",
+    "working": "処理中…",
+    "status": {
+      "search": "航空券とホテルを検索中",
+      "price": "価格を比較中",
+      "recommend": "おすすめを探し中",
+      "itinerary": "旅程を作成中",
+      "budget": "予算を見積もり中"
+    }
   },
   "auth": {
     "callback": {

@@ -169,9 +169,21 @@
     }
   },
   "chat": {
-    "title": "AI Chat — Coming Soon",
-    "comingSoon": "Chat feature is temporarily unavailable while we configure the AI provider.",
-    "backToHome": "Back to Home"
+    "title": "AI Chat",
+    "heading": "Travel AI Assistant",
+    "intro": "Ask me about flights, hotels, itineraries, or travel tips.",
+    "placeholder": "Ask me about your travel plans...",
+    "inputLabel": "Type your message",
+    "send": "Send",
+    "stop": "Stop",
+    "working": "Working…",
+    "status": {
+      "search": "Searching flights and hotels",
+      "price": "Comparing prices",
+      "recommend": "Finding recommendations",
+      "itinerary": "Planning the itinerary",
+      "budget": "Estimating the budget"
+    }
   },
   "auth": {
     "callback": {

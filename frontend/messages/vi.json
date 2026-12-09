@@ -169,9 +169,21 @@
     }
   },
   "chat": {
-    "title": "Tro chuyen AI — Sap ra mat",
-    "comingSoon": "Tinh nang tro chuyen tam thoi khong kha dung trong khi chung toi cau hinh nha cung cap AI.",
-    "backToHome": "Quay lai trang chu"
+    "title": "Trò chuyện AI",
+    "heading": "Trợ lý Travel AI",
+    "intro": "Hỏi tôi về chuyến bay, khách sạn, lịch trình hoặc mẹo du lịch.",
+    "placeholder": "Hãy kể cho tôi kế hoạch du lịch của bạn...",
+    "inputLabel": "Nhập tin nhắn",
+    "send": "Gửi",
+    "stop": "Dừng",
+    "working": "Đang xử lý…",
+    "status": {
+      "search": "Đang tìm chuyến bay và khách sạn",
+      "price": "Đang so sánh giá",
+      "recommend": "Đang tìm gợi ý",
+      "itinerary": "Đang lên lịch trình",
+      "budget": "Đang ước tính ngân sách"
+    }
   },
   "auth": {
     "callback": {

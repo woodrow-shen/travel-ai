@@ -73,7 +73,7 @@ class FlightSegment(BaseModel):
 
 class FlightResult(BaseModel):
     id: str  # stable hash of flight_number+departure_time
-    provider: str  # e.g. "amadeus", "skyscanner", "kiwi"
+    provider: str  # "google_flights" | "kiwi"
     price: float
     currency: str = "TWD"
     outbound_segments: list[FlightSegment]
@@ -159,7 +159,7 @@ def normalized_dict_to_flight_result(d: dict, expires_at: str = "") -> FlightRes
         total_duration_minutes=d.get("duration_minutes", 0),
         stops=d.get("stops", 0),
         booking_url=d.get("booking_url", ""),
-        booking_token=d.get("booking_token", ""),
+        booking_token=d.get("booking_token") or "",  # Google Flights may send null
         expires_at=expires_at or None,
     )
 
@@ -169,7 +169,7 @@ def normalized_dict_to_flight_result(d: dict, expires_at: str = "") -> FlightRes
 
 class HotelResult(BaseModel):
     id: str  # stable hash of name+location
-    provider: str = ""  # "skyscanner" | "kiwi"
+    provider: str = ""  # "kiwi"
     name: str
     address: str = ""
     latitude: float | None = None

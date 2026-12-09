@@ -1,16 +1,22 @@
 from unittest.mock import AsyncMock, patch
 
-import pytest
 from httpx import AsyncClient
 
-from app.config import settings
+# Every external client call is mocked: the RapidAPI free plans allow only
+# ~110-120 requests/month, so tests must never hit the real APIs.
 
-requires_amadeus = pytest.mark.skipif(
-    not settings.AMADEUS_API_KEY, reason="AMADEUS_API_KEY not set"
+
+@patch(
+    "app.services.search_service.KiwiClient.search_flights",
+    new_callable=AsyncMock,
+    return_value=[],
 )
-
-
-async def test_search_flights(client: AsyncClient, auth_headers):
+@patch(
+    "app.services.search_service.GoogleFlightsClient.search_flights",
+    new_callable=AsyncMock,
+    return_value=[],
+)
+async def test_search_flights(mock_gf, mock_kiwi, client: AsyncClient, auth_headers):
     resp = await client.post(
         "/api/v1/search/flights",
         json={
@@ -29,7 +35,12 @@ async def test_search_flights(client: AsyncClient, auth_headers):
     assert data["type"] == "flight"
 
 
-async def test_search_hotels(client: AsyncClient, auth_headers):
+@patch(
+    "app.services.search_service.KiwiClient.geocode",
+    new_callable=AsyncMock,
+    return_value=None,
+)
+async def test_search_hotels(mock_geocode, client: AsyncClient, auth_headers):
     resp = await client.post(
         "/api/v1/search/hotels",
         json={
@@ -59,37 +70,36 @@ async def test_search_direct_requires_premium(client: AsyncClient, auth_headers)
     assert resp.status_code == 403
 
 
-MOCK_AMADEUS_OFFERS = [
+MOCK_GF_DIRECT = [
     {
-        "type": "flight-offer",
-        "source": "GDS",
-        "price": {"grandTotal": "150.00", "currency": "EUR"},
-        "itineraries": [
-            {
-                "duration": "PT3H25M",
-                "segments": [
-                    {
-                        "departure": {"iataCode": "TPE", "at": "2026-04-01T08:00:00"},
-                        "arrival": {"iataCode": "NRT", "at": "2026-04-01T12:25:00"},
-                        "carrierCode": "BR",
-                        "number": "198",
-                        "duration": "PT3H25M",
-                        "numberOfStops": 0,
-                    }
-                ],
-            }
-        ],
+        "airlineCode": "BR",
+        "airlineName": "EVA Air",
+        "departureAirport": "TPE",
+        "arrivalAirport": "NRT",
+        "departureDate": "2026-04-01",
+        "arrivalDate": "2026-04-01",
+        "departureTime": "08:00",
+        "arrivalTime": "12:25",
+        "durationMinutes": 205,
+        "stops": 0,
+        "price": 9800,
+        "segments": [{"flightNumber": "198", "airlineCode": "BR"}],
     }
 ]
 
 
 @patch(
-    "app.services.search_service.AmadeusClient.search_flights",
+    "app.services.search_service.KiwiClient.search_flights",
     new_callable=AsyncMock,
-    return_value=MOCK_AMADEUS_OFFERS,
+    return_value=[],
+)
+@patch(
+    "app.services.search_service.GoogleFlightsClient.search_flights",
+    new_callable=AsyncMock,
+    return_value=MOCK_GF_DIRECT,
 )
 async def test_search_direct_premium_ok(
-    mock_amadeus, client: AsyncClient, premium_auth_headers
+    mock_gf, mock_kiwi, client: AsyncClient, premium_auth_headers
 ):
     resp = await client.post(
         "/api/v1/search/direct",
@@ -103,16 +113,16 @@ async def test_search_direct_premium_ok(
     )
     assert resp.status_code == 200
     data = resp.json()
-    assert "recommendations" in data
-    assert "total_direct_flights" in data
+    assert data["total_direct_flights"] == 1
+    assert data["recommendations"][0]["flight"]["provider"] == "google_flights"
 
 
 @patch(
-    "app.services.search_service.AmadeusClient.search_inspiration",
+    "app.services.search_service.KiwiClient.search_deals",
     new_callable=AsyncMock,
     return_value=[],
 )
-async def test_search_adventure(mock_amadeus, client: AsyncClient, auth_headers):
+async def test_search_adventure(mock_deals, client: AsyncClient, auth_headers):
     resp = await client.post(
         "/api/v1/search/adventure",
         json={
@@ -126,6 +136,7 @@ async def test_search_adventure(mock_amadeus, client: AsyncClient, auth_headers)
     data = resp.json()
     assert "adventures" in data
     assert data["origin"] == "TPE"
+    mock_deals.assert_awaited_once()
 
 
 async def test_search_unauthenticated(client: AsyncClient):
@@ -138,40 +149,3 @@ async def test_search_unauthenticated(client: AsyncClient):
         },
     )
     assert resp.status_code == 401
-
-
-@requires_amadeus
-async def test_search_direct_premium_real_api(client: AsyncClient, premium_auth_headers):
-    """Integration test: hits real Amadeus API. Skipped in CI."""
-    resp = await client.post(
-        "/api/v1/search/direct",
-        json={
-            "origin": "TPE",
-            "destination": "NRT",
-            "date_from": "2026-04-01",
-            "date_to": "2026-04-10",
-        },
-        headers=premium_auth_headers,
-    )
-    assert resp.status_code == 200
-    data = resp.json()
-    assert "recommendations" in data
-    assert "total_direct_flights" in data
-
-
-@requires_amadeus
-async def test_search_adventure_real_api(client: AsyncClient, auth_headers):
-    """Integration test: hits real Amadeus API. Skipped in CI."""
-    resp = await client.post(
-        "/api/v1/search/adventure",
-        json={
-            "origin": "TPE",
-            "date_from": "2026-04-01",
-            "date_to": "2026-04-10",
-        },
-        headers=auth_headers,
-    )
-    assert resp.status_code == 200
-    data = resp.json()
-    assert "adventures" in data
-    assert data["origin"] == "TPE"

@@ -38,14 +38,8 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = ""
     ANTHROPIC_MODEL: str = "claude-sonnet-5-5"
 
-    # Amadeus
-    AMADEUS_API_KEY: str = ""
-    AMADEUS_API_SECRET: str = ""
-    AMADEUS_BASE_URL: str = "https://test.api.amadeus.com"
-
     # RapidAPI
     RAPIDAPI_KEY: str = ""
-    RAPIDAPI_SKYSCANNER_HOST: str = "fly-scraper.p.rapidapi.com"
     RAPIDAPI_KIWI_HOST: str = "flights-scraper-real-time.p.rapidapi.com"
     RAPIDAPI_GOOGLE_FLIGHTS_HOST: str = "google-flights-data.p.rapidapi.com"
 

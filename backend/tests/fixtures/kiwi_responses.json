@@ -1,0 +1,740 @@
+{
+ "autocomplete": {
+  "data": {
+   "metadata": {
+    "firstResultStations": {
+     "edges": [
+      {
+       "node": {
+        "__isPlace": "Station",
+        "__typename": "Station",
+        "id": "Station:airport:NRT",
+        "legacyId": "NRT",
+        "name": "Narita International",
+        "slug": "narita-international-tokyo-japan",
+        "slugEn": "narita-international-tokyo-japan",
+        "gps": {
+         "lat": 35.7647222,
+         "lng": 140.386389
+        },
+        "rank": 14,
+        "type": "AIRPORT",
+        "code": "NRT",
+        "city": {
+         "legacyId": "tokyo_jp",
+         "name": "Tokyo",
+         "slug": "tokyo-japan",
+         "autonomousTerritory": null,
+         "subdivision": {
+          "legacyId": "TK_JP",
+          "name": "Tokyo",
+          "id": "Subdivision:TK_JP"
+         },
+         "country": {
+          "legacyId": "JP",
+          "name": "Japan",
+          "region": {
+           "legacyId": "eastern-asia",
+           "continent": {
+            "legacyId": "asia",
+            "id": "Continent:asia"
+           },
+           "id": "Region:eastern-asia"
+          },
+          "id": "Country:JP"
+         },
+         "id": "City:tokyo_jp"
+        }
+       },
+       "sphericalDistance": {
+        "distance": 63281
+       },
+       "carDirections": null
+      },
+      {
+       "node": {
+        "__isPlace": "Station",
+        "__typename": "Station",
+        "id": "Station:airport:HND",
+        "legacyId": "HND",
+        "name": "Haneda",
+        "slug": "haneda-tokyo-japan",
+        "slugEn": "haneda-tokyo-japan",
+        "gps": {
+         "lat": 35.5522222,
+         "lng": 139.779722
+        },
+        "rank": 40,
+        "type": "AIRPORT",
+        "code": "HND",
+        "city": {
+         "legacyId": "tokyo_jp",
+         "name": "Tokyo",
+         "slug": "tokyo-japan",
+         "autonomousTerritory": null,
+         "subdivision": {
+          "legacyId": "TK_JP",
+          "name": "Tokyo",
+          "id": "Subdivision:TK_JP"
+         },
+         "country": {
+          "legacyId": "JP",
+          "name": "Japan",
+          "region": {
+           "legacyId": "eastern-asia",
+           "continent": {
+            "legacyId": "asia",
+            "id": "Continent:asia"
+           },
+           "id": "Region:eastern-asia"
+          },
+          "id": "Country:JP"
+         },
+         "id": "City:tokyo_jp"
+        }
+       },
+       "sphericalDistance": {
+        "distance": 17216
+       },
+       "carDirections": null
+      }
+     ]
+    }
+   },
+   "edges": [
+    {
+     "__typename": "City",
+     "__isPlace": "City",
+     "id": "City:tokyo_jp",
+     "legacyId": "tokyo_jp",
+     "name": "Tokyo",
+     "slug": "tokyo-japan",
+     "slugEn": "tokyo-japan",
+     "gps": {
+      "lat": 35.689487,
+      "lng": 139.691706
+     },
+     "rank": 9,
+     "code": "TYO",
+     "autonomousTerritory": null,
+     "subdivision": {
+      "legacyId": "TK_JP",
+      "name": "Tokyo",
+      "id": "Subdivision:TK_JP"
+     },
+     "country": {
+      "legacyId": "JP",
+      "name": "Japan",
+      "slugEn": "japan",
+      "region": {
+       "legacyId": "eastern-asia",
+       "continent": {
+        "legacyId": "asia",
+        "id": "Continent:asia"
+       },
+       "id": "Region:eastern-asia"
+      },
+      "id": "Country:JP"
+     },
+     "airportsCount": 2,
+     "groundStationsCount": 0
+    }
+   ]
+  },
+  "status": true,
+  "message": "Success"
+ },
+ "deals": {
+  "status": true,
+  "totalResultCount": 20,
+  "data": {
+   "itineraries": [
+    {
+     "id": "GoodDeal:17121efb51480000bd605444_0|1efb1712515a0000c64168e6_0",
+     "source": {
+      "__typename": "Station",
+      "__isPlace": "Station",
+      "id": "Station:airport:TPE",
+      "legacyId": "TPE",
+      "name": "臺灣桃園國際機場",
+      "slug": "臺灣桃園國際機場-臺北市-台灣",
+      "slugEn": "taiwan-taoyuan-international-taipei-taiwan",
+      "gps": {
+       "lat": 25.0777778,
+       "lng": 121.232778
+      },
+      "rank": 0,
+      "type": "AIRPORT",
+      "code": "TPE",
+      "city": {
+       "legacyId": "taipei_tw",
+       "name": "台北",
+       "slug": "臺北市-台灣",
+       "autonomousTerritory": null,
+       "subdivision": null,
+       "country": {
+        "legacyId": "TW",
+        "name": "台灣",
+        "region": {
+         "legacyId": "eastern-asia",
+         "continent": {
+          "legacyId": "asia",
+          "id": "Continent:asia"
+         },
+         "id": "Region:eastern-asia"
+        },
+        "id": "Country:TW",
+        "slugEn": "taiwan"
+       },
+       "id": "City:taipei_tw",
+       "__isPlace": "City",
+       "__typename": "City",
+       "slugEn": "taipei-taiwan",
+       "gps": {
+        "lat": 25.032963599999995,
+        "lng": 121.56542680000001
+       },
+       "rank": 0,
+       "code": "TPE",
+       "airportsCount": 2,
+       "groundStationsCount": 0
+      }
+     },
+     "destination": {
+      "__typename": "Station",
+      "__isPlace": "Station",
+      "id": "Station:airport:CJU",
+      "legacyId": "CJU",
+      "name": "濟州國際機場",
+      "slug": "濟州國際機場-濟州市-南韓",
+      "slugEn": "jeju-international-jeju-city-south-korea",
+      "gps": {
+       "lat": 33.5113889,
+       "lng": 126.493056
+      },
+      "rank": 25,
+      "type": "AIRPORT",
+      "code": "CJU",
+      "city": {
+       "legacyId": "jeju-city_kr",
+       "name": "濟州",
+       "slug": "濟州市-南韓",
+       "autonomousTerritory": null,
+       "subdivision": null,
+       "country": {
+        "legacyId": "KR",
+        "name": "南韓",
+        "region": {
+         "legacyId": "eastern-asia",
+         "continent": {
+          "legacyId": "asia",
+          "id": "Continent:asia"
+         },
+         "id": "Region:eastern-asia"
+        },
+        "id": "Country:KR",
+        "slugEn": "south-korea"
+       },
+       "id": "City:jeju-city_kr",
+       "__isPlace": "City",
+       "__typename": "City",
+       "slugEn": "jeju-city-south-korea",
+       "gps": {
+        "lat": 33.4996213,
+        "lng": 126.5311884
+       },
+       "rank": 21,
+       "code": "CJU",
+       "airportsCount": 1,
+       "groundStationsCount": 0
+      }
+     },
+     "hasTaT": false,
+     "hasTHC": false,
+     "departureDate": "2026-12-21T02:45:00",
+     "returnDate": "2027-01-08T12:05:00",
+     "price": {
+      "amount": "4577",
+      "formattedValue": "NT$4,577"
+     },
+     "haulType": "SHORT",
+     "discount": null,
+     "pricePerKm": {
+      "formattedValue": "0.06 €"
+     },
+     "dataSource": [
+      "ONE_PER_CITY_CHEAPEST"
+     ],
+     "outboundDepartureDate": {
+      "start": "2026-12-14T00:00:00",
+      "end": "2026-12-28T00:00:00"
+     },
+     "inboundDepartureDate": {
+      "start": "2027-01-01T00:00:00",
+      "end": "2027-01-15T23:59:59"
+     }
+    },
+    {
+     "id": "GoodDeal:14c91337515800004381fb02_0|133714c9515f0000d9bb84f3_0",
+     "source": {
+      "__typename": "Station",
+      "__isPlace": "Station",
+      "id": "Station:airport:RMQ",
+      "legacyId": "RMQ",
+      "name": "臺中清泉崗機場",
+      "slug": "臺中清泉崗機場-臺中市-台灣",
+      "slugEn": "taichung-taichung-taiwan",
+      "gps": {
+       "lat": 24.265,
+       "lng": 120.620833
+      },
+      "rank": 6,
+      "type": "AIRPORT",
+      "code": "RMQ",
+      "city": {
+       "legacyId": "taichung_tw",
+       "name": "台中",
+       "slug": "臺中市-台灣",
+       "autonomousTerritory": null,
+       "subdivision": null,
+       "country": {
+        "legacyId": "TW",
+        "name": "台灣",
+        "region": {
+         "legacyId": "eastern-asia",
+         "continent": {
+          "legacyId": "asia",
+          "id": "Continent:asia"
+         },
+         "id": "Region:eastern-asia"
+        },
+        "id": "Country:TW",
+        "slugEn": "taiwan"
+       },
+       "id": "City:taichung_tw",
+       "__isPlace": "City",
+       "__typename": "City",
+       "slugEn": "taichung-taiwan",
+       "gps": {
+        "lat": 24.1477358,
+        "lng": 120.67364819999999
+       },
+       "rank": 7,
+       "code": "RMQ",
+       "airportsCount": 1,
+       "groundStationsCount": 0
+      }
+     },
+     "destination": {
+      "__typename": "Station",
+      "__isPlace": "Station",
+      "id": "Station:airport:HKG",
+      "legacyId": "HKG",
+      "name": "香港國際機場",
+      "slug": "香港國際機場-tsuen-wan-香港",
+      "slugEn": "hong-kong-international-hong-kong-hong-kong",
+      "gps": {
+       "lat": 22.3088889,
+       "lng": 113.914722
+      },
+      "rank": 8,
+      "type": "AIRPORT",
+      "code": "HKG",
+      "city": {
+       "legacyId": "hong-kong_hk",
+       "name": "香港",
+       "slug": "香港-香港",
+       "autonomousTerritory": null,
+       "subdivision": null,
+       "country": {
+        "legacyId": "HK",
+        "name": "香港",
+        "region": {
+         "legacyId": "eastern-asia",
+         "continent": {
+          "legacyId": "asia",
+          "id": "Continent:asia"
+         },
+         "id": "Region:eastern-asia"
+        },
+        "id": "Country:HK",
+        "slugEn": "hong-kong"
+       },
+       "id": "City:hong-kong_hk",
+       "__isPlace": "City",
+       "__typename": "City",
+       "slugEn": "hong-kong-hong-kong-1",
+       "gps": {
+        "lat": 22.3,
+        "lng": 114.2
+       },
+       "rank": 9,
+       "code": "HKG",
+       "airportsCount": 1,
+       "groundStationsCount": 0
+      }
+     },
+     "hasTaT": false,
+     "hasTHC": false,
+     "departureDate": "2027-01-06T13:10:00",
+     "returnDate": "2027-01-13T10:50:00",
+     "price": {
+      "amount": "4916",
+      "formattedValue": "NT$4,916"
+     },
+     "haulType": "SHORT",
+     "discount": null,
+     "pricePerKm": {
+      "formattedValue": "0.1 €"
+     },
+     "dataSource": [
+      "ONE_PER_CITY_CHEAPEST"
+     ],
+     "outboundDepartureDate": {
+      "start": "2026-12-30T00:00:00",
+      "end": "2027-01-13T00:00:00"
+     },
+     "inboundDepartureDate": {
+      "start": "2027-01-06T00:00:00",
+      "end": "2027-01-20T23:59:59"
+     }
+    }
+   ]
+  },
+  "code": 200,
+  "message": "Success"
+ },
+ "hotels": {
+  "resultsPerPage": 60,
+  "data": {
+   "sorters": [],
+   "results": [
+    {
+     "__typename": "SearchResultProperty",
+     "badges": [
+      {
+       "caption": {
+        "tag": "sales_campaigns_price_display_badge_name_perma",
+        "translation": "Early 2027 Deal"
+       },
+       "name": "Early Year Deals",
+       "style": "constructive"
+      },
+      {
+       "caption": {
+        "tag": null,
+        "translation": "New to Booking.com"
+       },
+       "name": "new_to_booking",
+       "style": "accent"
+      }
+     ],
+     "cityTranslations": {
+      "cityName": "Tokyo"
+     },
+     "location": {
+      "__typename": "SearchResultsPropertyLocation",
+      "displayLocation": null,
+      "skiLiftDistance": null,
+      "skiLiftDistanceDescription": null
+     },
+     "mealPlanIncluded": null,
+     "optedOutFromGalleryChanges": false,
+     "recommendedDate": {
+      "checkin": "",
+      "checkout": "",
+      "lengthOfStay": 0
+     },
+     "ribbon": null,
+     "acceptsWalletCredit": false,
+     "basicPropertyData": {
+      "accommodationTypeId": 219,
+      "canShowStarIcon": true,
+      "externalReviews": null,
+      "id": 17797320,
+      "location": {
+       "address": "沖マンション",
+       "city": "Shinjuku City",
+       "countryCode": "jp",
+       "distanceToPointOfSearchKm": 1.3490110515838667,
+       "latitude": 35.6996102,
+       "longitude": 139.6999388
+      },
+      "name": "Le Tour House Shinjuku ラトゥア ハウス新宿",
+      "paymentConfig": {
+       "installments": null
+      },
+      "photos": {
+       "main": {
+        "id": 945242837,
+        "lowResJpegUrl": {
+         "absoluteUrl": "https://cf.bstatic.com/xdata/images/hotel/square200/945242837.jpg?k=4d2a984b67e0bffaed42e2632808b3ad8ce400951e16eb9f71c8af10fa2ef0bb&o="
+        }
+       }
+      },
+      "reviews": {
+       "reviewsCount": 0,
+       "totalScore": 0.0,
+       "totalScoreTextTag": {
+        "translation": null
+       }
+      },
+      "starRating": {
+       "symbol": "TILES",
+       "value": 3.0
+      },
+      "ufi": -246227
+     },
+     "bundleRatesAvailable": false,
+     "displayName": {
+      "text": "Le Tour House Shinjuku ラトゥア ハウス新宿",
+      "translationTag": {
+       "translation": null
+      }
+     },
+     "distanceData": [
+      {
+       "text": "0.8 miles",
+       "translationTag": {
+        "translation": null
+       }
+      }
+     ],
+     "geniusInfo": null,
+     "isInCompanyBudget": null,
+     "isWorkFriendly": null,
+     "persuasion": {
+      "autoextended": false,
+      "geniusRateAvailable": false,
+      "highlighted": false,
+      "nativeAdId": null,
+      "nativeAdsCpc": null,
+      "nativeAdsTracking": null,
+      "preferred": false,
+      "preferredPlus": false
+     },
+     "policies": {
+      "enableJapaneseUsersSpecialCase": null,
+      "showFreeCancellation": true,
+      "showNoPrepayment": false
+     },
+     "showPrivateHostMessage": false,
+     "soldOutInfo": {
+      "isSoldOut": false,
+      "messages": []
+     },
+     "visibilityBoosterEnabled": true,
+     "bookerExperienceContentUIComponentProps": [],
+     "cardLabels": [
+      {
+       "label": {
+        "text": "",
+        "translationTag": {
+         "tag": null,
+         "translation": "0.8 miles from downtown",
+         "variables": []
+        }
+       },
+       "style": "general_icon"
+      }
+     ],
+     "checkinCheckoutPolicy": {
+      "checkinTimeFromFormatted": "15:00",
+      "checkinTimeFromInHours": 15,
+      "checkinTimeUntilFormatted": "00:00",
+      "checkinTimeUntilInHours": 24,
+      "checkoutTimeFromFormatted": "00:00",
+      "checkoutTimeFromInHours": 24,
+      "checkoutTimeUntilFormatted": "10:00",
+      "checkoutTimeUntilInHours": 10
+     },
+     "matchingUnitConfigurations": {
+      "commonConfiguration": {
+       "beds": [
+        {
+         "count": 2
+        }
+       ],
+       "localizedArea": null,
+       "name": "Superior Twin Room",
+       "nbBathrooms": 0,
+       "nbBedrooms": 0,
+       "nbLivingrooms": 0,
+       "nbUnits": 1,
+       "unitTypeId": 0
+      },
+      "unitConfigurations": [
+       {
+        "unitTypeId": 8,
+        "name": "Superior Twin Room",
+        "nbUnits": 1
+       }
+      ]
+     },
+     "priceDisplayInfo": {
+      "badges": [
+       {
+        "identifier": "Early Year Deals",
+        "name": {
+         "translation": "Early 2027 Deal"
+        },
+        "style": "constructive"
+       }
+      ],
+      "chargesInfo": {
+       "translation": "+TWD 411 taxes and fees"
+      },
+      "displayPrice": {
+       "amountPerStay": {
+        "amountRounded": "TWD 7,259",
+        "amountUnformatted": 7259.1322185696445,
+        "currency": "TWD"
+       }
+      },
+      "excludedCharges": {
+       "excludeChargesAggregated": {
+        "amountPerStay": {
+         "amountUnformatted": 410.7818927974222,
+         "currency": "TWD"
+        }
+       }
+      },
+      "hasIncalculableCharges": false,
+      "priceBeforeDiscount": {
+       "amountPerStay": {
+        "amountRounded": "TWD 13,198",
+        "amountUnformatted": 13198.422215581171,
+        "currency": "TWD"
+       }
+      },
+      "rewards": {
+       "rewardsAggregated": {
+        "amountPerStay": {
+         "amountRounded": "",
+         "amountUnformatted": 0.0,
+         "currency": ""
+        }
+       }
+      },
+      "taxExceptions": [],
+      "useRoundedAmount": true
+     },
+     "priceDisplayInfoIrene": {
+      "walletReduction": {
+       "discount": {
+        "itemType": "",
+        "productId": "",
+        "name": {
+         "translation": null
+        },
+        "amount": {
+         "amountUnformatted": 0.0,
+         "amountRounded": "",
+         "currency": ""
+        },
+        "description": {
+         "translation": null
+        }
+       },
+       "displayPrice": {
+        "amountPerStay": {
+         "amountUnformatted": 0.0,
+         "currency": ""
+        }
+       },
+       "copy": {
+        "translation": null
+       }
+      },
+      "rewardsBenefits": []
+     },
+     "blocks": [
+      {
+       "blockId": {
+        "mealPlanId": 0,
+        "occupancy": 2,
+        "packageId": "0",
+        "policyGroupId": "448871976",
+        "roomId": "1779732002"
+       },
+       "finalPrice": {
+        "amount": 7259.1322185696445,
+        "currency": "TWD"
+       },
+       "freeCancellationUntil": "2026-12-20T15:00:00Z",
+       "onlyXLeftMessage": {
+        "tag": null,
+        "translation": "We have 2 left at this price",
+        "variables": []
+       },
+       "originalPrice": {
+        "amount": 35343.0,
+        "currency": "JPY"
+       },
+       "room": {
+        "surfaceSize": 17
+       }
+      }
+     ],
+     "recommendedUnitsConfigurationLabel": {
+      "text": "",
+      "translationTag": {
+       "tag": "bh_age_sr_unit_configuration_two_variables_divided_by_colon",
+       "translation": "<b>Private room</b>: 2 beds",
+       "variables": [
+        {
+         "key": "var1",
+         "translationTag": {
+          "tag": "bh_age_sr_unit_configuration_bold_variable",
+          "translation": null,
+          "variables": [
+           {
+            "key": "var1",
+            "translationTag": {
+             "tag": "bh_gwe_sr_privacy_private_room",
+             "translation": "Private room",
+             "variables": [
+              {
+               "key": "num",
+               "translationTag": null,
+               "value": "1"
+              }
+             ]
+            },
+            "value": ""
+           }
+          ]
+         },
+         "value": ""
+        },
+        {
+         "key": "var2",
+         "translationTag": {
+          "tag": "android_defaultaff_bh_sr_num_beds_nbsp",
+          "translation": null,
+          "variables": [
+           {
+            "key": "nbsp",
+            "translationTag": null,
+            "value": " "
+           },
+           {
+            "key": "num_beds",
+            "translationTag": null,
+            "value": "2"
+           }
+          ]
+         },
+         "value": ""
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "currentPage": 1,
+  "message": "Success",
+  "status": true
+ }
+}

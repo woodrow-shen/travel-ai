@@ -6,21 +6,15 @@ from typing import Any
 from app.agents.base import BaseAgent
 from app.agents.tools.flight_tools import FLIGHT_TOOLS
 from app.agents.tools.hotel_tools import HOTEL_TOOLS
-from app.clients.amadeus_client import AmadeusClient
 from app.clients.google_flights_client import GoogleFlightsClient
 from app.clients.kiwi_client import KiwiClient
 from app.clients.normalizer import (
     deduplicate_flights,
     deduplicate_hotels,
-    normalize_amadeus_flight,
     normalize_google_flights_flight,
     normalize_kiwi_flight,
     normalize_kiwi_hotel,
-    normalize_skyscanner_flight,
-    normalize_skyscanner_hotel,
 )
-from app.clients.skyscanner_client import SkyscannerClient
-from app.lib.currency import get_exchange_rates
 
 logger = logging.getLogger(__name__)
 
@@ -51,8 +45,7 @@ FOREIGNER_DISCOUNTS = {
 class SearchAgent(BaseAgent):
     def __init__(self, locale: str = "zh-TW"):
         super().__init__(locale=locale)
-        self.amadeus = AmadeusClient()
-        self.skyscanner = SkyscannerClient()
+        # Google Flights (primary) + Kiwi; Kiwi also serves hotels
         self.kiwi = KiwiClient()
         self.google_flights = GoogleFlightsClient()
 
@@ -97,23 +90,13 @@ class SearchAgent(BaseAgent):
         departure_date = params["date_from"]
         return_date = params.get("date_to")
         passengers = params.get("passengers", 1)
-        cabin_class = params.get("cabin_class")
         max_stops = params.get("max_stops")
 
-        # Multi-source parallel search
-        results = await asyncio.gather(
-            self.amadeus.search_flights(
+        # Multi-source parallel search; a failing source is skipped
+        gathered: Any = await asyncio.gather(
+            self.google_flights.search_flights(
                 origin=origin,
                 destination=destination,
-                departure_date=departure_date,
-                return_date=return_date,
-                adults=passengers,
-                cabin_class=cabin_class,
-                max_stops=max_stops,
-            ),
-            self.skyscanner.search_flights(
-                origin_sky_id=origin,
-                destination_sky_id=destination,
                 departure_date=departure_date,
                 return_date=return_date,
                 adults=passengers,
@@ -125,72 +108,32 @@ class SearchAgent(BaseAgent):
                 return_date=return_date,
                 adults=passengers,
             ),
-            self.google_flights.search_flights(
-                origin=origin,
-                destination=destination,
-                departure_date=departure_date,
-                return_date=return_date,
-                adults=passengers,
-            ),
-            get_exchange_rates("EUR"),
             return_exceptions=True,
         )
-        amadeus_raw, skyscanner_raw, kiwi_raw, google_flights_raw, rates_raw = results
-        exchange_rates = (
-            rates_raw if isinstance(rates_raw, dict) else {}
-        )
+        gf_raw, kiwi_raw = gathered
 
-        # Normalize all sources
         normalized: list[dict] = []
         sources_used: list[str] = []
-
-        if isinstance(amadeus_raw, list) and amadeus_raw:
-            sources_used.append("amadeus")
-            for offer in amadeus_raw:
+        source_specs: list[tuple[str, Any, Any]] = [
+            ("google_flights", gf_raw, normalize_google_flights_flight),
+            ("kiwi", kiwi_raw, normalize_kiwi_flight),
+        ]
+        for label, raw, normalize in source_specs:
+            if isinstance(raw, BaseException):
+                logger.warning("%s search failed: %s", label, raw)
+                continue
+            if not raw:
+                continue
+            sources_used.append(label)
+            for itin in raw:
                 try:
-                    normalized.append(
-                        normalize_amadeus_flight(
-                            offer, exchange_rates=exchange_rates
-                        )
-                    )
+                    normalized.append(normalize(itin))
                 except Exception:
-                    logger.debug("Normalize Amadeus failed", exc_info=True)
-        elif isinstance(amadeus_raw, BaseException):
-            logger.warning("Amadeus search failed: %s", amadeus_raw)
+                    logger.debug("Normalize %s failed", label, exc_info=True)
 
-        if isinstance(skyscanner_raw, list) and skyscanner_raw:
-            sources_used.append("skyscanner")
-            for itin in skyscanner_raw:
-                try:
-                    normalized.append(
-                        normalize_skyscanner_flight(
-                            itin, origin=origin, destination=destination
-                        )
-                    )
-                except Exception:
-                    logger.debug("Normalize Skyscanner failed", exc_info=True)
-        elif isinstance(skyscanner_raw, BaseException):
-            logger.warning("Skyscanner search failed: %s", skyscanner_raw)
-
-        if isinstance(kiwi_raw, list) and kiwi_raw:
-            sources_used.append("kiwi")
-            for itin in kiwi_raw:
-                try:
-                    normalized.append(normalize_kiwi_flight(itin))
-                except Exception:
-                    logger.debug("Normalize Kiwi failed", exc_info=True)
-        elif isinstance(kiwi_raw, BaseException):
-            logger.warning("Kiwi search failed: %s", kiwi_raw)
-
-        if isinstance(google_flights_raw, list) and google_flights_raw:
-            sources_used.append("google_flights")
-            for itin in google_flights_raw:
-                try:
-                    normalized.append(normalize_google_flights_flight(itin))
-                except Exception:
-                    logger.debug("Normalize Google Flights failed", exc_info=True)
-        elif isinstance(google_flights_raw, BaseException):
-            logger.warning("Google Flights search failed: %s", google_flights_raw)
+        # Sources do not filter by stops; apply it after normalization
+        if max_stops is not None:
+            normalized = [f for f in normalized if f.get("stops", 0) <= max_stops]
 
         deduped = deduplicate_flights(normalized)
         deduped.sort(key=lambda f: f.get("price", float("inf")))
@@ -208,69 +151,30 @@ class SearchAgent(BaseAgent):
         guests = params.get("guests", 1)
         currency = "TWD"
 
-        # Resolve location IDs
-        sky_ac = self.skyscanner.hotel_autocomplete(location)
-        kiwi_ac = self.kiwi.stays_autocomplete(location)
-        ac_results = await asyncio.gather(sky_ac, kiwi_ac, return_exceptions=True)
-
-        sky_entity_id = ""
-        if isinstance(ac_results[0], list) and ac_results[0]:
-            first = ac_results[0][0]
-            sky_entity_id = str(first.get("entityId", first.get("entity_id", "")))
-
-        kiwi_dest_id = ""
-        kiwi_dest_type = "city"
-        if isinstance(ac_results[1], list) and ac_results[1]:
-            first = ac_results[1][0]
-            kiwi_dest_id = str(first.get("dest_id", ""))
-            kiwi_dest_type = first.get("dest_type", "city")
-
-        # Parallel hotel search
-        tasks: list = []
-        labels: list[str] = []
-        if sky_entity_id:
-            tasks.append(self.skyscanner.search_hotels(
-                entity_id=sky_entity_id, checkin=checkin,
-                checkout=checkout, adults=guests, currency=currency,
-            ))
-            labels.append("skyscanner")
-        if kiwi_dest_id:
-            tasks.append(self.kiwi.search_hotels(
-                dest_id=kiwi_dest_id, dest_type=kiwi_dest_type,
-                checkin=checkin, checkout=checkout,
-                adults=guests, currency=currency,
-            ))
-            labels.append("kiwi")
-
-        if not tasks:
+        # Kiwi /stays/autocomplete is broken (HTTP 500); geocode, then search by coordinates
+        coords = await self.kiwi.geocode(location)
+        if coords is None:
             return {"hotels": [], "total": 0, "sources": []}
 
-        results = await asyncio.gather(*tasks, return_exceptions=True)
+        try:
+            raw = await self.kiwi.search_hotels_by_coordinates(
+                coords[0], coords[1], checkin, checkout, adults=guests, currency=currency,
+            )
+        except Exception as exc:
+            logger.warning("Kiwi hotel search failed: %s", exc)
+            return {"hotels": [], "total": 0, "sources": []}
 
         normalized: list[dict] = []
-        sources_used: list[str] = []
-        for idx, raw in enumerate(results):
-            label = labels[idx]
-            if isinstance(raw, BaseException) or not isinstance(raw, list):
-                continue
-            sources_used.append(label)
-            for hotel in raw:
-                try:
-                    if label == "skyscanner":
-                        normalized.append(normalize_skyscanner_hotel(
-                            hotel, currency=currency,
-                            checkin=checkin, checkout=checkout,
-                        ))
-                    else:
-                        normalized.append(normalize_kiwi_hotel(
-                            hotel, currency=currency,
-                            checkin=checkin, checkout=checkout,
-                        ))
-                except Exception:
-                    logger.debug("Failed to normalize %s hotel", label, exc_info=True)
+        for hotel in raw:
+            try:
+                normalized.append(normalize_kiwi_hotel(
+                    hotel, currency=currency, checkin=checkin, checkout=checkout,
+                ))
+            except Exception:
+                logger.debug("Failed to normalize kiwi hotel", exc_info=True)
 
         deduped = deduplicate_hotels(normalized)
-        return {"hotels": deduped, "total": len(deduped), "sources": sources_used}
+        return {"hotels": deduped, "total": len(deduped), "sources": ["kiwi"] if raw else []}
 
     async def _search_domestic_flights(self, params: dict) -> dict:
         country = params["country"]
@@ -278,23 +182,25 @@ class SearchAgent(BaseAgent):
         destination = params["destination"]
         date = params["date"]
 
-        # Use Amadeus for domestic flight search
-        results = await self.amadeus.search_flights(
+        results = await self.google_flights.search_flights(
             origin=origin,
             destination=destination,
             departure_date=date,
-            max_results=10,
         )
 
         # Check for foreigner discount availability
         discounts = FOREIGNER_DISCOUNTS.get(country, {})
         flights = []
-        for offer in results:
-            segments = offer.get("itineraries", [{}])[0].get("segments", [{}])
-            airline = segments[0].get("carrierCode", "") if segments else ""
-            flight_data = {
-                "source": "amadeus",
-                "data": offer,
+        for itin in results[:10]:
+            try:
+                flight = normalize_google_flights_flight(itin)
+            except Exception:
+                logger.debug("Normalize domestic Google Flights failed", exc_info=True)
+                continue
+            airline = flight.get("airline", "")
+            flight_data: dict[str, Any] = {
+                "source": "google_flights",
+                "data": flight,
                 "airline": airline,
             }
             if airline in discounts:

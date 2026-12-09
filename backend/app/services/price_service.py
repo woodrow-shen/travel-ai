@@ -3,18 +3,13 @@ import json
 import logging
 from typing import Any
 
-from app.clients.amadeus_client import AmadeusClient
 from app.clients.google_flights_client import GoogleFlightsClient
 from app.clients.kiwi_client import KiwiClient
 from app.clients.normalizer import (
     deduplicate_flights,
-    normalize_amadeus_flight,
     normalize_google_flights_flight,
     normalize_kiwi_flight,
-    normalize_skyscanner_flight,
 )
-from app.clients.skyscanner_client import SkyscannerClient
-from app.lib.currency import get_exchange_rates
 from app.models.user import User
 from app.schemas.compare import (
     CompareResult,
@@ -32,8 +27,7 @@ logger = logging.getLogger(__name__)
 
 class PriceService:
     def __init__(self):
-        self.amadeus = AmadeusClient()
-        self.skyscanner = SkyscannerClient()
+        # Flight sources: Google Flights + Kiwi (Amadeus/Skyscanner removed in 0.7.0)
         self.kiwi = KiwiClient()
         self.google_flights = GoogleFlightsClient()
 
@@ -124,104 +118,47 @@ class PriceService:
         departure_date = str(request.date_from)
         return_date = str(request.date_to) if request.date_to else None
 
-        # Multi-source parallel search
-        amadeus_task = self.amadeus.search_flights(
-            origin=request.origin,
-            destination=request.destination,
-            departure_date=departure_date,
-            return_date=return_date,
-            adults=request.passengers,
-            cabin_class=request.cabin_class,
-        )
-        skyscanner_task = self.skyscanner.search_flights(
-            origin_sky_id=request.origin,
-            destination_sky_id=request.destination,
-            departure_date=departure_date,
-            return_date=return_date,
-            adults=request.passengers,
-        )
-        kiwi_task = self.kiwi.search_flights(
-            origin_sky_id=request.origin,
-            destination_sky_id=request.destination,
-            departure_date=departure_date,
-            return_date=return_date,
-            adults=request.passengers,
-        )
-        google_flights_task = self.google_flights.search_flights(
-            origin=request.origin,
-            destination=request.destination,
-            departure_date=departure_date,
-            return_date=return_date,
-            adults=request.passengers,
-        )
+        currency = "TWD"
 
-        rates_task = get_exchange_rates("EUR")
-
-        gather_results = await asyncio.gather(
-            amadeus_task, skyscanner_task, kiwi_task, google_flights_task,
-            rates_task,
+        # Multi-source parallel search; a failing source is skipped
+        gathered: Any = await asyncio.gather(
+            self.google_flights.search_flights(
+                origin=request.origin,
+                destination=request.destination,
+                departure_date=departure_date,
+                return_date=return_date,
+                adults=request.passengers,
+                currency=currency,
+            ),
+            self.kiwi.search_flights(
+                origin_sky_id=request.origin,
+                destination_sky_id=request.destination,
+                departure_date=departure_date,
+                return_date=return_date,
+                adults=request.passengers,
+            ),
             return_exceptions=True,
         )
-        amadeus_raw: Any = gather_results[0]
-        skyscanner_raw: Any = gather_results[1]
-        kiwi_raw: Any = gather_results[2]
-        google_flights_raw: Any = gather_results[3]
-        rates_raw = gather_results[4]
-        exchange_rates: dict[str, float] = rates_raw if isinstance(rates_raw, dict) else {}
-
-        if isinstance(rates_raw, BaseException):
-            logger.warning("Exchange rate fetch failed: %s", rates_raw)
-
-        currency = "TWD"
+        gf_raw, kiwi_raw = gathered
 
         normalized: list[dict] = []
         sources: list[str] = []
-
-        if isinstance(amadeus_raw, list) and amadeus_raw:
-            sources.append("amadeus")
-            for offer in amadeus_raw:
+        source_specs: list[tuple[str, Any, Any]] = [
+            ("google_flights", gf_raw, normalize_google_flights_flight),
+            ("kiwi", kiwi_raw, normalize_kiwi_flight),
+        ]
+        for label, raw, normalize in source_specs:
+            if isinstance(raw, BaseException):
+                logger.warning("%s compare search failed: %s", label, raw)
+                continue
+            if not raw:
+                continue
+            sources.append(label)
+            for itin in raw:
                 try:
-                    normalized.append(
-                        normalize_amadeus_flight(
-                            offer, currency=currency, exchange_rates=exchange_rates
-                        )
-                    )
+                    normalized.append(normalize(itin, currency=currency))
                 except Exception:
-                    logger.debug("Failed to normalize Amadeus compare offer", exc_info=True)
-
-        if isinstance(skyscanner_raw, list) and skyscanner_raw:
-            sources.append("skyscanner")
-            for itin in skyscanner_raw:
-                try:
-                    normalized.append(
-                        normalize_skyscanner_flight(
-                            itin,
-                            origin=request.origin,
-                            destination=request.destination,
-                        )
-                    )
-                except Exception:
-                    logger.debug("Failed to normalize Skyscanner compare offer", exc_info=True)
-
-        if isinstance(kiwi_raw, list) and kiwi_raw:
-            sources.append("kiwi")
-            for itin in kiwi_raw:
-                try:
-                    normalized.append(normalize_kiwi_flight(itin))
-                except Exception:
-                    logger.debug("Failed to normalize Kiwi compare offer", exc_info=True)
-
-        if isinstance(google_flights_raw, list) and google_flights_raw:
-            sources.append("google_flights")
-            for itin in google_flights_raw:
-                try:
-                    normalized.append(
-                        normalize_google_flights_flight(itin, currency=currency)
-                    )
-                except Exception:
-                    logger.debug(
-                        "Failed to normalize Google Flights compare offer", exc_info=True
-                    )
+                    logger.debug("Failed to normalize %s compare offer", label, exc_info=True)
 
         deduped = deduplicate_flights(normalized)
         results = [normalized_dict_to_flight_result(d) for d in deduped]

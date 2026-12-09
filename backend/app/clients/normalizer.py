@@ -7,115 +7,6 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-def _skyscanner_datetime(dt: dict) -> str:
-    """Convert Skyscanner datetime object {year, month, day, hour, minute, second} to ISO 8601."""
-    return (
-        f"{dt['year']:04d}-{dt['month']:02d}-{dt['day']:02d}"
-        f"T{dt['hour']:02d}:{dt['minute']:02d}:{dt['second']:02d}"
-    )
-
-
-def normalize_skyscanner_flight(
-    itinerary: dict,
-    currency: str = "TWD",
-    origin: str = "",
-    destination: str = "",
-) -> dict:
-    """Normalize a Skyscanner itinerary into the common flight format.
-
-    Args:
-        origin: IATA code of the origin airport (e.g. "TPE"). Passed by caller
-            because Skyscanner response only contains numeric placeIds.
-        destination: IATA code of the destination airport (e.g. "NRT").
-    """
-    price_raw = itinerary.get("price", {}).get("raw", 0)
-    price = int(price_raw) / 1000  # milli-units to actual value
-
-    legs = itinerary.get("legs", [])
-    first_leg = legs[0] if legs else {}
-    segments = first_leg.get("segments", [])
-    first_segment = segments[0] if segments else {}
-
-    carrier_marketing = first_segment.get("carriers", {}).get("marketing", {})
-    airline_iata = carrier_marketing.get("iata", "")
-    flight_number = f"{airline_iata}{first_segment.get('marketingFlightNumber', '')}"
-
-    departure_dt = first_leg.get("departureDateTime", {})
-    arrival_dt = first_leg.get("arrivalDateTime", {})
-
-    pricing_options = itinerary.get("pricingOptions", [])
-    booking_url = ""
-    if pricing_options:
-        items = pricing_options[0].get("items", [])
-        if items:
-            booking_url = items[0].get("deepLink", "")
-
-    normalized_segments = []
-    for idx, seg in enumerate(segments):
-        seg_carrier = seg.get("carriers", {}).get("marketing", {})
-        seg_origin = origin if idx == 0 else ""
-        seg_dest = destination if idx == len(segments) - 1 else ""
-        normalized_segments.append({
-            "airline": seg_carrier.get("iata", ""),
-            "airline_name": seg_carrier.get("name", ""),
-            "flight_number": f"{seg_carrier.get('iata', '')}{seg.get('marketingFlightNumber', '')}",
-            "origin": seg_origin,
-            "destination": seg_dest,
-            "departure_time": _skyscanner_datetime(seg["departureDateTime"])
-            if "departureDateTime" in seg
-            else "",
-            "arrival_time": _skyscanner_datetime(seg["arrivalDateTime"])
-            if "arrivalDateTime" in seg
-            else "",
-            "duration_minutes": seg.get("durationInMinutes", 0),
-        })
-
-    # Return leg (roundtrip): legs[1] if present
-    return_segments = []
-    if len(legs) > 1:
-        return_leg = legs[1]
-        return_segs = return_leg.get("segments", [])
-        for idx, seg in enumerate(return_segs):
-            seg_carrier = seg.get("carriers", {}).get("marketing", {})
-            seg_origin = destination if idx == 0 else ""
-            seg_dest = origin if idx == len(return_segs) - 1 else ""
-            return_segments.append({
-                "airline": seg_carrier.get("iata", ""),
-                "airline_name": seg_carrier.get("name", ""),
-                "flight_number": (
-                    f"{seg_carrier.get('iata', '')}"
-                    f"{seg.get('marketingFlightNumber', '')}"
-                ),
-                "origin": seg_origin,
-                "destination": seg_dest,
-                "departure_time": _skyscanner_datetime(seg["departureDateTime"])
-                if "departureDateTime" in seg
-                else "",
-                "arrival_time": _skyscanner_datetime(seg["arrivalDateTime"])
-                if "arrivalDateTime" in seg
-                else "",
-                "duration_minutes": seg.get("durationInMinutes", 0),
-            })
-
-    return {
-        "source": "skyscanner",
-        "price": price,
-        "currency": currency,
-        "airline": airline_iata,
-        "airline_name": carrier_marketing.get("name", ""),
-        "flight_number": flight_number,
-        "origin": origin,
-        "destination": destination,
-        "departure_time": _skyscanner_datetime(departure_dt) if departure_dt else "",
-        "arrival_time": _skyscanner_datetime(arrival_dt) if arrival_dt else "",
-        "duration_minutes": first_leg.get("durationInMinutes", 0),
-        "stops": first_leg.get("stopCount", 0),
-        "segments": normalized_segments,
-        "return_segments": return_segments,
-        "booking_url": booking_url,
-    }
-
-
 def normalize_kiwi_flight(itinerary: dict, currency: str = "TWD") -> dict:
     """Normalize a Kiwi itinerary into the common flight format."""
     price = int(itinerary.get("price", {}).get("amount", "0"))
@@ -179,88 +70,6 @@ def normalize_kiwi_flight(itinerary: dict, currency: str = "TWD") -> dict:
         "booking_url": booking_url,
         "bags_info": itinerary.get("bagsInfo"),
         "is_virtual_interlining": itinerary.get("pnrCount", 1) > 1,
-    }
-
-
-def normalize_amadeus_flight(
-    offer: dict,
-    currency: str = "TWD",
-    exchange_rates: dict[str, float] | None = None,
-) -> dict:
-    """Normalize an Amadeus flight offer into the common flight format.
-
-    If *exchange_rates* is provided and the Amadeus price currency differs from
-    *currency*, the price is converted using the given rates.
-    """
-    from app.lib.currency import convert_price
-
-    price_data = offer.get("price", {})
-    price = float(price_data.get("total", "0"))
-    actual_currency = price_data.get("currency", currency)
-
-    # Convert currency if rates available and currencies differ
-    if exchange_rates and actual_currency != currency:
-        price, actual_currency = convert_price(price, actual_currency, currency, exchange_rates)
-
-    itineraries = offer.get("itineraries", [])
-    first_itin = itineraries[0] if itineraries else {}
-    segments = first_itin.get("segments", [])
-    first_segment = segments[0] if segments else {}
-
-    airline = first_segment.get("carrierCode", "")
-    flight_number = f"{airline}{first_segment.get('number', '')}"
-
-    # Parse duration like "PT5H30M" into minutes
-    duration_str = first_itin.get("duration", "")
-    duration_minutes = _parse_iso_duration(duration_str)
-
-    normalized_segments = []
-    for seg in segments:
-        seg_duration = _parse_iso_duration(seg.get("duration", ""))
-        normalized_segments.append({
-            "airline": seg.get("carrierCode", ""),
-            "airline_name": "",
-            "flight_number": f"{seg.get('carrierCode', '')}{seg.get('number', '')}",
-            "origin": seg.get("departure", {}).get("iataCode", ""),
-            "destination": seg.get("arrival", {}).get("iataCode", ""),
-            "departure_time": seg.get("departure", {}).get("at", ""),
-            "arrival_time": seg.get("arrival", {}).get("at", ""),
-            "duration_minutes": seg_duration,
-        })
-
-    # Return leg (roundtrip): itineraries[1] if present
-    return_segments = []
-    if len(itineraries) > 1:
-        return_itin = itineraries[1]
-        for seg in return_itin.get("segments", []):
-            seg_duration = _parse_iso_duration(seg.get("duration", ""))
-            return_segments.append({
-                "airline": seg.get("carrierCode", ""),
-                "airline_name": "",
-                "flight_number": f"{seg.get('carrierCode', '')}{seg.get('number', '')}",
-                "origin": seg.get("departure", {}).get("iataCode", ""),
-                "destination": seg.get("arrival", {}).get("iataCode", ""),
-                "departure_time": seg.get("departure", {}).get("at", ""),
-                "arrival_time": seg.get("arrival", {}).get("at", ""),
-                "duration_minutes": seg_duration,
-            })
-
-    return {
-        "source": "amadeus",
-        "price": price,
-        "currency": actual_currency,
-        "airline": airline,
-        "airline_name": "",
-        "flight_number": flight_number,
-        "origin": first_segment.get("departure", {}).get("iataCode", ""),
-        "destination": first_segment.get("arrival", {}).get("iataCode", ""),
-        "departure_time": first_segment.get("departure", {}).get("at", ""),
-        "arrival_time": first_segment.get("arrival", {}).get("at", ""),
-        "duration_minutes": duration_minutes,
-        "stops": len(segments) - 1,
-        "segments": normalized_segments,
-        "return_segments": return_segments,
-        "booking_url": "",
     }
 
 
@@ -337,24 +146,8 @@ def normalize_google_flights_flight(
         "segments": normalized_segments,
         "return_segments": [],
         "booking_url": "",
-        "booking_token": itinerary.get("bookingToken", ""),
+        "booking_token": itinerary.get("bookingToken") or "",
     }
-
-
-def _parse_iso_duration(duration: str) -> int:
-    """Parse ISO 8601 duration (e.g. 'PT5H30M') into minutes."""
-    if not duration or not duration.startswith("PT"):
-        return 0
-    rest = duration[2:]
-    hours = 0
-    minutes = 0
-    if "H" in rest:
-        h_part, rest = rest.split("H", 1)
-        hours = int(h_part)
-    if "M" in rest:
-        m_part, _ = rest.split("M", 1)
-        minutes = int(m_part)
-    return hours * 60 + minutes
 
 
 def deduplicate_flights(flights: list[dict]) -> list[dict]:
@@ -372,129 +165,71 @@ def deduplicate_flights(flights: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
-def normalize_skyscanner_hotel(
-    hotel: dict,
-    currency: str = "TWD",
-    checkin: str = "",
-    checkout: str = "",
-) -> dict:
-    """Normalize a Skyscanner hotel card into the common hotel format.
-
-    Skyscanner hotel search returns ``data.hotels`` where each hotel has
-    fields like ``name``, ``stars``, ``reviewsSummary``, ``lowestPrice``,
-    ``coordinates``, ``images`` etc.  The exact shape depends on the
-    ``hotelCards`` variant the API returns.
-    """
-    name = hotel.get("name", "")
-    stars = hotel.get("stars", 0) or 0
-
-    reviews = hotel.get("reviewsSummary", {})
-    user_rating = reviews.get("score")
-    if user_rating is not None:
-        user_rating = float(user_rating)
-    review_count = reviews.get("total")
-    if review_count is not None:
-        review_count = int(review_count)
-
-    price_raw = hotel.get("lowestPrice", hotel.get("price", ""))
-    price_per_night = _parse_price_string(price_raw)
-
-    # Calculate total from nights
-    nights = _count_nights(checkin, checkout)
-    total_price = price_per_night * nights if nights else price_per_night
-
-    coords = hotel.get("coordinates", {})
-    lat = coords.get("lat") or coords.get("latitude")
-    lng = coords.get("lng") or coords.get("longitude")
-
-    images_raw = hotel.get("images", [])
-    images = []
-    for img in images_raw[:5]:
-        if isinstance(img, str):
-            images.append(img)
-        elif isinstance(img, dict):
-            images.append(img.get("url") or img.get("thumbnail") or "")
-
-    return {
-        "source": "skyscanner",
-        "name": name,
-        "address": hotel.get("location", hotel.get("address", "")),
-        "latitude": float(lat) if lat else None,
-        "longitude": float(lng) if lng else None,
-        "star_rating": int(stars),
-        "user_rating": user_rating,
-        "review_count": review_count,
-        "price_per_night": price_per_night,
-        "total_price": total_price,
-        "currency": currency,
-        "amenities": [],
-        "images": images,
-        "booking_url": hotel.get("deepLink", hotel.get("url", "")),
-        "cancellation_policy": hotel.get("cancellation"),
-    }
-
-
 def normalize_kiwi_hotel(
     hotel: dict,
     currency: str = "TWD",
     checkin: str = "",
     checkout: str = "",
 ) -> dict:
-    """Normalize a Kiwi stays result into the common hotel format.
+    """Normalize a Kiwi ``stays/search/by-coordinates`` result into the common format.
 
-    Kiwi ``stays/search/by-dest`` returns ``data.hotels`` where each hotel
-    has ``hotel_name``, ``address``, ``review_score``, ``review_nr``,
-    ``price_breakdown``, ``main_photo_url``, ``class`` (star rating),
-    ``hotel_facilities`` etc.
+    Each entry of ``data.results`` carries ``basicPropertyData`` (id, name,
+    location, starRating, reviews, photos), ``displayName.text`` and
+    ``priceDisplayInfo.displayPrice.amountPerStay`` (total for the whole stay,
+    in the requested ``currency_code``).
     """
-    name = hotel.get("hotel_name", hotel.get("name", ""))
-    stars = hotel.get("class", 0) or 0
+    basic = hotel.get("basicPropertyData") or {}
+    name = (hotel.get("displayName") or {}).get("text") or basic.get("name", "")
 
-    review_score = hotel.get("review_score")
-    if review_score is not None:
-        review_score = float(review_score)
-    review_count = hotel.get("review_nr")
-    if review_count is not None:
-        review_count = int(review_count)
+    stars = (basic.get("starRating") or {}).get("value") or 0
 
-    price_breakdown = hotel.get("price_breakdown", {})
-    gross_price = price_breakdown.get("gross_price", 0) or 0
-    total_price = float(gross_price)
+    reviews = basic.get("reviews") or {}
+    review_count = reviews.get("reviewsCount")
+    review_count = int(review_count) if review_count is not None else None
+    score = reviews.get("totalScore")
+    # 0.0 with no reviews means "unrated", not a 0/10 score
+    user_rating = float(score) if score and review_count else None
+
+    per_stay = (
+        (hotel.get("priceDisplayInfo") or {}).get("displayPrice", {}).get("amountPerStay", {})
+    )
+    total_price = round(float(per_stay.get("amountUnformatted") or 0), 2)
+    price_currency = per_stay.get("currency") or currency
 
     nights = _count_nights(checkin, checkout)
-    price_per_night = total_price / nights if nights else total_price
+    price_per_night = round(total_price / nights, 2) if nights else total_price
 
-    lat = hotel.get("latitude")
-    lng = hotel.get("longitude")
+    location = basic.get("location") or {}
+    lat = location.get("latitude")
+    lng = location.get("longitude")
 
-    photo = hotel.get("main_photo_url", "")
-    images = [photo] if photo else []
+    photo = (
+        ((basic.get("photos") or {}).get("main") or {}).get("lowResJpegUrl") or {}
+    ).get("absoluteUrl", "")
 
-    facilities = hotel.get("hotel_facilities", "")
-    amenities = []
-    if isinstance(facilities, str) and facilities:
-        amenities = [f.strip() for f in facilities.split(",") if f.strip()]
-    elif isinstance(facilities, list):
-        amenities = facilities
+    # The response carries no deep link; leave empty rather than guess a URL.
+    booking_url = ""
+
+    free_cancel = any(
+        b.get("freeCancellationUntil") for b in hotel.get("blocks") or [] if isinstance(b, dict)
+    )
 
     return {
         "source": "kiwi",
         "name": name,
-        "address": hotel.get("address", ""),
-        "latitude": float(lat) if lat else None,
-        "longitude": float(lng) if lng else None,
+        "address": location.get("address", ""),
+        "latitude": float(lat) if lat is not None else None,
+        "longitude": float(lng) if lng is not None else None,
         "star_rating": int(stars),
-        "user_rating": review_score,
+        "user_rating": user_rating,
         "review_count": review_count,
-        "price_per_night": round(price_per_night, 2),
+        "price_per_night": price_per_night,
         "total_price": total_price,
-        "currency": currency,
-        "amenities": amenities[:10],
-        "images": images,
-        "booking_url": hotel.get("url", ""),
-        "cancellation_policy": hotel.get("is_free_cancellable")
-        and "Free cancellation"
-        or None,
+        "currency": price_currency,
+        "amenities": [],
+        "images": [photo] if photo else [],
+        "booking_url": booking_url,
+        "cancellation_policy": "Free cancellation" if free_cancel else None,
     }
 
 
@@ -510,19 +245,6 @@ def deduplicate_hotels(hotels: list[dict]) -> list[dict]:
         ):
             seen[key] = hotel
     return list(seen.values())
-
-
-def _parse_price_string(raw: object) -> float:
-    """Extract numeric price from string like '$120' or '120.50' or int."""
-    if isinstance(raw, (int, float)):
-        return float(raw)
-    if not isinstance(raw, str) or not raw:
-        return 0.0
-    cleaned = "".join(c for c in raw if c.isdigit() or c == ".")
-    try:
-        return float(cleaned)
-    except ValueError:
-        return 0.0
 
 
 def _count_nights(checkin: str, checkout: str) -> int:

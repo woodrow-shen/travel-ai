@@ -1,4 +1,6 @@
+import os
 import re
+import socket
 import uuid
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime
@@ -15,14 +17,29 @@ from app.models.base import Base
 from app.models.user import User, UserTier
 
 
-def _resolve_db_url(url: str) -> str:
-    """Replace Docker Compose internal hostnames with localhost for local test runs.
+def _in_compose_network() -> bool:
+    """True when the Compose service names (db, redis) resolve, i.e. inside a container."""
+    try:
+        socket.gethostbyname("db")
+        return True
+    except OSError:
+        return False
 
-    .env uses POSTGRES_HOST=db (Docker DNS).  pydantic-settings does not expand
-    shell variables, so it falls back to the Settings default which also uses 'db'.
-    When pytest runs on the host machine, 'db' is unreachable — swap to localhost.
+
+# Host port of the db service (docker-compose.yml maps 5433 -> 5432 to avoid
+# clashing with other local Postgres instances on 5432).
+_DB_HOST_PORT = os.environ.get("POSTGRES_HOST_PORT", "5433")
+
+
+def _resolve_db_url(url: str) -> str:
+    """Make the DB URL reachable from where pytest runs.
+
+    .env uses POSTGRES_HOST=db (Docker DNS). Inside a container that works as-is.
+    On the host, 'db' is unreachable: swap to localhost and the published host port.
     """
-    return re.sub(r"@db:", "@localhost:", url)
+    if _in_compose_network():
+        return url
+    return re.sub(r"@db:\d+", f"@localhost:{_DB_HOST_PORT}", url)
 
 
 # Use a separate test database on the same PostgreSQL instance
@@ -30,8 +47,9 @@ _base_url = _resolve_db_url(settings.DATABASE_URL).rsplit("/", 1)[0]
 TEST_DATABASE_URL = f"{_base_url}/travelai_test"
 
 # Also patch settings so that any code importing settings.REDIS_URL during tests
-# can reach the local Redis forwarded from Docker.
-settings.REDIS_URL = re.sub(r"://redis:", "://localhost:", settings.REDIS_URL)
+# can reach the local Redis forwarded from Docker (host runs only).
+if not _in_compose_network():
+    settings.REDIS_URL = re.sub(r"://redis:", "://localhost:", settings.REDIS_URL)
 
 
 @pytest.fixture(autouse=True)

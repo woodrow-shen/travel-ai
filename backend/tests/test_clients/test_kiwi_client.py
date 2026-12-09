@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 import httpx
@@ -5,6 +7,10 @@ import pytest
 import respx
 
 from app.clients.kiwi_client import KiwiClient
+
+# Real responses captured 2026-12-09 (trimmed): /flights/auto-complete,
+# /deals/search, /stays/search/by-coordinates.
+REAL = json.loads((Path(__file__).parent.parent / "fixtures" / "kiwi_responses.json").read_text())
 
 KIWI_HOST = "flights-scraper-real-time.p.rapidapi.com"
 BASE_URL = f"https://{KIWI_HOST}"
@@ -159,15 +165,6 @@ SEARCH_RETURN_RESPONSE = {
     },
 }
 
-DEALS_RESPONSE = {
-    "status": True,
-    "data": {
-        "deals": [
-            {"destination": "NRT", "price": 4999, "airline": "7C"},
-            {"destination": "KIX", "price": 5500, "airline": "MM"},
-        ]
-    },
-}
 
 PRICE_TRENDS_RESPONSE = {
     "status": True,
@@ -179,26 +176,7 @@ PRICE_TRENDS_RESPONSE = {
     },
 }
 
-STAYS_AUTOCOMPLETE_RESPONSE = {
-    "data": [
-        {
-            "dest_id": "20088325",
-            "dest_type": "city",
-            "label": "Tokyo, Japan",
-            "latitude": 35.6762,
-            "longitude": 139.6503,
-        },
-    ],
-}
 
-HOTELS_RESPONSE = {
-    "status": True,
-    "data": {
-        "hotels": [
-            {"hotelId": "kiwi-h001", "name": "Tokyo Stay", "price": 4200},
-        ]
-    },
-}
 
 
 # --- Tests ---
@@ -250,18 +228,6 @@ async def test_search_flights_roundtrip(kiwi):
     assert "returnDate=2026-04-05" in str(request.url)
 
 
-@respx.mock
-async def test_search_deals(kiwi):
-    respx.get(f"{BASE_URL}/deals/search").mock(
-        return_value=httpx.Response(200, json=DEALS_RESPONSE)
-    )
-
-    result = await kiwi.search_deals("tokyo")
-
-    assert len(result) == 2
-    assert result[0]["destination"] == "NRT"
-    assert result[0]["price"] == 4999
-
 
 @respx.mock
 async def test_price_trends(kiwi):
@@ -276,39 +242,7 @@ async def test_price_trends(kiwi):
     assert result["trends"][0]["price"] == 6790
 
 
-@respx.mock
-async def test_stays_autocomplete(kiwi):
-    respx.get(f"{BASE_URL}/stays/autocomplete").mock(
-        return_value=httpx.Response(200, json=STAYS_AUTOCOMPLETE_RESPONSE)
-    )
 
-    result = await kiwi.stays_autocomplete("Tokyo")
-
-    assert len(result) == 1
-    assert result[0]["dest_id"] == "20088325"
-    assert result[0]["dest_type"] == "city"
-
-
-@respx.mock
-async def test_stays_autocomplete_empty(kiwi):
-    respx.get(f"{BASE_URL}/stays/autocomplete").mock(
-        return_value=httpx.Response(200, json={"data": []})
-    )
-
-    result = await kiwi.stays_autocomplete("xyznonexistent")
-    assert result == []
-
-
-@respx.mock
-async def test_search_hotels(kiwi):
-    respx.get(f"{BASE_URL}/stays/search/by-dest").mock(
-        return_value=httpx.Response(200, json=HOTELS_RESPONSE)
-    )
-
-    result = await kiwi.search_hotels("tokyo_jp", "CITY", "2026-04-01", "2026-04-03")
-
-    assert len(result) == 1
-    assert result[0]["name"] == "Tokyo Stay"
 
 
 @respx.mock
@@ -343,3 +277,65 @@ def test_missing_api_key():
         mock_base.RAPIDAPI_KEY = ""
         client = KiwiClient()
         assert client._headers["x-rapidapi-key"] == ""
+
+
+# --- Deals / geocode / hotels (real response shapes) ---
+
+
+@respx.mock
+async def test_search_deals_parses_itineraries(kiwi):
+    respx.get(f"{BASE_URL}/deals/search").mock(
+        return_value=httpx.Response(200, json=REAL["deals"])
+    )
+
+    result = await kiwi.search_deals("TPE")
+
+    assert len(result) == 2
+    assert result[0]["destination"]["code"] == "CJU"
+    assert result[0]["price"]["amount"] == "4577"
+
+
+@respx.mock
+async def test_geocode_returns_city_gps(kiwi):
+    route = respx.get(f"{BASE_URL}/flights/auto-complete").mock(
+        return_value=httpx.Response(200, json=REAL["autocomplete"])
+    )
+
+    result = await kiwi.geocode("Tokyo")
+
+    assert result == (35.689487, 139.691706)
+    assert "query=Tokyo" in str(route.calls[0].request.url)
+
+
+@respx.mock
+async def test_geocode_no_match_returns_none(kiwi):
+    respx.get(f"{BASE_URL}/flights/auto-complete").mock(
+        return_value=httpx.Response(200, json={"status": True, "data": {"edges": []}})
+    )
+
+    assert await kiwi.geocode("xyznonexistent") is None
+
+
+@respx.mock
+async def test_search_hotels_by_coordinates(kiwi):
+    route = respx.get(f"{BASE_URL}/stays/search/by-coordinates").mock(
+        return_value=httpx.Response(200, json=REAL["hotels"])
+    )
+
+    result = await kiwi.search_hotels_by_coordinates(
+        35.689487, 139.691706, "2027-01-20", "2027-01-23", adults=2, currency="TWD"
+    )
+
+    assert len(result) == 1
+    assert result[0]["basicPropertyData"]["id"] == 17797320
+    url = str(route.calls[0].request.url)
+    # Param names the API actually honours (checkin/currency are silently ignored)
+    for expected in (
+        "latitude=35.689487",
+        "longitude=139.691706",
+        "checkin_date=2027-01-20",
+        "checkout_date=2027-01-23",
+        "adults=2",
+        "currency_code=TWD",
+    ):
+        assert expected in url

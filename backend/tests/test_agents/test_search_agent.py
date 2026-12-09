@@ -1,13 +1,29 @@
+import json
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-import pytest
-
 from app.agents.search_agent import SearchAgent
-from app.config import settings
 
-requires_amadeus = pytest.mark.skipif(
-    not settings.AMADEUS_API_KEY, reason="AMADEUS_API_KEY not set"
+REAL = json.loads(
+    (Path(__file__).parent.parent / "fixtures" / "kiwi_responses.json").read_text()
 )
+
+GF_DIRECT = {
+    "airlineCode": "JL",
+    "airlineName": "Japan Airlines",
+    "departureAirport": "HND",
+    "arrivalAirport": "FUK",
+    "departureDate": "2026-04-01",
+    "arrivalDate": "2026-04-01",
+    "departureTime": "08:00",
+    "arrivalTime": "10:00",
+    "durationMinutes": 120,
+    "stops": 0,
+    "price": 3200,
+    "segments": [{"flightNumber": "305", "airlineCode": "JL"}],
+}
+GF_ONE_STOP = {**GF_DIRECT, "airlineCode": "MM", "stops": 1, "price": 2100,
+               "segments": [{"flightNumber": "501", "airlineCode": "MM"}]}
 
 
 async def test_search_agent_properties():
@@ -15,6 +31,12 @@ async def test_search_agent_properties():
     assert agent.name == "search"
     assert "search" in agent.system_prompt.lower()
     assert len(agent.tools) > 0
+
+
+def test_search_agent_has_no_removed_sources():
+    agent = SearchAgent()
+    assert not hasattr(agent, "amadeus")
+    assert not hasattr(agent, "skyscanner")
 
 
 async def test_resolve_gateway_hubs_japan():
@@ -32,63 +54,59 @@ async def test_resolve_gateway_hubs_no_hub():
     assert result["needs_multi_segment"] is False
 
 
-async def test_search_flights():
+async def test_search_flights_two_sources_and_max_stops():
     agent = SearchAgent()
-    mock_results = [
-        {
-            "type": "flight-offer",
-            "source": "GDS",
-            "price": {"grandTotal": "150.00", "currency": "EUR"},
-            "itineraries": [
-                {
-                    "duration": "PT3H25M",
-                    "segments": [
-                        {
-                            "departure": {"iataCode": "TPE", "at": "2026-04-01T08:00:00"},
-                            "arrival": {"iataCode": "NRT", "at": "2026-04-01T12:25:00"},
-                            "carrierCode": "BR",
-                            "number": "198",
-                            "duration": "PT3H25M",
-                            "numberOfStops": 0,
-                        }
-                    ],
-                }
-            ],
-        }
-    ]
     with (
         patch.object(
-            agent.amadeus, "search_flights", new_callable=AsyncMock, return_value=mock_results
+            agent.google_flights, "search_flights",
+            new=AsyncMock(return_value=[GF_DIRECT, GF_ONE_STOP]),
         ),
-        patch.object(
-            agent.skyscanner, "search_flights", new_callable=AsyncMock, return_value=[]
-        ),
-        patch.object(agent.kiwi, "search_flights", new_callable=AsyncMock, return_value=[]),
-        patch.object(
-            agent.google_flights, "search_flights", new_callable=AsyncMock, return_value=[]
-        ),
+        patch.object(agent.kiwi, "search_flights", new=AsyncMock(side_effect=RuntimeError("x"))),
     ):
         result = await agent.execute_tool(
             "search_flights",
-            {"origin": "TPE", "destination": "NRT", "date_from": "2026-04-01"},
+            {"origin": "HND", "destination": "FUK", "date_from": "2026-04-01", "max_stops": 0},
         )
-    assert "flights" in result
-    assert "total" in result
+    assert result["sources"] == ["google_flights"]
+    assert result["total"] == 1
+    assert result["flights"][0]["stops"] == 0
+
+
+async def test_search_domestic_flights_uses_google_flights_with_discount():
+    agent = SearchAgent()
+    with patch.object(
+        agent.google_flights, "search_flights", new=AsyncMock(return_value=[GF_DIRECT])
+    ):
+        result = await agent.execute_tool(
+            "search_domestic_flights",
+            {"country": "JP", "origin": "HND", "destination": "FUK", "date": "2026-04-01"},
+        )
+    assert result["total"] == 1
+    flight = result["flights"][0]
+    assert flight["source"] == "google_flights"
+    assert flight["airline"] == "JL"
+    assert flight["foreigner_discount"]["name"] == "Japan Explorer Pass"
+
+
+async def test_search_hotels_uses_kiwi_coordinates():
+    agent = SearchAgent()
+    with (
+        patch.object(agent.kiwi, "geocode", new=AsyncMock(return_value=(35.68, 139.69))),
+        patch.object(
+            agent.kiwi, "search_hotels_by_coordinates",
+            new=AsyncMock(return_value=REAL["hotels"]["data"]["results"]),
+        ),
+    ):
+        result = await agent.execute_tool(
+            "search_hotels",
+            {"location": "Tokyo", "check_in": "2027-01-20", "check_out": "2027-01-23"},
+        )
+    assert result["sources"] == ["kiwi"]
+    assert result["total"] == 1
+    assert result["hotels"][0]["total_price"] == 7259.13
 
 
 async def test_unknown_tool():
     agent = SearchAgent()
     result = await agent.execute_tool("nonexistent", {})
     assert "error" in result
-
-
-@requires_amadeus
-async def test_search_flights_real_api():
-    """Integration test: hits real Amadeus API. Skipped in CI."""
-    agent = SearchAgent()
-    result = await agent.execute_tool(
-        "search_flights",
-        {"origin": "TPE", "destination": "NRT", "date_from": "2026-04-01"},
-    )
-    assert "flights" in result
-    assert "total" in result

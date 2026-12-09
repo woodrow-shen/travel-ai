@@ -57,3 +57,23 @@ async def test_execute_unknown_tool():
     agent = ConcreteAgent()
     result = await agent.execute_tool("unknown", {})
     assert result == {"error": "unknown tool"}
+
+
+class QuotaAgent(ConcreteAgent):
+    async def execute_tool(self, tool_name: str, tool_input: dict) -> Any:
+        from app.clients.rapidapi_base import QuotaExceededError
+
+        raise QuotaExceededError(["kiwi"])
+
+
+async def test_run_tool_turns_quota_exhaustion_into_tool_error():
+    """Claude gets a clear error to relay instead of an empty result list."""
+    result = await QuotaAgent(locale="en").run_tool("test_tool", {"input": "x"})
+    assert result["code"] == "quota_exceeded"
+    assert "request limit" in result["error"]
+
+
+async def test_run_tool_passes_normal_results_through():
+    assert await ConcreteAgent().run_tool("test_tool", {"input": "x"}) == {
+        "result": "processed: x"
+    }

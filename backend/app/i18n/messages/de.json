@@ -9,7 +9,8 @@
   "search": {
     "no_results": "Keine Ergebnisse gefunden.",
     "invalid_params": "Ungültige Suchparameter.",
-    "provider_error": "Anbieter vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut."
+    "provider_error": "Anbieter vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.",
+    "quota_exceeded": "Unsere Flug- und Hoteldatenanbieter haben ihr Anfragelimit erreicht. Die Suche ist vorübergehend nicht verfügbar; bitte versuchen Sie es später erneut."
   },
   "trip": {
     "not_found": "Reise nicht gefunden.",

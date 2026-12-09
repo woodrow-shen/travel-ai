@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
 from app.agents.search_agent import SearchAgent
 
 REAL = json.loads(
@@ -114,3 +116,26 @@ async def test_unknown_tool():
     agent = SearchAgent()
     result = await agent.execute_tool("nonexistent", {})
     assert "error" in result
+
+
+# --- RapidAPI quota used up: tools report it instead of "no results" ---
+
+
+@pytest.mark.parametrize(
+    ("tool", "params"),
+    [
+        ("search_flights", {"origin": "TPE", "destination": "NRT", "date_from": "2026-04-01"}),
+        (
+            "search_hotels",
+            {"location": "Tokyo", "check_in": "2027-01-20", "check_out": "2027-01-23"},
+        ),
+        (
+            "search_domestic_flights",
+            {"country": "JP", "origin": "HND", "destination": "FUK", "date": "2026-04-01"},
+        ),
+    ],
+)
+async def test_search_tools_report_quota_exhausted(quota_exhausted, tool, params):
+    result = await SearchAgent(locale="en").run_tool(tool, params)
+    assert result["code"] == "quota_exceeded"
+    assert "request limit" in result["error"]

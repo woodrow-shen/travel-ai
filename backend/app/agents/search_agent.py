@@ -15,6 +15,7 @@ from app.clients.normalizer import (
     normalize_kiwi_flight,
     normalize_kiwi_hotel,
 )
+from app.clients.rapidapi_base import raise_if_quota_exhausted
 
 logger = logging.getLogger(__name__)
 
@@ -131,6 +132,8 @@ class SearchAgent(BaseAgent):
                 except Exception:
                     logger.debug("Normalize %s failed", label, exc_info=True)
 
+        raise_if_quota_exhausted(normalized, self.google_flights, self.kiwi)
+
         # Sources do not filter by stops; apply it after normalization
         if max_stops is not None:
             normalized = [f for f in normalized if f.get("stops", 0) <= max_stops]
@@ -154,6 +157,7 @@ class SearchAgent(BaseAgent):
         # Kiwi /stays/autocomplete is broken (HTTP 500); geocode, then search by coordinates
         coords = await self.kiwi.geocode(location)
         if coords is None:
+            raise_if_quota_exhausted([], self.kiwi)
             return {"hotels": [], "total": 0, "sources": []}
 
         try:
@@ -174,6 +178,7 @@ class SearchAgent(BaseAgent):
             except Exception:
                 logger.debug("Failed to normalize kiwi hotel", exc_info=True)
 
+        raise_if_quota_exhausted(normalized, self.kiwi)
         deduped = deduplicate_hotels(normalized)
         return {"hotels": deduped, "total": len(deduped), "sources": ["kiwi"] if raw else []}
 
@@ -188,6 +193,7 @@ class SearchAgent(BaseAgent):
             destination=destination,
             departure_date=date,
         )
+        raise_if_quota_exhausted(results, self.google_flights)
 
         # Check for foreigner discount availability
         discounts = FOREIGNER_DISCOUNTS.get(country, {})

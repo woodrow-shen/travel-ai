@@ -9,7 +9,8 @@
   "search": {
     "no_results": "No se encontraron resultados.",
     "invalid_params": "Parámetros de búsqueda inválidos.",
-    "provider_error": "Proveedor temporalmente no disponible. Por favor inténtalo de nuevo más tarde."
+    "provider_error": "Proveedor temporalmente no disponible. Por favor inténtalo de nuevo más tarde.",
+    "quota_exceeded": "Nuestros proveedores de datos de vuelos y hoteles han alcanzado su límite de solicitudes. La búsqueda no está disponible temporalmente; inténtelo de nuevo más tarde."
   },
   "trip": {
     "not_found": "Viaje no encontrado.",

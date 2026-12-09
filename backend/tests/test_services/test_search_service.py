@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
 from app.schemas.search import (
     AdventureSearchRequest,
     DirectSearchRequest,
@@ -200,3 +202,55 @@ async def test_search_flights_without_max_stops_allows_connections_on_kiwi(test_
         request = FlightSearchRequest(origin="TPE", destination="NRT", date_from="2026-04-01")
         await service.search_flights(request, test_user)
     assert kiwi_mock.await_args.kwargs["stops"] == 2
+
+
+# --- RapidAPI quota used up (429 backoff) -> QuotaExceededError, not "no results" ---
+
+
+@pytest.fixture
+def quota_exhausted():
+    import time
+
+    from app.clients.rapidapi_base import RapidAPIBaseClient
+    from app.config import settings
+
+    hosts = [settings.RAPIDAPI_KIWI_HOST, settings.RAPIDAPI_GOOGLE_FLIGHTS_HOST]
+    for host in hosts:
+        RapidAPIBaseClient._blocked_until[host] = time.monotonic() + 600
+    yield
+    for host in hosts:
+        RapidAPIBaseClient._blocked_until.pop(host, None)
+
+
+async def test_search_flights_raises_when_quota_exhausted(test_user, quota_exhausted):
+    from app.clients.rapidapi_base import QuotaExceededError
+
+    service = SearchService()
+    with pytest.raises(QuotaExceededError):
+        await service.search_flights(
+            FlightSearchRequest(origin="TPE", destination="NRT", date_from="2026-04-01"),
+            test_user,
+        )
+
+
+async def test_search_hotels_raises_when_quota_exhausted(test_user, quota_exhausted):
+    from app.clients.rapidapi_base import QuotaExceededError
+
+    service = SearchService()
+    with pytest.raises(QuotaExceededError):
+        await service.search_hotels(
+            HotelSearchRequest(location="Tokyo", check_in="2027-01-20", check_out="2027-01-23"),
+            test_user,
+        )
+
+
+async def test_search_adventure_raises_when_quota_exhausted(test_user, quota_exhausted):
+    from app.clients.rapidapi_base import QuotaExceededError
+    from app.schemas.search import AdventureSearchRequest
+
+    service = SearchService()
+    with pytest.raises(QuotaExceededError):
+        await service.search_adventure(
+            AdventureSearchRequest(origin="TPE", date_from="2027-01-20", date_to="2027-01-27"),
+            test_user,
+        )

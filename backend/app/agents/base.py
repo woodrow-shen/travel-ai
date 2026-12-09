@@ -4,7 +4,9 @@ from typing import Any
 
 import anthropic
 
+from app.clients.rapidapi_base import QuotaExceededError
 from app.config import settings
+from app.i18n import t
 
 
 class BaseAgent(ABC):
@@ -90,6 +92,16 @@ class BaseAgent(ABC):
     async def execute_tool(self, tool_name: str, tool_input: dict) -> Any:
         ...
 
+    async def run_tool(self, tool_name: str, tool_input: dict) -> Any:
+        """Execute a tool; a used-up RapidAPI quota becomes an error Claude can relay."""
+        try:
+            return await self.execute_tool(tool_name, tool_input)
+        except QuotaExceededError:
+            return {
+                "error": t("search.quota_exceeded", self.locale),
+                "code": "quota_exceeded",
+            }
+
     async def run(self, messages: list[dict], max_turns: int = 10) -> list[dict]:
         response_messages = []
 
@@ -113,7 +125,7 @@ class BaseAgent(ABC):
                 tool_results = []
                 for block in response.content:
                     if block.type == "tool_use":
-                        result = await self.execute_tool(block.name, block.input)
+                        result = await self.run_tool(block.name, block.input)
                         tool_results.append(
                             {
                                 "type": "tool_result",

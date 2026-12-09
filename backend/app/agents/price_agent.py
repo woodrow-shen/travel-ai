@@ -16,6 +16,7 @@ from app.clients.normalizer import (
     normalize_kiwi_flight,
     normalize_kiwi_hotel,
 )
+from app.clients.rapidapi_base import raise_if_quota_exhausted
 from app.db.session import async_session_factory
 from app.models.price_history import PriceHistory
 
@@ -104,6 +105,7 @@ class PriceAgent(BaseAgent):
                 except Exception:
                     logger.debug("Normalize %s failed", label, exc_info=True)
 
+        raise_if_quota_exhausted(normalized, self.google_flights, self.kiwi)
         deduped = deduplicate_flights(normalized)
         deduped.sort(key=lambda f: f.get("price", float("inf")))
 
@@ -240,6 +242,7 @@ class PriceAgent(BaseAgent):
 
         coords = await self.kiwi.geocode(location)
         if coords is None:
+            raise_if_quota_exhausted([], self.kiwi)
             return {"comparisons": [], "sources_checked": []}
 
         try:
@@ -260,6 +263,7 @@ class PriceAgent(BaseAgent):
             except Exception:
                 continue
 
+        raise_if_quota_exhausted(normalized, self.kiwi)
         deduped = deduplicate_hotels(normalized)
         return {
             "comparisons": deduped,

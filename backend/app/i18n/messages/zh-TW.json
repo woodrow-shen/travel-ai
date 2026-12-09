@@ -9,7 +9,8 @@
   "search": {
     "no_results": "未找到結果。",
     "invalid_params": "搜尋參數無效。",
-    "provider_error": "供應商暫時無法使用，請稍後再試。"
+    "provider_error": "供應商暫時無法使用，請稍後再試。",
+    "quota_exceeded": "航班與飯店資料來源本月的查詢次數已用完，暫時無法搜尋，請稍後再試。"
   },
   "trip": {
     "not_found": "找不到行程。",

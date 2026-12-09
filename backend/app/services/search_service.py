@@ -14,6 +14,7 @@ from app.clients.normalizer import (
     normalize_kiwi_flight,
     normalize_kiwi_hotel,
 )
+from app.clients.rapidapi_base import raise_if_quota_exhausted
 from app.models.user import User
 from app.schemas.search import (
     AdventureDestination,
@@ -98,6 +99,7 @@ class SearchService:
                 except Exception:
                     logger.debug("Failed to normalize %s offer", label, exc_info=True)
 
+        raise_if_quota_exhausted(normalized, self.google_flights, self.kiwi)
         if max_stops is not None:
             normalized = [d for d in normalized if d.get("stops", 0) <= max_stops]
         return normalized
@@ -193,6 +195,8 @@ class SearchService:
                 )
             except Exception:
                 logger.debug("Failed to normalize Kiwi hotel", exc_info=True)
+
+        raise_if_quota_exhausted(normalized, self.kiwi)
 
         # Step 4: Deduplicate, convert, sort
         deduped = deduplicate_hotels(normalized)
@@ -308,6 +312,7 @@ class SearchService:
         except Exception as exc:
             logger.warning("Kiwi deals search failed: %s", exc)
             deals = []
+        raise_if_quota_exhausted(deals, self.kiwi)
 
         seen_airports: set[str] = set()
         adventures: list[AdventureDestination] = []

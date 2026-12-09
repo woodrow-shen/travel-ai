@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
 from app.agents.price_agent import PriceAgent
 
 REAL = json.loads(
@@ -70,3 +72,23 @@ async def test_compare_hotel_prices_uses_kiwi_coordinates():
         )
     assert result["sources_checked"] == ["kiwi"]
     assert result["total"] == 1
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {
+            "item_type": "flight",
+            "search_params": {"origin": "TPE", "destination": "NRT", "date": "2026-04-01"},
+        },
+        {
+            "item_type": "hotel",
+            "search_params": {
+                "location": "Tokyo", "check_in": "2027-01-20", "check_out": "2027-01-23",
+            },
+        },
+    ],
+)
+async def test_compare_prices_reports_quota_exhausted(quota_exhausted, params):
+    result = await PriceAgent(locale="en").run_tool("compare_prices", params)
+    assert result["code"] == "quota_exceeded"

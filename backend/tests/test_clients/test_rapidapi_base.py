@@ -1,3 +1,4 @@
+import time
 from unittest.mock import patch
 
 import httpx
@@ -193,3 +194,56 @@ async def test_get_works_when_redis_is_down(base_client, fake_redis):
     )
 
     assert await base_client._get("/flights", {"from": "TPE"}) == {"status": True, "data": [1]}
+
+
+# --- Quota exhaustion (429) surfaced as QuotaExceededError ---
+
+
+@pytest.fixture
+def blocked_client(base_client):
+    from app.clients.rapidapi_base import RapidAPIBaseClient
+
+    RapidAPIBaseClient._blocked_until[HOST] = time.monotonic() + 600
+    yield base_client
+    RapidAPIBaseClient._blocked_until.pop(HOST, None)
+
+
+def test_raise_if_quota_exhausted_when_empty_and_source_blocked(blocked_client):
+    from app.clients.rapidapi_base import QuotaExceededError, raise_if_quota_exhausted
+
+    with pytest.raises(QuotaExceededError) as exc:
+        raise_if_quota_exhausted([], blocked_client)
+    assert exc.value.hosts == [HOST]
+
+
+def test_raise_if_quota_exhausted_keeps_partial_results(blocked_client):
+    from app.clients.rapidapi_base import raise_if_quota_exhausted
+
+    raise_if_quota_exhausted([{"price": 1}], blocked_client)  # no raise
+
+
+def test_raise_if_quota_exhausted_ignores_genuinely_empty_results(base_client):
+    from app.clients.rapidapi_base import raise_if_quota_exhausted
+
+    raise_if_quota_exhausted([], base_client)  # no source blocked -> no raise
+
+
+@respx.mock
+async def test_429_then_empty_results_raise(base_client):
+    from app.clients.rapidapi_base import (
+        QuotaExceededError,
+        RapidAPIBaseClient,
+        raise_if_quota_exhausted,
+    )
+
+    respx.get(f"{BASE_URL}/flights").mock(
+        return_value=httpx.Response(
+            429, json={"message": "You have exceeded the MONTHLY quota for Requests"}
+        )
+    )
+    try:
+        assert await base_client._get("/flights") == {}
+        with pytest.raises(QuotaExceededError):
+            raise_if_quota_exhausted([], base_client)
+    finally:
+        RapidAPIBaseClient._blocked_until.pop(HOST, None)

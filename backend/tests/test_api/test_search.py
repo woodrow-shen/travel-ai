@@ -149,3 +149,28 @@ async def test_search_unauthenticated(client: AsyncClient):
         },
     )
     assert resp.status_code == 401
+
+
+@patch(
+    "app.services.search_service.SearchService.search_flights",
+    new_callable=AsyncMock,
+)
+async def test_search_returns_503_when_quota_exhausted(
+    mock_search, client: AsyncClient, auth_headers
+):
+    """Quota used up must not look like "no flights": 503 with a localized message."""
+    from app.clients.rapidapi_base import QuotaExceededError
+
+    mock_search.side_effect = QuotaExceededError(["google-flights-data.p.rapidapi.com"])
+    body = {"origin": "TPE", "destination": "NRT", "date_from": "2026-04-01"}
+
+    resp = await client.post("/api/v1/search/flights", json=body, headers=auth_headers)
+    assert resp.status_code == 503
+    assert resp.json()["code"] == "quota_exceeded"
+    assert "查詢次數" in resp.json()["detail"]
+    assert resp.headers["retry-after"] == "3600"
+
+    resp_en = await client.post(
+        "/api/v1/search/flights", json=body, headers={**auth_headers, "Accept-Language": "en"}
+    )
+    assert "request limit" in resp_en.json()["detail"]

@@ -9,7 +9,8 @@
   "search": {
     "no_results": "Khong tim thay ket qua.",
     "invalid_params": "Tham so tim kiem khong hop le.",
-    "provider_error": "Nha cung cap tam thoi khong kha dung. Vui long thu lai sau."
+    "provider_error": "Nha cung cap tam thoi khong kha dung. Vui long thu lai sau.",
+    "quota_exceeded": "Nhà cung cấp dữ liệu chuyến bay và khách sạn đã đạt giới hạn yêu cầu. Tạm thời không thể tìm kiếm; vui lòng thử lại sau."
   },
   "trip": {
     "not_found": "Khong tim thay chuyen di.",

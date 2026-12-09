@@ -9,7 +9,8 @@
   "search": {
     "no_results": "未找到结果。",
     "invalid_params": "搜索参数无效。",
-    "provider_error": "供应商暂时不可用，请稍后再试。"
+    "provider_error": "供应商暂时不可用，请稍后再试。",
+    "quota_exceeded": "航班和酒店数据源本月的查询次数已用完，暂时无法搜索，请稍后再试。"
   },
   "trip": {
     "not_found": "找不到行程。",

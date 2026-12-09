@@ -10,6 +10,7 @@ from app.clients.normalizer import (
     normalize_google_flights_flight,
     normalize_kiwi_flight,
 )
+from app.clients.rapidapi_base import raise_if_quota_exhausted
 from app.models.user import User
 from app.schemas.compare import (
     CompareResult,
@@ -160,6 +161,7 @@ class PriceService:
                 except Exception:
                     logger.debug("Failed to normalize %s compare offer", label, exc_info=True)
 
+        raise_if_quota_exhausted(normalized, self.google_flights, self.kiwi)
         deduped = deduplicate_flights(normalized)
         results = [normalized_dict_to_flight_result(d) for d in deduped]
 

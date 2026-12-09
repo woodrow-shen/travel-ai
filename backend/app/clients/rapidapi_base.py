@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import hashlib
 import json
 import logging
@@ -12,6 +14,30 @@ logger = logging.getLogger(__name__)
 
 # How long to back off after a 429 (seconds). Default: 1 hour.
 _BACKOFF_SECONDS = 3600
+
+
+class QuotaExceededError(Exception):
+    """A search came back empty because RapidAPI sources are backing off after a 429.
+
+    On the free plans a 429 almost always means the monthly quota is used up, so
+    an empty answer would wrongly look like "no flights/hotels found".
+    """
+
+    def __init__(self, hosts: list[str]):
+        self.hosts = list(hosts)
+        super().__init__(f"RapidAPI quota exhausted: {', '.join(self.hosts)}")
+
+
+def raise_if_quota_exhausted(results: object, *clients: RapidAPIBaseClient) -> None:
+    """Raise QuotaExceededError when ``results`` is empty and any source is blocked.
+
+    Partial results (one source still working) are returned as usual.
+    """
+    if results:
+        return
+    blocked = [c._host for c in clients if c._is_blocked()]
+    if blocked:
+        raise QuotaExceededError(blocked)
 
 
 def _has_results(payload: dict) -> bool:
@@ -54,14 +80,16 @@ class RapidAPIBaseClient:
             return True
         return False
 
-    def _mark_blocked(self) -> None:
+    def _mark_blocked(self, detail: str = "") -> None:
         self._blocked_until[self._host] = (
             time.monotonic() + _BACKOFF_SECONDS
         )
+        # The body says whether it is the monthly quota or a per-second limit
         logger.warning(
-            "RapidAPI %s hit 429, backing off for %ds",
+            "RapidAPI %s hit 429, backing off for %ds: %s",
             self._host,
             _BACKOFF_SECONDS,
+            detail,
         )
 
     def _cache_key(self, path: str, params: dict | None) -> str:
@@ -103,7 +131,7 @@ class RapidAPIBaseClient:
                 path, params=params, headers=self._headers
             )
             if resp.status_code == 429:
-                self._mark_blocked()
+                self._mark_blocked(resp.text[:200])
                 return {}
             resp.raise_for_status()
             return resp.json()

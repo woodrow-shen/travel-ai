@@ -39,3 +39,27 @@ async def test_compare_flights_reports_sources_with_results(test_user):
     assert result.sources == ["google_flights"]
     assert len(result.results) == 1
     assert result.cheapest is not None and result.cheapest.price == 6790
+
+
+async def test_compare_flights_raises_when_quota_exhausted(test_user):
+    import time
+
+    import pytest
+
+    from app.clients.rapidapi_base import QuotaExceededError, RapidAPIBaseClient
+    from app.config import settings
+
+    host = settings.RAPIDAPI_GOOGLE_FLIGHTS_HOST
+    RapidAPIBaseClient._blocked_until[host] = time.monotonic() + 600
+    try:
+        service = PriceService()
+        with (
+            patch.object(service.kiwi, "search_flights", new=AsyncMock(return_value=[])),
+            pytest.raises(QuotaExceededError),
+        ):
+            await service.compare_flights(
+                FlightCompareRequest(origin="TPE", destination="NRT", date_from="2026-04-01"),
+                test_user,
+            )
+    finally:
+        RapidAPIBaseClient._blocked_until.pop(host, None)

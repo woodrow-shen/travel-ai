@@ -1,5 +1,6 @@
 import json
 from abc import ABC, abstractmethod
+from collections.abc import AsyncGenerator
 from typing import Any
 
 import anthropic
@@ -144,13 +145,41 @@ class BaseAgent(ABC):
 
         return response_messages
 
-    async def run_streaming(self, messages: list[dict]):
-        async with self.client.messages.stream(
-            model=self.model,
-            max_tokens=4096,
-            system=self.system_prompt,
-            tools=self.tools,  # type: ignore[arg-type]
-            messages=messages,  # type: ignore[arg-type]
-        ) as stream:
-            async for event in stream:
-                yield event
+    async def run_stream(
+        self, messages: list[dict], max_turns: int = 10
+    ) -> AsyncGenerator[tuple[str, Any], None]:
+        """Tool-use loop that streams Claude's text as it is generated.
+
+        Yields ``("text", chunk)`` for each text delta and ``("tool", {"name",
+        "input"})`` before each tool runs. Tool results are fed back to Claude
+        until it ends its turn. ``messages`` is not modified.
+        """
+        convo = list(messages)
+        for _ in range(max_turns):
+            async with self.client.messages.stream(
+                model=self.model,
+                max_tokens=4096,
+                system=self.system_prompt,
+                tools=self.tools,  # type: ignore[arg-type]
+                messages=convo,  # type: ignore[arg-type]
+            ) as stream:
+                async for text in stream.text_stream:
+                    yield "text", text
+                final = await stream.get_final_message()
+
+            convo.append({"role": "assistant", "content": final.content})
+            if final.stop_reason != "tool_use":
+                return
+
+            tool_results = []
+            for block in final.content:
+                if block.type != "tool_use":
+                    continue
+                yield "tool", {"name": block.name, "input": block.input}
+                result = await self.run_tool(block.name, block.input)
+                tool_results.append({
+                    "type": "tool_result",
+                    "tool_use_id": block.id,
+                    "content": result if isinstance(result, str) else json.dumps(result),
+                })
+            convo.append({"role": "user", "content": tool_results})

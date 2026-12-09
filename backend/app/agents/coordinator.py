@@ -135,7 +135,12 @@ class CoordinatorAgent(BaseAgent):
             "1. Parse user intent from their message\n"
             "2. Dispatch to appropriate agent(s) — use dispatch_parallel "
             "when tasks are independent\n"
-            "3. Synthesize results into a helpful, conversational response"
+            "3. Synthesize results into a helpful, conversational response\n\n"
+            "Conversation history: earlier tool calls and their results are not "
+            "replayed. An earlier assistant reply starting with \"[Tools used: ...]\" "
+            "was built from real tool results; trust its figures and never claim "
+            "they were made up. Dispatch again only if fresh data is needed. "
+            "Do not start your own replies with that marker."
             + self.locale_instruction
         )
 

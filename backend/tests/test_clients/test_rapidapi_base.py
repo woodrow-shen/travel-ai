@@ -89,3 +89,107 @@ def test_missing_api_key():
         mock_settings.RAPIDAPI_KEY = ""
         client = RapidAPIBaseClient(BASE_URL, HOST)
         assert client._headers["x-rapidapi-key"] == ""
+
+
+# --- Response cache (saves the small RapidAPI monthly quota) ---
+
+
+class FakeRedis:
+    def __init__(self):
+        self.store: dict[str, str] = {}
+        self.ttls: dict[str, int] = {}
+
+    async def get(self, key):
+        return self.store.get(key)
+
+    async def setex(self, key, ttl, value):
+        self.store[key] = value
+        self.ttls[key] = ttl
+
+
+@pytest.fixture
+def fake_redis():
+    fake = FakeRedis()
+    with (
+        patch("app.clients.rapidapi_base.redis_client", fake),
+        patch("app.clients.rapidapi_base.settings") as mock_settings,
+    ):
+        mock_settings.RAPIDAPI_CACHE_TTL = 1800
+        yield fake
+
+
+@respx.mock
+async def test_get_serves_repeat_request_from_cache(base_client, fake_redis):
+    route = respx.get(f"{BASE_URL}/flights").mock(
+        return_value=httpx.Response(200, json={"status": True, "data": [1, 2]})
+    )
+
+    first = await base_client._get("/flights", {"from": "TPE", "to": "NRT"})
+    second = await base_client._get("/flights", {"to": "NRT", "from": "TPE"})
+
+    assert first == second == {"status": True, "data": [1, 2]}
+    assert route.call_count == 1
+    assert list(fake_redis.ttls.values()) == [1800]
+
+
+@respx.mock
+async def test_get_cache_key_differs_by_params(base_client, fake_redis):
+    route = respx.get(f"{BASE_URL}/flights").mock(
+        return_value=httpx.Response(200, json={"status": True, "data": [1]})
+    )
+
+    await base_client._get("/flights", {"from": "TPE"})
+    await base_client._get("/flights", {"from": "KHH"})
+
+    assert route.call_count == 2
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"status": False, "message": "NO DATA!"},
+        {"status": True, "data": []},
+        {"status": True, "data": {"itineraries": []}},
+        {"status": True, "totalResultCount": 0, "data": {"itineraries": []}},
+        {"data": {"results": []}},
+    ],
+)
+@respx.mock
+async def test_get_does_not_cache_empty_results(base_client, fake_redis, payload):
+    """Kiwi sometimes returns 0 results for a route that has flights; never pin that."""
+    route = respx.get(f"{BASE_URL}/flights").mock(return_value=httpx.Response(200, json=payload))
+
+    await base_client._get("/flights", {"from": "TPE"})
+    await base_client._get("/flights", {"from": "TPE"})
+
+    assert route.call_count == 2
+    assert fake_redis.store == {}
+
+
+@respx.mock
+async def test_get_cache_disabled_when_ttl_zero(base_client, fake_redis):
+    from app.clients import rapidapi_base
+
+    rapidapi_base.settings.RAPIDAPI_CACHE_TTL = 0
+    route = respx.get(f"{BASE_URL}/flights").mock(
+        return_value=httpx.Response(200, json={"status": True, "data": [1]})
+    )
+
+    await base_client._get("/flights", {"from": "TPE"})
+    await base_client._get("/flights", {"from": "TPE"})
+
+    assert route.call_count == 2
+
+
+@respx.mock
+async def test_get_works_when_redis_is_down(base_client, fake_redis):
+    async def boom(*args, **kwargs):
+        raise ConnectionError("redis down")
+
+    fake_redis.get = boom
+    fake_redis.setex = boom
+    respx.get(f"{BASE_URL}/flights").mock(
+        return_value=httpx.Response(200, json={"status": True, "data": [1]})
+    )
+
+    assert await base_client._get("/flights", {"from": "TPE"}) == {"status": True, "data": [1]}

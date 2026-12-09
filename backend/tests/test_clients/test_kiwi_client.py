@@ -208,9 +208,9 @@ async def test_search_flights_oneway(kiwi):
     assert result[0]["id"] == "kiwi-itin-001"
     assert result[0]["price"]["amount"] == "6790"
     assert route.called
-    # Verify stops=0 is sent by default (direct flights only)
+    # Default allows up to 2 stops (Kiwi's stops=0 means direct-only)
     request = route.calls[0].request
-    assert "stops=0" in str(request.url)
+    assert "stops=2" in str(request.url)
 
 
 @respx.mock
@@ -339,3 +339,26 @@ async def test_search_hotels_by_coordinates(kiwi):
         "currency_code=TWD",
     ):
         assert expected in url
+
+
+@respx.mock
+async def test_search_flights_allows_stops_by_default(kiwi):
+    """Kiwi treats stops=0 as direct-only; default must not exclude connections."""
+    route = respx.get(f"{BASE_URL}/flights/search-oneway").mock(
+        return_value=httpx.Response(200, json={"status": True, "data": {"itineraries": []}})
+    )
+
+    await kiwi.search_flights("TPE", "NRT", "2027-01-20")
+
+    assert "stops=2" in str(route.calls[0].request.url)
+
+
+@respx.mock
+async def test_search_flights_direct_only_when_asked(kiwi):
+    route = respx.get(f"{BASE_URL}/flights/search-oneway").mock(
+        return_value=httpx.Response(200, json={"status": True, "data": {"itineraries": []}})
+    )
+
+    await kiwi.search_flights("TPE", "NRT", "2027-01-20", stops=0)
+
+    assert "stops=0" in str(route.calls[0].request.url)

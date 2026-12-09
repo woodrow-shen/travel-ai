@@ -103,9 +103,9 @@ def test_normalize_kiwi_flight():
     assert result["airline_name"] == "Jeju Air"
     assert result["flight_number"] == "7C6154"
     assert result["origin"] == "TPE"
-    assert result["destination"] == "ICN"  # First segment destination
+    assert result["destination"] == "NRT"  # Final destination, not the ICN connection
     assert result["departure_time"] == "2026-04-01T02:50:00"
-    assert result["arrival_time"] == "2026-04-01T06:15:00"
+    assert result["arrival_time"] == "2026-04-01T10:15:00"  # Last segment arrival
     assert result["duration_minutes"] == 350  # 21000 / 60
     assert result["stops"] == 1  # 2 segments - 1
     assert result["booking_url"] == "https://booking.kiwi.com/flight1"
@@ -444,3 +444,57 @@ def test_normalized_dict_to_flight_result_null_booking_token():
     """Google Flights roundtrip results carry booking_token: null (seen live 2026-12-09)."""
     flight = normalized_dict_to_flight_result({**_ROUNDTRIP_DICT, "booking_token": None})
     assert flight.booking_token == ""
+
+
+# --- Kiwi flights: real responses captured 2026-12-10 (TPE->NRT) ---
+
+KIWI_REAL = json.loads(
+    (Path(__file__).parent.parent / "fixtures" / "kiwi_flights.json").read_text()
+)
+KIWI_OW_DIRECT, KIWI_OW_ONE_STOP = KIWI_REAL["oneway"]["data"]["itineraries"]
+KIWI_RT = KIWI_REAL["roundtrip"]["data"]["itineraries"][0]
+
+
+def test_normalize_kiwi_flight_real_oneway_direct():
+    """bookingOptions is a dict ({"edges": [...]}) in real responses, not a list."""
+    result = normalize_kiwi_flight(KIWI_OW_DIRECT)
+
+    assert result["price"] == 9004
+    assert result["stops"] == 0
+    assert result["origin"] == "TPE"
+    assert result["destination"] == "NRT"
+    assert result["booking_url"].startswith("https://www.kiwi.com/zh-tw/booking/")
+    assert result["return_segments"] == []
+
+
+def test_normalize_kiwi_flight_real_oneway_with_stop_uses_final_destination():
+    result = normalize_kiwi_flight(KIWI_OW_ONE_STOP)
+    segments = KIWI_OW_ONE_STOP["sector"]["sectorSegments"]
+
+    assert result["stops"] == len(segments) - 1 >= 1
+    assert result["origin"] == "TPE"
+    assert result["destination"] == "NRT"
+    last_arrival = segments[-1]["segment"]["destination"]["localTime"]
+    assert result["arrival_time"] == last_arrival
+
+
+def test_normalize_kiwi_flight_real_roundtrip_has_both_legs():
+    result = normalize_kiwi_flight(KIWI_RT)
+
+    assert result["price"] == 12017
+    assert result["origin"] == "TPE"
+    assert result["destination"] == "NRT"
+    assert result["stops"] == 1  # outbound has 2 segments
+    assert result["duration_minutes"] == 500  # outbound 30000 s
+    assert len(result["segments"]) == 2
+    assert len(result["return_segments"]) == 1
+    back = result["return_segments"][0]
+    assert (back["origin"], back["destination"]) == ("NRT", "TPE")
+    assert back["flight_number"] == "GK11"
+    assert back["departure_time"] == "2027-01-25T22:25:00"
+
+
+def test_normalize_kiwi_roundtrip_converts_to_flight_result_with_return():
+    flight = normalized_dict_to_flight_result(normalize_kiwi_flight(KIWI_RT))
+    assert flight.return_segments is not None
+    assert flight.return_segments[0].arrival_airport == "TPE"

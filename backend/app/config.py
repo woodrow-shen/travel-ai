@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     RAPIDAPI_KEY: str = ""
     RAPIDAPI_KIWI_HOST: str = "flights-scraper-real-time.p.rapidapi.com"
     RAPIDAPI_GOOGLE_FLIGHTS_HOST: str = "google-flights-data.p.rapidapi.com"
+    # Response cache for identical RapidAPI GETs (seconds; 0 disables). Saves quota.
+    RAPIDAPI_CACHE_TTL: int = 1800
 
     # Email
     SMTP_HOST: str = "smtp.gmail.com"

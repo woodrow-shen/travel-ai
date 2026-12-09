@@ -1,14 +1,37 @@
+import hashlib
+import json
 import logging
 import time
 
 import httpx
 
 from app.config import settings
+from app.db.redis import redis_client
 
 logger = logging.getLogger(__name__)
 
 # How long to back off after a 429 (seconds). Default: 1 hour.
 _BACKOFF_SECONDS = 3600
+
+
+def _has_results(payload: dict) -> bool:
+    """False for error/empty payloads, which must not be cached.
+
+    Kiwi sometimes returns 0 itineraries for routes that do have flights, so an
+    empty answer is retried on the next request instead of being pinned.
+    """
+    if not payload or payload.get("status") is False:
+        return False
+    if payload.get("totalResultCount") == 0:
+        return False
+    data = payload.get("data")
+    if not data:
+        return False
+    if isinstance(data, dict):
+        for key in ("itineraries", "results", "topFlights", "hotels"):
+            if key in data and not data[key] and not data.get("otherFlights"):
+                return False
+    return True
 
 
 class RapidAPIBaseClient:
@@ -41,7 +64,37 @@ class RapidAPIBaseClient:
             _BACKOFF_SECONDS,
         )
 
+    def _cache_key(self, path: str, params: dict | None) -> str:
+        raw = json.dumps(params or {}, sort_keys=True, default=str)
+        digest = hashlib.sha256(f"{self._host}{path}?{raw}".encode()).hexdigest()[:32]
+        return f"rapidapi:{self._host}:{digest}"
+
     async def _get(self, path: str, params: dict | None = None) -> dict:
+        """GET with a Redis response cache (``RAPIDAPI_CACHE_TTL`` seconds, 0 = off).
+
+        The free plans allow only ~110-120 requests/month, so identical requests
+        (same host, path and params) within the TTL are served from Redis.
+        """
+        ttl = settings.RAPIDAPI_CACHE_TTL
+        cache_key = self._cache_key(path, params) if ttl else ""
+        if cache_key:
+            try:
+                cached = await redis_client.get(cache_key)
+                if cached:
+                    return json.loads(cached)
+            except Exception:
+                logger.debug("RapidAPI cache read failed", exc_info=True)
+
+        data = await self._fetch(path, params)
+
+        if cache_key and _has_results(data):
+            try:
+                await redis_client.setex(cache_key, ttl, json.dumps(data))
+            except Exception:
+                logger.debug("RapidAPI cache write failed", exc_info=True)
+        return data
+
+    async def _fetch(self, path: str, params: dict | None = None) -> dict:
         if self._is_blocked():
             logger.debug("RapidAPI %s skipped (quota backoff)", self._host)
             return {}

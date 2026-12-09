@@ -42,6 +42,9 @@ def _resolve_db_url(url: str) -> str:
     return re.sub(r"@db:\d+", f"@localhost:{_DB_HOST_PORT}", url)
 
 
+# Never serve or store cached RapidAPI responses in tests
+settings.RAPIDAPI_CACHE_TTL = 0
+
 # Use a separate test database on the same PostgreSQL instance
 _base_url = _resolve_db_url(settings.DATABASE_URL).rsplit("/", 1)[0]
 TEST_DATABASE_URL = f"{_base_url}/travelai_test"

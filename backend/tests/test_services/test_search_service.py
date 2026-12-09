@@ -165,3 +165,35 @@ async def test_search_hotels_unknown_location_returns_empty(test_user):
     assert result.type == "hotel"
     assert result.hotels == []
     assert result.total_results == 0
+
+
+async def test_search_flights_passes_user_currency_to_every_source(test_user):
+    service = SearchService()
+    p1, p2 = _patch_sources(service)
+    with p1 as gf_mock, p2 as kiwi_mock:
+        request = FlightSearchRequest(
+            origin="TPE", destination="NRT", date_from="2026-04-01", currency="USD"
+        )
+        await service.search_flights(request, test_user)
+    assert gf_mock.await_args.kwargs["currency"] == "USD"
+    assert kiwi_mock.await_args.kwargs["currency"] == "USD"
+
+
+async def test_search_direct_asks_kiwi_for_direct_flights_only(test_user):
+    service = SearchService()
+    p1, p2 = _patch_sources(service)
+    with p1, p2 as kiwi_mock:
+        request = DirectSearchRequest(
+            origin="TPE", destination="NRT", date_from="2026-04-01", date_to="2026-04-05"
+        )
+        await service.search_direct(request, test_user)
+    assert kiwi_mock.await_args.kwargs["stops"] == 0
+
+
+async def test_search_flights_without_max_stops_allows_connections_on_kiwi(test_user):
+    service = SearchService()
+    p1, p2 = _patch_sources(service)
+    with p1, p2 as kiwi_mock:
+        request = FlightSearchRequest(origin="TPE", destination="NRT", date_from="2026-04-01")
+        await service.search_flights(request, test_user)
+    assert kiwi_mock.await_args.kwargs["stops"] == 2

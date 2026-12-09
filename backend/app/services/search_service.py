@@ -75,6 +75,9 @@ class SearchService:
                 departure_date=departure_date,
                 return_date=return_date,
                 adults=passengers,
+                currency=currency,
+                # Kiwi: 0 = direct only, 2 = up to two stops (its maximum)
+                stops=min(max_stops, 2) if max_stops is not None else 2,
             ),
             return_exceptions=True,
         )

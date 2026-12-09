@@ -7,69 +7,73 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-def normalize_kiwi_flight(itinerary: dict, currency: str = "TWD") -> dict:
-    """Normalize a Kiwi itinerary into the common flight format."""
-    price = int(itinerary.get("price", {}).get("amount", "0"))
+_KIWI_WEB = "https://www.kiwi.com"
 
-    sector = itinerary.get("sector", {})
-    duration_seconds = sector.get("duration", 0)
-    duration_minutes = duration_seconds // 60
 
-    sector_segments = sector.get("sectorSegments", [])
-    first_seg_wrapper = sector_segments[0] if sector_segments else {}
-    first_segment = first_seg_wrapper.get("segment", {})
-
-    carrier = first_segment.get("carrier", {})
-    airline_code = carrier.get("code", "")
-    flight_number = f"{airline_code}{first_segment.get('code', '')}"
-
-    source_info = first_segment.get("source", {})
-    dest_info = first_segment.get("destination", {})
-    origin_code = source_info.get("station", {}).get("code", "")
-    dest_code = dest_info.get("station", {}).get("code", "")
-
-    booking_options = itinerary.get("bookingOptions", [])
-    booking_url = ""
-    if booking_options:
-        edges = booking_options[0].get("edges", [])
-        if edges:
-            booking_url = edges[0].get("node", {}).get("bookingUrl", "")
-
-    normalized_segments = []
-    for seg_wrapper in sector_segments:
-        seg = seg_wrapper.get("segment", {})
-        seg_carrier = seg.get("carrier", {})
-        seg_source = seg.get("source", {})
-        seg_dest = seg.get("destination", {})
-        normalized_segments.append({
-            "airline": seg_carrier.get("code", ""),
-            "airline_name": seg_carrier.get("name", ""),
-            "flight_number": f"{seg_carrier.get('code', '')}{seg.get('code', '')}",
-            "origin": seg_source.get("station", {}).get("code", ""),
-            "destination": seg_dest.get("station", {}).get("code", ""),
-            "departure_time": seg_source.get("localTime", ""),
-            "arrival_time": seg_dest.get("localTime", ""),
-            "duration_minutes": seg.get("duration", 0) // 60,
+def _kiwi_segments(sector: dict) -> list[dict]:
+    """Normalize the ``sectorSegments`` of one Kiwi sector (one direction)."""
+    segments = []
+    for wrapper in sector.get("sectorSegments") or []:
+        seg = wrapper.get("segment") or {}
+        carrier = seg.get("carrier") or {}
+        source = seg.get("source") or {}
+        dest = seg.get("destination") or {}
+        segments.append({
+            "airline": carrier.get("code", ""),
+            "airline_name": carrier.get("name", ""),
+            "flight_number": f"{carrier.get('code', '')}{seg.get('code', '')}",
+            "origin": (source.get("station") or {}).get("code", ""),
+            "destination": (dest.get("station") or {}).get("code", ""),
+            "departure_time": source.get("localTime", ""),
+            "arrival_time": dest.get("localTime", ""),
+            "duration_minutes": (seg.get("duration") or 0) // 60,
         })
+    return segments
+
+
+def _kiwi_booking_url(itinerary: dict) -> str:
+    """First booking URL. Real responses use ``{"edges": [...]}`` and relative paths."""
+    options = itinerary.get("bookingOptions") or {}
+    if isinstance(options, list):  # older/hand-written shape
+        options = options[0] if options else {}
+    edges = options.get("edges") or []
+    url = (edges[0].get("node") or {}).get("bookingUrl", "") if edges else ""
+    return f"{_KIWI_WEB}{url}" if url.startswith("/") else url
+
+
+def normalize_kiwi_flight(itinerary: dict, currency: str = "TWD") -> dict:
+    """Normalize a Kiwi itinerary into the common flight format.
+
+    One-way itineraries carry a single ``sector``; return itineraries carry
+    ``outbound`` and ``inbound`` sectors (``__typename`` ItineraryReturn).
+    """
+    price = int(float((itinerary.get("price") or {}).get("amount") or 0))
+
+    outbound = itinerary.get("sector") or itinerary.get("outbound") or {}
+    inbound = itinerary.get("inbound") or {}
+
+    segments = _kiwi_segments(outbound)
+    first = segments[0] if segments else {}
+    last = segments[-1] if segments else {}
 
     return {
         "source": "kiwi",
         "price": price,
         "currency": currency,
-        "airline": airline_code,
-        "airline_name": carrier.get("name", ""),
-        "flight_number": flight_number,
-        "origin": origin_code,
-        "destination": dest_code,
-        "departure_time": source_info.get("localTime", ""),
-        "arrival_time": dest_info.get("localTime", ""),
-        "duration_minutes": duration_minutes,
-        "stops": len(sector_segments) - 1,
-        "segments": normalized_segments,
-        "return_segments": [],  # TODO: parse return leg once Kiwi response structure is verified
-        "booking_url": booking_url,
+        "airline": first.get("airline", ""),
+        "airline_name": first.get("airline_name", ""),
+        "flight_number": first.get("flight_number", ""),
+        "origin": first.get("origin", ""),
+        "destination": last.get("destination", ""),
+        "departure_time": first.get("departure_time", ""),
+        "arrival_time": last.get("arrival_time", ""),
+        "duration_minutes": (outbound.get("duration") or 0) // 60,
+        "stops": max(len(segments) - 1, 0),
+        "segments": segments,
+        "return_segments": _kiwi_segments(inbound),
+        "booking_url": _kiwi_booking_url(itinerary),
         "bags_info": itinerary.get("bagsInfo"),
-        "is_virtual_interlining": itinerary.get("pnrCount", 1) > 1,
+        "is_virtual_interlining": (itinerary.get("pnrCount") or 1) > 1,
     }
 
 

@@ -37,7 +37,7 @@ class KiwiClient(RapidAPIBaseClient):
         market: str = "TW",
         locale: str = "zh-TW",
         limit: int = 20,
-        stops: int = 0,
+        stops: int = 2,
     ) -> list[dict]:
         params: dict = {
             "originSkyId": origin_sky_id,

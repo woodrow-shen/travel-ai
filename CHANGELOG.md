@@ -7,6 +7,25 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 **Versioning**: `MAJOR.MINOR.PATCH` — Minor (new features, API changes) and patch (bug fixes, tests, docs) are bumped by the dev team. Major bumps (1.0.0, 2.0.0, ...) are owner-decided only.
 
+## [0.7.1] - 2026-12-10
+
+### Added
+
+- **RapidAPI response cache**: Identical GET requests (same host, path and params) are served from Redis for `RAPIDAPI_CACHE_TTL` seconds (default 1800, 0 disables). Error and empty answers are not cached. Saves the small monthly quotas
+- **Kiwi roundtrip return legs**: `normalize_kiwi_flight` reads `outbound`/`inbound` sectors and fills `return_segments`
+
+### Fixed
+
+- **Kiwi currency**: Flight search now passes the user's currency to Kiwi (was always TWD)
+- **Kiwi stops**: The client sent `stops=0` by default, which Kiwi treats as direct-only, so connecting flights were never returned and routes without a direct flight came back empty. Default is now up to 2 stops; direct search still asks for `stops=0`
+- **Kiwi flight normalizer**: Real responses use a dict for `bookingOptions`, so the booking URL was always empty; it is now read and made absolute. Connecting flights showed the first stop as destination; they now show the final destination and arrival time
+- **Monitor Kiwi price extraction**: Read `price.raw`/`legs`, which real responses do not have, so Kiwi prices were never recorded. Now reads `price.amount` and the sector segments
+- **alembic.ini**: Hardcoded dev DB URL removed; `alembic/env.py` already sets it from `DATABASE_URL`
+
+### Changed
+
+- **Tests**: Kiwi flight fixtures (one-way direct, one-way with a stop, roundtrip) captured from real responses for backend and monitor
+
 ## [0.7.0] - 2026-12-10
 
 ### Removed

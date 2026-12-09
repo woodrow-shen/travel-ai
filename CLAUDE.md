@@ -37,7 +37,7 @@ travel-ai/
 ├── backend/                          # FastAPI backend (Python 3.12)
 │   ├── Dockerfile                    # Multi-stage: base → development → production
 │   ├── pyproject.toml                # uv + hatchling
-│   ├── alembic.ini + alembic/        # DB migrations (1 migration: 001_initial_schema)
+│   ├── alembic.ini + alembic/        # DB migrations (001_initial_schema, 002_add_preferred_language)
 │   └── app/
 │       ├── main.py                   # FastAPI app, CORS, router mounting
 │       ├── config.py                 # pydantic-settings (reads .env)
@@ -257,7 +257,7 @@ alembic downgrade -1                              # rollback one step
 alembic current                                   # show current revision
 ```
 
-Note: `alembic.ini` has a hardcoded dev DB URL. For production, override via environment or `-x` flag.
+Note: the DB URL comes from `DATABASE_URL` (set in `alembic/env.py`); `alembic.ini` has none.
 
 ### Docker Build Targets
 
@@ -481,10 +481,10 @@ When the user reports their token usage level, adjust behavior:
 
 ## Known Issues & Incomplete Areas
 
-- **RapidAPI quotas**: Google Flights 110 and Kiwi 120 requests/month on the free plans. Each searched route costs 2 requests, so monitor scans must stay sparse. 429s back off for 1 hour
+- **RapidAPI quotas**: Google Flights 110 and Kiwi 120 requests/month on the free plans. Each searched route costs 2 requests, so monitor scans must stay sparse. 429s back off for 1 hour. Backend caches identical GETs in Redis for `RAPIDAPI_CACHE_TTL` (30 min); tests set it to 0
 - **Hotel search**: Kiwi only (geocode, then search by coordinates). No booking deep link
-- **Roundtrip results**: Outbound legs only, because the Google Flights and Kiwi normalizers do not fill `return_segments`
-- **Kiwi flight search**: Not passed the user's currency (always TWD). Sometimes returns 0 itineraries for routes that returned results earlier
+- **Roundtrip results**: Kiwi results include return legs; Google Flights results are outbound only (its return legs cost one extra request per flight)
+- **Kiwi flight search**: Sometimes returns 0 itineraries for routes that returned results earlier; empty answers are not cached. Kiwi `stops=0` means direct only (client default is 2)
 - **Price history**: `PriceAgent._get_price_history()` wired to price_history table with trend analysis
 - **Recommendation preferences**: `RecommendationAgent._get_user_preferences()` wired to user_preferences table
 - **Frontend tests**: Store tests done (57 passing), but no component/hook tests or E2E tests yet

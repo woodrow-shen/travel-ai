@@ -31,14 +31,16 @@ class RapidAPIBaseClient:
             return True
         return False
 
-    def _mark_blocked(self) -> None:
+    def _mark_blocked(self, detail: str = "") -> None:
         self._blocked_until[self._host] = (
             time.monotonic() + _BACKOFF_SECONDS
         )
+        # The body says whether it is the monthly quota or a per-second limit
         logger.warning(
-            "RapidAPI %s hit 429, backing off for %ds",
+            "RapidAPI %s hit 429, backing off for %ds: %s",
             self._host,
             _BACKOFF_SECONDS,
+            detail,
         )
 
     async def _get(self, path: str, params: dict | None = None) -> dict:
@@ -50,7 +52,7 @@ class RapidAPIBaseClient:
                 path, params=params, headers=self._headers
             )
             if resp.status_code == 429:
-                self._mark_blocked()
+                self._mark_blocked(resp.text[:200])
                 return {}
             resp.raise_for_status()
             return resp.json()

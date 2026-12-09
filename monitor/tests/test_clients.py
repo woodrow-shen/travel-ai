@@ -69,6 +69,24 @@ async def test_rapidapi_base_get_429_backs_off():
     await client.close()
 
 
+async def test_rapidapi_base_429_logs_reason(caplog):
+    """The 429 body says whether the monthly quota is used up; it must reach the log."""
+    from app.clients.rapidapi_base import RapidAPIBaseClient
+
+    client = RapidAPIBaseClient("https://example.com", "test-429-log.example.com")
+    body = {"message": "You have exceeded the MONTHLY quota for Requests on your current plan"}
+    with (
+        caplog.at_level("WARNING"),
+        patch.object(
+            client._client, "get", new_callable=AsyncMock, return_value=_mock_response(429, body)
+        ),
+    ):
+        await client._get("/test")
+    RapidAPIBaseClient._blocked_until.pop("test-429-log.example.com", None)
+    await client.close()
+    assert "MONTHLY quota" in caplog.text
+
+
 async def test_rapidapi_base_get_http_error():
     from app.clients.rapidapi_base import RapidAPIBaseClient
 

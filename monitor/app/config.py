@@ -10,14 +10,8 @@ class MonitorSettings(BaseSettings):
     # Redis
     REDIS_URL: str = "redis://redis:6379/0"
 
-    # Amadeus
-    AMADEUS_API_KEY: str = ""
-    AMADEUS_API_SECRET: str = ""
-    AMADEUS_BASE_URL: str = "https://test.api.amadeus.com"
-
-    # RapidAPI (Skyscanner + Kiwi)
+    # RapidAPI (Kiwi + Google Flights)
     RAPIDAPI_KEY: str = ""
-    RAPIDAPI_SKYSCANNER_HOST: str = "fly-scraper.p.rapidapi.com"
     RAPIDAPI_KIWI_HOST: str = "flights-scraper-real-time.p.rapidapi.com"
     RAPIDAPI_GOOGLE_FLIGHTS_HOST: str = "google-flights-data.p.rapidapi.com"
 

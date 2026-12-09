@@ -1,0 +1,262 @@
+{
+ "deals": {
+  "status": true,
+  "totalResultCount": 20,
+  "data": {
+   "itineraries": [
+    {
+     "id": "GoodDeal:17121efb51480000bd605444_0|1efb1712515a0000c64168e6_0",
+     "source": {
+      "__typename": "Station",
+      "__isPlace": "Station",
+      "id": "Station:airport:TPE",
+      "legacyId": "TPE",
+      "name": "臺灣桃園國際機場",
+      "slug": "臺灣桃園國際機場-臺北市-台灣",
+      "slugEn": "taiwan-taoyuan-international-taipei-taiwan",
+      "gps": {
+       "lat": 25.0777778,
+       "lng": 121.232778
+      },
+      "rank": 0,
+      "type": "AIRPORT",
+      "code": "TPE",
+      "city": {
+       "legacyId": "taipei_tw",
+       "name": "台北",
+       "slug": "臺北市-台灣",
+       "autonomousTerritory": null,
+       "subdivision": null,
+       "country": {
+        "legacyId": "TW",
+        "name": "台灣",
+        "region": {
+         "legacyId": "eastern-asia",
+         "continent": {
+          "legacyId": "asia",
+          "id": "Continent:asia"
+         },
+         "id": "Region:eastern-asia"
+        },
+        "id": "Country:TW",
+        "slugEn": "taiwan"
+       },
+       "id": "City:taipei_tw",
+       "__isPlace": "City",
+       "__typename": "City",
+       "slugEn": "taipei-taiwan",
+       "gps": {
+        "lat": 25.032963599999995,
+        "lng": 121.56542680000001
+       },
+       "rank": 0,
+       "code": "TPE",
+       "airportsCount": 2,
+       "groundStationsCount": 0
+      }
+     },
+     "destination": {
+      "__typename": "Station",
+      "__isPlace": "Station",
+      "id": "Station:airport:CJU",
+      "legacyId": "CJU",
+      "name": "濟州國際機場",
+      "slug": "濟州國際機場-濟州市-南韓",
+      "slugEn": "jeju-international-jeju-city-south-korea",
+      "gps": {
+       "lat": 33.5113889,
+       "lng": 126.493056
+      },
+      "rank": 25,
+      "type": "AIRPORT",
+      "code": "CJU",
+      "city": {
+       "legacyId": "jeju-city_kr",
+       "name": "濟州",
+       "slug": "濟州市-南韓",
+       "autonomousTerritory": null,
+       "subdivision": null,
+       "country": {
+        "legacyId": "KR",
+        "name": "南韓",
+        "region": {
+         "legacyId": "eastern-asia",
+         "continent": {
+          "legacyId": "asia",
+          "id": "Continent:asia"
+         },
+         "id": "Region:eastern-asia"
+        },
+        "id": "Country:KR",
+        "slugEn": "south-korea"
+       },
+       "id": "City:jeju-city_kr",
+       "__isPlace": "City",
+       "__typename": "City",
+       "slugEn": "jeju-city-south-korea",
+       "gps": {
+        "lat": 33.4996213,
+        "lng": 126.5311884
+       },
+       "rank": 21,
+       "code": "CJU",
+       "airportsCount": 1,
+       "groundStationsCount": 0
+      }
+     },
+     "hasTaT": false,
+     "hasTHC": false,
+     "departureDate": "2026-12-21T02:45:00",
+     "returnDate": "2027-01-08T12:05:00",
+     "price": {
+      "amount": "4577",
+      "formattedValue": "NT$4,577"
+     },
+     "haulType": "SHORT",
+     "discount": null,
+     "pricePerKm": {
+      "formattedValue": "0.06 €"
+     },
+     "dataSource": [
+      "ONE_PER_CITY_CHEAPEST"
+     ],
+     "outboundDepartureDate": {
+      "start": "2026-12-14T00:00:00",
+      "end": "2026-12-28T00:00:00"
+     },
+     "inboundDepartureDate": {
+      "start": "2027-01-01T00:00:00",
+      "end": "2027-01-15T23:59:59"
+     }
+    },
+    {
+     "id": "GoodDeal:14c91337515800004381fb02_0|133714c9515f0000d9bb84f3_0",
+     "source": {
+      "__typename": "Station",
+      "__isPlace": "Station",
+      "id": "Station:airport:RMQ",
+      "legacyId": "RMQ",
+      "name": "臺中清泉崗機場",
+      "slug": "臺中清泉崗機場-臺中市-台灣",
+      "slugEn": "taichung-taichung-taiwan",
+      "gps": {
+       "lat": 24.265,
+       "lng": 120.620833
+      },
+      "rank": 6,
+      "type": "AIRPORT",
+      "code": "RMQ",
+      "city": {
+       "legacyId": "taichung_tw",
+       "name": "台中",
+       "slug": "臺中市-台灣",
+       "autonomousTerritory": null,
+       "subdivision": null,
+       "country": {
+        "legacyId": "TW",
+        "name": "台灣",
+        "region": {
+         "legacyId": "eastern-asia",
+         "continent": {
+          "legacyId": "asia",
+          "id": "Continent:asia"
+         },
+         "id": "Region:eastern-asia"
+        },
+        "id": "Country:TW",
+        "slugEn": "taiwan"
+       },
+       "id": "City:taichung_tw",
+       "__isPlace": "City",
+       "__typename": "City",
+       "slugEn": "taichung-taiwan",
+       "gps": {
+        "lat": 24.1477358,
+        "lng": 120.67364819999999
+       },
+       "rank": 7,
+       "code": "RMQ",
+       "airportsCount": 1,
+       "groundStationsCount": 0
+      }
+     },
+     "destination": {
+      "__typename": "Station",
+      "__isPlace": "Station",
+      "id": "Station:airport:HKG",
+      "legacyId": "HKG",
+      "name": "香港國際機場",
+      "slug": "香港國際機場-tsuen-wan-香港",
+      "slugEn": "hong-kong-international-hong-kong-hong-kong",
+      "gps": {
+       "lat": 22.3088889,
+       "lng": 113.914722
+      },
+      "rank": 8,
+      "type": "AIRPORT",
+      "code": "HKG",
+      "city": {
+       "legacyId": "hong-kong_hk",
+       "name": "香港",
+       "slug": "香港-香港",
+       "autonomousTerritory": null,
+       "subdivision": null,
+       "country": {
+        "legacyId": "HK",
+        "name": "香港",
+        "region": {
+         "legacyId": "eastern-asia",
+         "continent": {
+          "legacyId": "asia",
+          "id": "Continent:asia"
+         },
+         "id": "Region:eastern-asia"
+        },
+        "id": "Country:HK",
+        "slugEn": "hong-kong"
+       },
+       "id": "City:hong-kong_hk",
+       "__isPlace": "City",
+       "__typename": "City",
+       "slugEn": "hong-kong-hong-kong-1",
+       "gps": {
+        "lat": 22.3,
+        "lng": 114.2
+       },
+       "rank": 9,
+       "code": "HKG",
+       "airportsCount": 1,
+       "groundStationsCount": 0
+      }
+     },
+     "hasTaT": false,
+     "hasTHC": false,
+     "departureDate": "2027-01-06T13:10:00",
+     "returnDate": "2027-01-13T10:50:00",
+     "price": {
+      "amount": "4916",
+      "formattedValue": "NT$4,916"
+     },
+     "haulType": "SHORT",
+     "discount": null,
+     "pricePerKm": {
+      "formattedValue": "0.1 €"
+     },
+     "dataSource": [
+      "ONE_PER_CITY_CHEAPEST"
+     ],
+     "outboundDepartureDate": {
+      "start": "2026-12-30T00:00:00",
+      "end": "2027-01-13T00:00:00"
+     },
+     "inboundDepartureDate": {
+      "start": "2027-01-06T00:00:00",
+      "end": "2027-01-20T23:59:59"
+     }
+    }
+   ]
+  },
+  "code": 200,
+  "message": "Success"
+ }
+}

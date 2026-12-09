@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 
 class KiwiClient(RapidAPIBaseClient):
-    """Simplified Kiwi client for price monitoring (flights only)."""
+    """Simplified Kiwi client for price monitoring (flights + deals)."""
 
     def __init__(self):
         super().__init__(
@@ -44,6 +44,20 @@ class KiwiClient(RapidAPIBaseClient):
             endpoint = "/flights/search-oneway"
 
         data = await self._get(endpoint, params)
+        if not data.get("status"):
+            return []
+        return data.get("data", {}).get("itineraries", [])
+
+    async def search_deals(
+        self,
+        query: str,
+        currency: str = "TWD",
+        market: str = "TW",
+        locale: str = "zh-TW",
+    ) -> list[dict]:
+        """Cheapest deals from an origin. Returns raw ``data.itineraries`` entries."""
+        params = {"query": query, "currency": currency, "market": market, "locale": locale}
+        data = await self._get("/deals/search", params)
         if not data.get("status"):
             return []
         return data.get("data", {}).get("itineraries", [])

@@ -6,15 +6,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.clients.amadeus_client import AmadeusClient
 from app.clients.google_flights_client import GoogleFlightsClient
 from app.clients.kiwi_client import KiwiClient
 from app.clients.normalizer import (
     extract_google_flights_price,
     extract_kiwi_price,
-    extract_skyscanner_price,
 )
-from app.clients.skyscanner_client import SkyscannerClient
 from app.config import settings
 from app.db import async_session
 from app.detector import detect_anomaly
@@ -211,21 +208,7 @@ async def _store_price(
 def _min_price_from_offers(offers: list[dict], source: str) -> float | None:
     """Extract minimum price from a list of offers/itineraries by source."""
     prices: list[float] = []
-    if source == "amadeus":
-        for offer in offers:
-            price_info = offer.get("price", {})
-            try:
-                p = float(price_info.get("total", 0))
-                if p > 0:
-                    prices.append(p)
-            except (ValueError, TypeError):
-                continue
-    elif source == "skyscanner":
-        for itin in offers:
-            extracted = extract_skyscanner_price(itin)
-            if extracted:
-                prices.append(extracted["price"])
-    elif source == "kiwi":
+    if source == "kiwi":
         for itin in offers:
             extracted = extract_kiwi_price(itin)
             if extracted:
@@ -236,23 +219,6 @@ def _min_price_from_offers(offers: list[dict], source: str) -> float | None:
             if extracted:
                 prices.append(extracted["price"])
     return min(prices) if prices else None
-
-
-async def _search_skyscanner(
-    client: SkyscannerClient,
-    origin: str,
-    destination: str,
-    search_date: str,
-    return_date: str | None = None,
-) -> list[dict]:
-    """Search Skyscanner, returning empty list on any failure."""
-    try:
-        return await client.search_flights(
-            origin, destination, search_date, return_date=return_date
-        )
-    except Exception:
-        logger.debug("Skyscanner search failed for %s->%s", origin, destination)
-        return []
 
 
 async def _search_kiwi(
@@ -289,79 +255,6 @@ async def _search_google_flights(
         return []
 
 
-async def _process_amadeus_offers(
-    db: AsyncSession,
-    offers: list[dict],
-    origin: str,
-    destination: str,
-    search_date: str,
-    history: list[float],
-    previous_price: float | None,
-    other_source_price: float | None,
-    return_date: str | None = None,
-) -> int:
-    """Process Amadeus offers: store prices, detect anomalies. Returns notification count."""
-    notifications = 0
-    for offer in offers:
-        price_info = offer.get("price", {})
-        price = float(price_info.get("total", 0))
-        currency = price_info.get("currency", "EUR")
-        if price <= 0:
-            continue
-
-        segments = (
-            offer.get("itineraries", [{}])[0].get("segments", [])
-        )
-        airline = segments[0].get("carrierCode") if segments else None
-        dep_date = (
-            segments[0].get("departure", {}).get("at", search_date)[:10]
-            if segments
-            else search_date
-        )
-        stops = max(len(segments) - 1, 0)
-
-        await _store_price(
-            db,
-            origin=origin,
-            destination=destination,
-            departure_date=dep_date,
-            airline=airline,
-            price=price,
-            currency=currency,
-            source="amadeus",
-            stops=stops,
-            return_date=return_date,
-        )
-
-        alert = detect_anomaly(
-            origin=origin,
-            destination=destination,
-            current_price=price,
-            currency=currency,
-            history=history,
-            source=airline or "amadeus",
-            other_source_price=other_source_price,
-        )
-        if alert:
-            n = await check_and_notify_bug_fares(db, alert)
-            notifications += n
-
-        if previous_price and price < previous_price:
-            n = await check_and_notify_price_drops(
-                db,
-                origin=origin,
-                destination=destination,
-                current_price=price,
-                previous_price=previous_price,
-                currency=currency,
-                airline=airline,
-                stops=stops,
-            )
-            notifications += n
-
-    return notifications
-
-
 async def _process_rapidapi_itineraries(
     db: AsyncSession,
     itineraries: list[dict],
@@ -374,7 +267,7 @@ async def _process_rapidapi_itineraries(
     other_source_price: float | None,
     return_date: str | None = None,
 ) -> int:
-    """Process Skyscanner/Kiwi itineraries: store prices, detect anomalies."""
+    """Process Kiwi/Google Flights itineraries: store prices, detect bug fares."""
     notifications = 0
     for itin in itineraries:
         extracted = extract_fn(itin)
@@ -413,12 +306,10 @@ async def _process_rapidapi_itineraries(
 async def _scan_route(
     route: dict,
     fallback_date: str,
-    amadeus: AmadeusClient,
-    skyscanner: SkyscannerClient | None,
     kiwi: KiwiClient | None,
     google_flights: GoogleFlightsClient | None,
 ) -> int:
-    """Scan a single route across all sources. Returns notification count.
+    """Scan a single route across Kiwi and Google Flights. Returns notification count.
 
     Each route gets its own DB session to allow safe concurrent execution.
     """
@@ -433,84 +324,26 @@ async def _scan_route(
         return_date = None
 
     try:
-        # Query all sources in parallel
-        tasks = [
-            amadeus.search_flights(
-                origin=origin,
-                destination=destination,
-                departure_date=search_date,
-                return_date=return_date,
-                adults=1,
-                max_results=5,
-            )
-        ]
-        if skyscanner:
-            tasks.append(
-                _search_skyscanner(
-                    skyscanner, origin, destination,
-                    search_date, return_date=return_date,
-                )
-            )
-        if kiwi:
-            tasks.append(
-                _search_kiwi(
-                    kiwi, origin, destination,
-                    search_date, return_date=return_date,
-                )
-            )
-        if google_flights:
-            tasks.append(
+        # Query both sources in parallel; the helpers return [] on failure
+        kiwi_itins: list[dict] = []
+        gf_itins: list[dict] = []
+        if kiwi or google_flights:
+            kiwi_itins, gf_itins = await asyncio.gather(
+                _search_kiwi(kiwi, origin, destination, search_date, return_date=return_date)
+                if kiwi else _no_results(),
                 _search_google_flights(
-                    google_flights, origin, destination,
-                    search_date, return_date=return_date,
+                    google_flights, origin, destination, search_date, return_date=return_date
                 )
+                if google_flights else _no_results(),
             )
 
-        results = await asyncio.gather(*tasks, return_exceptions=True)
-
-        # Unpack results (graceful: exceptions become empty)
-        idx = 0
-        amadeus_offers = (
-            results[idx]
-            if not isinstance(results[idx], BaseException)
-            else []
-        )
-        idx += 1
-        sky_itins = []
-        if skyscanner:
-            sky_itins = (
-                results[idx]
-                if not isinstance(results[idx], BaseException)
-                else []
-            )
-            idx += 1
-        kiwi_itins = []
-        if kiwi:
-            kiwi_itins = (
-                results[idx]
-                if not isinstance(results[idx], BaseException)
-                else []
-            )
-            idx += 1
-        gf_itins = []
-        if google_flights:
-            gf_itins = (
-                results[idx]
-                if not isinstance(results[idx], BaseException)
-                else []
-            )
-
-        if (
-            not amadeus_offers
-            and not sky_itins
-            and not kiwi_itins
-            and not gf_itins
-        ):
+        if not kiwi_itins and not gf_itins:
             return 0
 
         # Each route uses its own DB session for concurrent safety
         notifications = 0
         async with async_session() as db:
+            # Read the previous price before this scan stores new rows
             previous_price = await _get_previous_price(
                 db, origin, destination,
                 departure_date=search_date,
@@ -522,60 +355,43 @@ async def _scan_route(
                 return_date=return_date,
             )
 
-            # Compute min prices per source for cross-validation
-            amadeus_min = _min_price_from_offers(amadeus_offers, "amadeus")
-            sky_min = _min_price_from_offers(sky_itins, "skyscanner")
+            # Min price per source; each source is cross-checked against the other
             kiwi_min = _min_price_from_offers(kiwi_itins, "kiwi")
             gf_min = _min_price_from_offers(gf_itins, "google_flights")
 
-            other_prices = [
-                p
-                for p in [amadeus_min, sky_min, kiwi_min, gf_min]
-                if p is not None
-            ]
-
-            def _other_min(exclude: float | None) -> float | None:
-                others = [p for p in other_prices if p != exclude]
-                return min(others) if others else None
-
-            if amadeus_offers:
-                n = await _process_amadeus_offers(
-                    db, amadeus_offers, origin, destination,
-                    search_date, history, previous_price,
-                    _other_min(amadeus_min),
-                    return_date=return_date,
-                )
-                notifications += n
-
-            if sky_itins:
-                n = await _process_rapidapi_itineraries(
-                    db, sky_itins, "skyscanner",
-                    extract_skyscanner_price,
-                    origin, destination, search_date, history,
-                    _other_min(sky_min),
-                    return_date=return_date,
-                )
-                notifications += n
-
             if kiwi_itins:
-                n = await _process_rapidapi_itineraries(
+                notifications += await _process_rapidapi_itineraries(
                     db, kiwi_itins, "kiwi",
                     extract_kiwi_price,
                     origin, destination, search_date, history,
-                    _other_min(kiwi_min),
+                    gf_min,
                     return_date=return_date,
                 )
-                notifications += n
 
             if gf_itins:
-                n = await _process_rapidapi_itineraries(
+                notifications += await _process_rapidapi_itineraries(
                     db, gf_itins, "google_flights",
                     extract_google_flights_price,
                     origin, destination, search_date, history,
-                    _other_min(gf_min),
+                    kiwi_min,
                     return_date=return_date,
                 )
-                notifications += n
+
+            # One price-drop check per route, using the cheapest fare across sources
+            cheapest = _cheapest_extracted(
+                [(kiwi_itins, extract_kiwi_price), (gf_itins, extract_google_flights_price)]
+            )
+            if previous_price and cheapest and cheapest["price"] < previous_price:
+                notifications += await check_and_notify_price_drops(
+                    db,
+                    origin=origin,
+                    destination=destination,
+                    current_price=cheapest["price"],
+                    previous_price=previous_price,
+                    currency=cheapest["currency"],
+                    airline=cheapest["airline"],
+                    stops=cheapest["stops"],
+                )
 
             await db.commit()
 
@@ -588,18 +404,31 @@ async def _scan_route(
         return 0
 
 
+async def _no_results() -> list[dict]:
+    return []
+
+
+def _cheapest_extracted(batches: list[tuple[list[dict], object]]) -> dict | None:
+    """Return the extracted fare dict with the lowest price across all sources."""
+    best: dict | None = None
+    for itins, extract_fn in batches:
+        for itin in itins:
+            extracted = extract_fn(itin)  # type: ignore[operator]
+            if extracted and (best is None or extracted["price"] < best["price"]):
+                best = extracted
+    return best
+
+
 async def scan_prices():
     """Scan all active subscription routes for price changes.
 
     Uses fixed departure dates from subscription config instead of now+14d.
     Routes are scanned concurrently with a semaphore to bound parallelism
     (default: 10 concurrent routes, configurable via SCAN_CONCURRENCY).
-    Each route queries Amadeus, Skyscanner, Kiwi, and Google Flights in parallel.
+    Each route queries Kiwi and Google Flights in parallel.
     """
     logger.info("Starting price scan...")
 
-    amadeus = AmadeusClient()
-    skyscanner = SkyscannerClient() if settings.RAPIDAPI_KEY else None
     kiwi = KiwiClient() if settings.RAPIDAPI_KEY else None
     google_flights = GoogleFlightsClient() if settings.RAPIDAPI_KEY else None
 
@@ -625,7 +454,7 @@ async def scan_prices():
             async with sem:
                 return await _scan_route(
                     route, fallback_date,
-                    amadeus, skyscanner, kiwi, google_flights,
+                    kiwi, google_flights,
                 )
 
         results = await asyncio.gather(
@@ -647,9 +476,6 @@ async def scan_prices():
     except Exception:
         logger.exception("Price scan failed")
     finally:
-        await amadeus.close()
-        if skyscanner:
-            await skyscanner.close()
         if kiwi:
             await kiwi.close()
         if google_flights:

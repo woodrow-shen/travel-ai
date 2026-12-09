@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 
-from app.clients.amadeus_client import AmadeusClient
+from app.clients.kiwi_client import KiwiClient
 from app.db import async_session
 from app.models import PriceHistory, Subscription, SubscriptionType
 from app.notifier import DealItem, check_and_send_deal_digests
@@ -46,32 +46,38 @@ async def _gather_deals_from_history(db) -> list[DealItem]:
     return deals
 
 
-async def _gather_deals_from_inspiration(
-    amadeus: AmadeusClient,
-) -> list[DealItem]:
-    """Fetch inspiration deals from Amadeus for default origins."""
+async def _gather_deals_from_kiwi(kiwi: KiwiClient) -> list[DealItem]:
+    """Fetch the cheapest deals from Kiwi /deals/search for each default origin.
+
+    Replaces the Amadeus inspiration search (Amadeus Self-Service shut down 2026-07).
+    Prices come back in TWD (``currency=TWD``), so no conversion is needed.
+    """
     deals: list[DealItem] = []
 
     for origin in DEFAULT_ORIGINS:
         try:
-            results = await amadeus.search_inspiration(origin)
-            for item in results[:10]:
-                deals.append(
-                    DealItem(
-                        origin=origin,
-                        destination=item.get("destination", ""),
-                        airline="",
-                        departure_date=item.get("departureDate", ""),
-                        price=float(item.get("price", {}).get("total", 0)),
-                        currency=item.get("price", {}).get(
-                            "currency", "EUR"
-                        ),
-                        tags=["inspiration"],
-                    )
-                )
+            results = await kiwi.search_deals(origin)
         except Exception:
-            logger.exception(
-                "Inspiration search failed for %s", origin
+            logger.exception("Kiwi deals search failed for %s", origin)
+            continue
+        for item in results[:10]:
+            dest = item.get("destination") or {}
+            try:
+                price = float((item.get("price") or {}).get("amount") or 0)
+            except (TypeError, ValueError):
+                continue
+            if price <= 0:
+                continue
+            deals.append(
+                DealItem(
+                    origin=origin,
+                    destination=dest.get("code") or dest.get("legacyId") or "",
+                    airline="",
+                    departure_date=(item.get("departureDate") or "")[:10],
+                    price=price,
+                    currency="TWD",
+                    tags=["deal"],
+                )
             )
 
     return deals
@@ -81,7 +87,7 @@ async def generate_deal_digest():
     """Generate and send daily/weekly deal digest emails."""
     logger.info("Generating deal digest...")
 
-    amadeus = AmadeusClient()
+    kiwi = KiwiClient()
 
     try:
         async with async_session() as db:
@@ -101,12 +107,10 @@ async def generate_deal_digest():
 
             # Gather deals from two sources
             history_deals = await _gather_deals_from_history(db)
-            inspiration_deals = await _gather_deals_from_inspiration(
-                amadeus
-            )
+            kiwi_deals = await _gather_deals_from_kiwi(kiwi)
 
             # Merge and deduplicate, sort by price
-            all_deals = history_deals + inspiration_deals
+            all_deals = history_deals + kiwi_deals
             all_deals.sort(key=lambda d: d.price)
 
             if not all_deals:
@@ -126,4 +130,4 @@ async def generate_deal_digest():
     except Exception:
         logger.exception("Deal digest generation failed")
     finally:
-        await amadeus.close()
+        await kiwi.close()

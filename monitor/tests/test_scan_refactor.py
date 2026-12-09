@@ -11,34 +11,6 @@ from app.tasks.price_scan import _get_active_routes, _scan_route, scan_prices
 # ── Roundtrip client endpoint selection ──
 
 
-async def test_skyscanner_roundtrip_uses_correct_endpoint():
-    from app.clients.skyscanner_client import SkyscannerClient
-
-    with patch("app.clients.skyscanner_client.settings") as mock_settings:
-        mock_settings.RAPIDAPI_KEY = "test-key"
-        mock_settings.RAPIDAPI_SKYSCANNER_HOST = "fly-scraper.p.rapidapi.com"
-        client = SkyscannerClient()
-
-    calls = []
-
-    async def mock_get(endpoint, params):
-        calls.append({"endpoint": endpoint, "params": params})
-        return {"status": True, "data": {"itineraries": []}}
-
-    with patch.object(client, "_get", side_effect=mock_get):
-        # Oneway
-        await client.search_flights("TPE", "NRT", "2026-04-15")
-        assert calls[-1]["endpoint"] == "/v2/flights/search-one-way"
-        assert "returnDate" not in calls[-1]["params"]
-
-        # Roundtrip
-        await client.search_flights("TPE", "NRT", "2026-04-15", return_date="2026-04-22")
-        assert calls[-1]["endpoint"] == "/v2/flights/search-roundtrip"
-        assert calls[-1]["params"]["returnDate"] == "2026-04-22"
-
-    await client.close()
-
-
 async def test_kiwi_roundtrip_uses_correct_endpoint():
     from app.clients.kiwi_client import KiwiClient
 
@@ -200,13 +172,98 @@ async def test_get_active_routes_deduplicates():
     assert len(routes) == 1
 
 
+# ── Sources ──
+
+
+def test_price_scan_has_no_removed_sources():
+    import app.tasks.price_scan as price_scan
+
+    assert not hasattr(price_scan, "AmadeusClient")
+    assert not hasattr(price_scan, "SkyscannerClient")
+    assert not hasattr(price_scan, "_process_amadeus_offers")
+
+
+# ── Price-drop notifications (previously only on the Amadeus path) ──
+
+
+def _route_ctx():
+    db = AsyncMock()
+    ctx = AsyncMock()
+    ctx.__aenter__ = AsyncMock(return_value=db)
+    ctx.__aexit__ = AsyncMock(return_value=False)
+    return db, ctx
+
+
+KIWI_ITIN = {
+    "price": {"raw": 3200.0, "currency": "TWD"},
+    "legs": [{
+        "carriers": {"marketing": [{"alternateId": "TG"}]},
+        "stopCount": 1,
+        "departure": "2026-04-01T10:30:00",
+    }],
+}
+
+
+async def test_scan_route_notifies_price_drop_once_with_cheapest():
+    kiwi = AsyncMock()
+    kiwi.search_flights = AsyncMock(
+        return_value=[KIWI_ITIN, {**KIWI_ITIN, "price": {"raw": 3500.0, "currency": "TWD"}}]
+    )
+    route = {"origin": "TPE", "destination": "BKK",
+             "departure_date": "2026-04-01", "trip_type": "oneway"}
+    _, ctx = _route_ctx()
+    with (
+        patch("app.tasks.price_scan.async_session", return_value=ctx),
+        patch("app.tasks.price_scan._get_price_history", new=AsyncMock(return_value=[])),
+        patch("app.tasks.price_scan._get_previous_price", new=AsyncMock(return_value=4000.0)),
+        patch("app.tasks.price_scan._store_price", new=AsyncMock()),
+        patch("app.tasks.price_scan.detect_anomaly", return_value=None),
+        patch(
+            "app.tasks.price_scan.check_and_notify_price_drops",
+            new=AsyncMock(return_value=1),
+        ) as mock_drop,
+    ):
+        result = await _scan_route(route, "2026-04-01", kiwi, None)
+
+    assert result == 1
+    mock_drop.assert_awaited_once()
+    kwargs = mock_drop.await_args.kwargs
+    assert kwargs["current_price"] == 3200.0
+    assert kwargs["previous_price"] == 4000.0
+    assert kwargs["airline"] == "TG"
+
+
+async def test_scan_route_no_price_drop_when_not_cheaper():
+    kiwi = AsyncMock()
+    kiwi.search_flights = AsyncMock(return_value=[KIWI_ITIN])
+    route = {"origin": "TPE", "destination": "BKK",
+             "departure_date": "2026-04-01", "trip_type": "oneway"}
+    _, ctx = _route_ctx()
+    with (
+        patch("app.tasks.price_scan.async_session", return_value=ctx),
+        patch("app.tasks.price_scan._get_price_history", new=AsyncMock(return_value=[])),
+        patch("app.tasks.price_scan._get_previous_price", new=AsyncMock(return_value=3000.0)),
+        patch("app.tasks.price_scan._store_price", new=AsyncMock()),
+        patch("app.tasks.price_scan.detect_anomaly", return_value=None),
+        patch(
+            "app.tasks.price_scan.check_and_notify_price_drops", new=AsyncMock(return_value=1)
+        ) as mock_drop,
+    ):
+        result = await _scan_route(route, "2026-04-01", kiwi, None)
+
+    assert result == 0
+    mock_drop.assert_not_awaited()
+
+
 # ── Concurrent scan ──
 
 
 async def test_scan_route_returns_zero_when_no_results():
     """_scan_route returns 0 when all API sources return empty."""
-    amadeus = AsyncMock()
-    amadeus.search_flights = AsyncMock(return_value=[])
+    kiwi = AsyncMock()
+    kiwi.search_flights = AsyncMock(return_value=[])
+    google_flights = AsyncMock()
+    google_flights.search_flights = AsyncMock(return_value=[])
 
     route = {
         "origin": "TPE", "destination": "NRT",
@@ -216,7 +273,7 @@ async def test_scan_route_returns_zero_when_no_results():
 
     result = await _scan_route(
         route, "2026-04-15",
-        amadeus, None, None, None,
+        kiwi, google_flights,
     )
     assert result == 0
 
@@ -241,10 +298,6 @@ async def test_scan_prices_concurrent_execution():
         await asyncio.sleep(0.01)  # Simulate API call
         return 0
 
-    # Create async-compatible mock clients
-    mock_amadeus = AsyncMock()
-    mock_amadeus.close = AsyncMock()
-
     # Mock async_session context manager
     mock_db = AsyncMock()
     mock_session_ctx = AsyncMock()
@@ -254,7 +307,6 @@ async def test_scan_prices_concurrent_execution():
     with (
         patch("app.tasks.price_scan._get_active_routes", new_callable=AsyncMock, return_value=mock_routes),
         patch("app.tasks.price_scan._scan_route", side_effect=mock_scan_route),
-        patch("app.tasks.price_scan.AmadeusClient", return_value=mock_amadeus),
         patch("app.tasks.price_scan.async_session", return_value=mock_session_ctx),
         patch("app.tasks.price_scan.settings") as mock_settings,
     ):

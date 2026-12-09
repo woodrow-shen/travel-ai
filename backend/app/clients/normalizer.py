@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from urllib.parse import urlencode
 
 logger = logging.getLogger(__name__)
 
@@ -169,11 +170,34 @@ def deduplicate_flights(flights: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
+_BOOKING_COM_SEARCH = "https://www.booking.com/searchresults.html"
+
+
+def _booking_com_url(
+    hotel_id: object, checkin: str, checkout: str, adults: int, currency: str
+) -> str:
+    """Booking.com link to one hotel, prefilled with dates and guests.
+
+    Kiwi stays results are Booking.com data: ``basicPropertyData.id`` is the
+    Booking.com hotel id (``/stays/get-detail`` returns the matching
+    booking.com/hotel/... page). The canonical page needs a slug that costs one
+    extra API call per hotel, so link by id via ``dest_type=hotel`` instead.
+    """
+    if not hotel_id:
+        return ""
+    params: dict[str, object] = {"dest_id": hotel_id, "dest_type": "hotel"}
+    if checkin and checkout:
+        params.update(checkin=checkin, checkout=checkout)
+    params.update(group_adults=adults, no_rooms=1, selected_currency=currency)
+    return f"{_BOOKING_COM_SEARCH}?{urlencode(params)}"
+
+
 def normalize_kiwi_hotel(
     hotel: dict,
     currency: str = "TWD",
     checkin: str = "",
     checkout: str = "",
+    adults: int = 1,
 ) -> dict:
     """Normalize a Kiwi ``stays/search/by-coordinates`` result into the common format.
 
@@ -211,8 +235,7 @@ def normalize_kiwi_hotel(
         ((basic.get("photos") or {}).get("main") or {}).get("lowResJpegUrl") or {}
     ).get("absoluteUrl", "")
 
-    # The response carries no deep link; leave empty rather than guess a URL.
-    booking_url = ""
+    booking_url = _booking_com_url(basic.get("id"), checkin, checkout, adults, price_currency)
 
     free_cancel = any(
         b.get("freeCancellationUntil") for b in hotel.get("blocks") or [] if isinstance(b, dict)

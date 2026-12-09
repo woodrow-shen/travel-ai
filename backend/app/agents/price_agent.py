@@ -255,6 +255,7 @@ class PriceAgent(BaseAgent):
             try:
                 normalized.append(normalize_kiwi_hotel(
                     hotel, currency=currency, checkin=checkin, checkout=checkout,
+                    adults=guests,
                 ))
             except Exception:
                 continue

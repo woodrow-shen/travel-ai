@@ -169,6 +169,7 @@ class SearchAgent(BaseAgent):
             try:
                 normalized.append(normalize_kiwi_hotel(
                     hotel, currency=currency, checkin=checkin, checkout=checkout,
+                    adults=guests,
                 ))
             except Exception:
                 logger.debug("Failed to normalize kiwi hotel", exc_info=True)

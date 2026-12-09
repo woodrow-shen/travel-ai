@@ -99,11 +99,15 @@ async def test_search_hotels_uses_kiwi_coordinates():
     ):
         result = await agent.execute_tool(
             "search_hotels",
-            {"location": "Tokyo", "check_in": "2027-01-20", "check_out": "2027-01-23"},
+            {
+                "location": "Tokyo", "check_in": "2027-01-20", "check_out": "2027-01-23",
+                "guests": 2,
+            },
         )
     assert result["sources"] == ["kiwi"]
     assert result["total"] == 1
     assert result["hotels"][0]["total_price"] == 7259.13
+    assert "group_adults=2" in result["hotels"][0]["booking_url"]
 
 
 async def test_unknown_tool():

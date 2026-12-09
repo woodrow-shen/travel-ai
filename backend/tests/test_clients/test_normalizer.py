@@ -394,7 +394,40 @@ def test_normalize_kiwi_hotel_real_response():
     assert result["longitude"] == REAL_HOTEL["basicPropertyData"]["location"]["longitude"]
     assert result["star_rating"] == 3
     assert result["images"] and result["images"][0].startswith("https://")
-    assert result["booking_url"] == ""
+
+
+def test_normalize_kiwi_hotel_booking_url_links_booking_com_hotel():
+    """Kiwi stays data is Booking.com's: basicPropertyData.id is the Booking.com hotel id
+    (verified 2026-12-10 via /stays/get-detail, which returned the booking.com/hotel/jp/ page).
+    """
+    from urllib.parse import parse_qs, urlparse
+
+    result = normalize_kiwi_hotel(
+        REAL_HOTEL, currency="TWD", checkin="2027-01-20", checkout="2027-01-23", adults=2
+    )
+    url = urlparse(result["booking_url"])
+    query = parse_qs(url.query)
+
+    assert (url.scheme, url.netloc, url.path) == ("https", "www.booking.com", "/searchresults.html")
+    assert query["dest_id"] == ["17797320"]
+    assert query["dest_type"] == ["hotel"]
+    assert query["checkin"] == ["2027-01-20"]
+    assert query["checkout"] == ["2027-01-23"]
+    assert query["group_adults"] == ["2"]
+    assert query["no_rooms"] == ["1"]
+    assert query["selected_currency"] == ["TWD"]
+
+
+def test_normalize_kiwi_hotel_booking_url_omits_missing_dates():
+    from urllib.parse import parse_qs, urlparse
+
+    query = parse_qs(urlparse(normalize_kiwi_hotel(REAL_HOTEL)["booking_url"]).query)
+    assert query["dest_id"] == ["17797320"]
+    assert "checkin" not in query and "checkout" not in query
+
+
+def test_normalize_kiwi_hotel_without_id_has_no_booking_url():
+    assert normalize_kiwi_hotel({"basicPropertyData": {"name": "X"}})["booking_url"] == ""
 
 
 def test_normalize_kiwi_hotel_review_score_zero_is_none():

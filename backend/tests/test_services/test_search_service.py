@@ -153,6 +153,9 @@ async def test_search_hotels_geocodes_then_searches_by_coordinates(test_user):
     assert result.total_results == 1
     assert result.hotels[0].provider == "kiwi"
     assert result.hotels[0].total_price == 7259.13
+    link = result.hotels[0].booking_url
+    assert "dest_id=17797320" in link and "group_adults=2" in link
+    assert "checkin=2027-01-20" in link and "checkout=2027-01-23" in link
 
 
 async def test_search_hotels_unknown_location_returns_empty(test_user):

@@ -175,7 +175,7 @@ class SearchService:
                     coords[1],
                     checkin,
                     checkout,
-                    adults=request.guests,
+                        adults=request.guests,
                     currency=currency,
                 )
             except Exception as exc:
@@ -187,7 +187,8 @@ class SearchService:
             try:
                 normalized.append(
                     normalize_kiwi_hotel(
-                        hotel, currency=currency, checkin=checkin, checkout=checkout
+                        hotel, currency=currency, checkin=checkin, checkout=checkout,
+                        adults=request.guests,
                     )
                 )
             except Exception:

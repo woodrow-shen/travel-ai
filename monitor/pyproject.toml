@@ -34,3 +34,11 @@ packages = ["app"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+# Pin the rule set ruff applied by default before 0.17 so CI (unpinned ruff)
+# does not pick up new default rules on every release.
+select = ["E4", "E7", "E9", "F"]

@@ -72,6 +72,9 @@ async def get_currency(request: Request):
     try:
         cached = await redis_client.get(cache_key)
         if cached:
+            # redis-py types get() as bytes; the client may also be set to decode to str
+            if isinstance(cached, bytes):
+                cached = cached.decode()
             parts = cached.split(":")
             return {"currency": parts[0], "country": parts[1] if len(parts) > 1 else ""}
     except Exception:

@@ -7,6 +7,12 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 **Versioning**: `MAJOR.MINOR.PATCH` — Minor (new features, API changes) and patch (bug fixes, tests, docs) are bumped by the dev team. Major bumps (1.0.0, 2.0.0, ...) are owner-decided only.
 
+## [0.7.3] - 2026-12-10
+
+### Fixed
+
+- **Deploy workflow**: `deploy.yml` failed in 0 s on every push since March, because it called `test.yml` as a reusable workflow and `test.yml` has no `workflow_call` trigger. Deploy now starts after the Tests workflow succeeds on a push to `main` (no duplicate test run), can be started manually, and skips the deploy jobs with a notice while the `RAILWAY_TOKEN` secret is not set
+
 ## [0.7.2] - 2026-12-10
 
 ### Fixed

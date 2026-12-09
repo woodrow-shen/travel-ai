@@ -654,7 +654,7 @@ Each service has a `railway.toml` with Dockerfile builder configuration. Railway
 | Workflow       | Trigger              | Steps                                           |
 |----------------|----------------------|--------------------------------------------------|
 | `test.yml`     | All pushes and PRs   | Spin up PostgreSQL service container, lint (`ruff check`), type-check (`mypy`), run `pytest` for backend and monitor |
-| `deploy.yml`   | Push to `main`       | Run tests, then deploy backend/frontend/monitor to Railway in parallel |
+| `deploy.yml`   | Tests succeeded on a push to `main` (`workflow_run`), or manual | Deploy backend/frontend/monitor to Railway in parallel (matrix); skipped while `RAILWAY_TOKEN` is unset |
 
 Required GitHub secret: `RAILWAY_TOKEN`.
 

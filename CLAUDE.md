@@ -82,7 +82,7 @@ travel-ai/
 │   ├── COMMIT_CONVENTION.md          # Conventional Commits + sign-off rules
 │   └── workflows/
 │       ├── test.yml                  # CI: lint + type-check + pytest (backend + monitor)
-│       └── deploy.yml                # CD: test → deploy to Railway
+│       └── deploy.yml                # CD: after Tests pass on main → deploy to Railway
 ├── docs/
 │   ├── PRD.md                            # Product Requirements Document (Traditional Chinese) — keep in sync with implementation
 │   ├── ARCHITECTURE.md                   # Technical Architecture Document — system design, ADRs, data flow
@@ -275,7 +275,7 @@ Each Dockerfile has multi-stage builds:
 
 Each service has a `railway.toml` with Dockerfile builder. CI/CD via GitHub Actions:
 - `test.yml`: runs on all pushes/PRs — lint + type-check + pytest with PostgreSQL service container
-- `deploy.yml`: runs on push to `main` — tests first, then deploys backend/frontend/monitor in parallel
+- `deploy.yml`: runs after the Tests workflow succeeds on a push to `main` (or manually via `workflow_dispatch`), then deploys backend/frontend/monitor in parallel. Deploy jobs are skipped while `RAILWAY_TOKEN` is not set
 
 Required GitHub secret: `RAILWAY_TOKEN`
 

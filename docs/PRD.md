@@ -768,7 +768,7 @@ RapidAPI 免費額度（每月，依回應 header 實測）：Google Flights 110
 每個服務有 `railway.toml`，使用 Dockerfile builder。CI/CD 透過 GitHub Actions：
 
 - `test.yml`：所有 push/PR 觸發 — lint + type-check + pytest（含 PostgreSQL service container）
-- `deploy.yml`：push 到 `main` 觸發 — 先測試，再並行部署 backend/frontend/monitor
+- `deploy.yml`：`main` 上的 Tests workflow 成功後觸發（也可手動觸發），並行部署 backend/frontend/monitor；未設定 `RAILWAY_TOKEN` 時跳過部署
 
 所需 GitHub Secret：`RAILWAY_TOKEN`
 

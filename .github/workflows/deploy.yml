@@ -1,54 +1,57 @@
 name: Deploy to Railway
 
+# Deploy only after the Tests workflow succeeds on main, so tests are not run twice.
+# (The old `uses: ./.github/workflows/test.yml` failed instantly: test.yml has no
+# workflow_call trigger, and calling it would duplicate every test run.)
 on:
-  push:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
     branches: [main]
+  workflow_dispatch:
 
 jobs:
-  test:
-    uses: ./.github/workflows/test.yml
-
-  deploy-backend:
-    needs: test
+  # Deploy jobs are skipped (not failed) until the RAILWAY_TOKEN secret exists.
+  # Secrets cannot be read in a job-level `if`, so expose them as an output here.
+  check:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.token.outputs.enabled }}
+    steps:
+      - id: token
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          if [ -n "$RAILWAY_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::RAILWAY_TOKEN secret is not set; skipping Railway deploy."
+          fi
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [backend, frontend, monitor]
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Deploy exactly the commit that passed Tests (workflow_dispatch: current ref)
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Install Railway CLI
         run: npm install -g @railway/cli
 
-      - name: Deploy backend
+      - name: Deploy ${{ matrix.service }}
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        run: railway up --service backend --detach
-        working-directory: backend
-
-  deploy-frontend:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Railway CLI
-        run: npm install -g @railway/cli
-
-      - name: Deploy frontend
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        run: railway up --service frontend --detach
-        working-directory: frontend
-
-  deploy-monitor:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Railway CLI
-        run: npm install -g @railway/cli
-
-      - name: Deploy monitor
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        run: railway up --service monitor --detach
-        working-directory: monitor
+        run: railway up --service ${{ matrix.service }} --detach
+        working-directory: ${{ matrix.service }}

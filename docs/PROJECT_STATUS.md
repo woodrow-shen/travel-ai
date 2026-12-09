@@ -237,7 +237,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 ### 4.3 CI/CD
 
 - [x] GitHub Actions `test.yml` — lint + type-check + pytest (backend + monitor)
-- [x] GitHub Actions `deploy.yml` — test → deploy to Railway (parallel)
+- [x] GitHub Actions `deploy.yml` — after Tests pass on main → deploy to Railway (parallel)
 - [x] PostgreSQL service container in CI
 - [x] Frontend lint/type-check in CI (ESLint + TypeScript `--noEmit`)
 - [x] Frontend unit tests in CI (Vitest)
@@ -351,6 +351,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | BF-08 | 2026-12-09 | — | Dev db container lost networking when host port 5432 was taken by another local Postgres | Host port mapped to 5433; test conftest connects to `db` inside containers and `localhost:5433` on the host | — |
 | BF-09 | 2026-12-10 | — | Kiwi flight normalizer read the wrong shapes: `bookingOptions` is a dict (booking URL always empty), connecting flights showed the first stop as destination, roundtrip itineraries (`outbound`/`inbound`) produced empty flights | Normalizer rewritten against captured real responses; relative booking URLs made absolute | — |
 | BF-10 | 2026-12-10 | — | Monitor `extract_kiwi_price` read `price.raw`/`legs`, which real Kiwi responses do not have, so Kiwi never contributed to price scans | Reads `price.amount` and `sector`/`outbound` segments | — |
+| BF-11 | 2026-12-10 | — | `deploy.yml` failed in 0 s on every push since March: it called `test.yml`, which has no `workflow_call` trigger | Deploy now runs via `workflow_run` after Tests succeed on main, and is skipped while `RAILWAY_TOKEN` is unset | — |
 
 ---
 
@@ -388,6 +389,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | 0.6.1   | 2026-03-20 | SQLAdmin database browser (/admin), fix frontend 500 error (stale .next manifest), roundtrip ↔ arrow display |
 | 0.6.0   | 2026-03-20 | Monitor refactoring: fixed departure date + roundtrip support for all clients, subscription config (departure_date, return_date, trip_type, date_flexibility), expired subscription auto-cleanup, price-history date filters, frontend date pickers and trip type UI, i18n updates (12 locales) |
 | 0.7.0   | 2026-12-10 | Data sources reduced to Google Flights + Kiwi (Amadeus shut down, Skyscanner dropped); direct, adventure and hotel search fixed; price-drop alerts restored; Claude model updated to claude-sonnet-5-5; dev DB host port 5433 |
+| 0.7.3   | 2026-12-10 | Deploy workflow fixed: runs after Tests succeed on main, skipped until `RAILWAY_TOKEN` is set |
 | 0.7.2   | 2026-12-10 | Hotel results link to the hotel on Booking.com (dates, guests and currency prefilled) |
 | 0.7.1   | 2026-12-10 | RapidAPI response cache (30 min), Kiwi gets user currency and allows connections, Kiwi roundtrip return legs, Kiwi normalizer and monitor price extraction fixed for real response shapes, alembic.ini URL removed |
 

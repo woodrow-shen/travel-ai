@@ -4,7 +4,7 @@
 |-------------|----------------------------------------|
 | **Product** | Travel-AI                              |
 | **Version** | 1.0                                    |
-| **Date**    | 2026-03-20                             |
+| **Date**    | 2026-12-10                             |
 | **Owner**   | Woodrow Shen (woodrow.shen@gmail.com)  |
 | **License** | MIT                                    |
 
@@ -70,8 +70,8 @@ Travel-AI is an intelligent travel aggregation platform that uses a multi-agent 
                         ▼                     ▼        ▼                  ▼
                 ┌──────────────┐    ┌──────────┐  ┌─────────┐   ┌───────────────┐
                 │  PostgreSQL  │    │  Redis   │  │ Claude  │   │ External APIs │
-                │  :5432       │    │  :6379   │  │   API   │   │ Amadeus,      │
-                │  (16-alpine) │    │ (7-alpine)│  │         │   │ Skyscanner,   │
+                │  :5432       │    │  :6379   │  │   API   │   │ (RapidAPI)    │
+                │  (16-alpine) │    │ (7-alpine)│  │         │   │ Google Flts,  │
                 └──────▲───────┘    └────▲─────┘  └─────────┘   │ Kiwi          │
                        │                 │                       └───────────────┘
                        │                 │
@@ -87,8 +87,8 @@ Travel-AI is an intelligent travel aggregation platform that uses a multi-agent 
 |------------|--------------------------------------------------------|-------|
 | `frontend` | Next.js 15 app; proxies `/api/*` requests to backend   | 3000  |
 | `backend`  | FastAPI REST API, AI agent orchestration, business logic | 8000  |
-| `db`       | PostgreSQL 16 with JSONB and ARRAY column support       | 5432  |
-| `redis`    | Cache layer for search results, exchange rates, sessions | 6379  |
+| `db`       | PostgreSQL 16 with JSONB and ARRAY column support       | 5432 (host: 5433) |
+| `redis`    | Cache layer for search results, hotel geocodes, exchange rates, sessions | 6379  |
 | `monitor`  | Background daemon for price scanning and deal alerts     | none  |
 
 ---
@@ -153,10 +153,10 @@ All endpoints are under the `/api/v1/` prefix.
 
 | Method | Path                 | Description                                        |
 |--------|----------------------|----------------------------------------------------|
-| POST   | `/search/flights`    | Multi-source flight search (Amadeus + Skyscanner + Kiwi) |
-| POST   | `/search/hotels`     | Hotel search (stub)                                |
-| POST   | `/search/direct`     | Direct flights only (Premium tier required)        |
-| POST   | `/search/adventure`  | Inspiration mode search                            |
+| POST   | `/search/flights`    | Multi-source flight search (Google Flights + Kiwi) |
+| POST   | `/search/hotels`     | Hotel search (Kiwi, geocode + by-coordinates)      |
+| POST   | `/search/direct`     | Direct flights only (Premium tier required); Google Flights + Kiwi with `max_stops=0`, ranked by `_score_direct_flight` |
+| POST   | `/search/adventure`  | Inspiration mode search (Kiwi `/deals/search`)     |
 
 **Compare (JWT required)**
 
@@ -240,8 +240,8 @@ All agents inherit from `BaseAgent` (ABC) which implements the Anthropic tool-us
 
 | Service               | Responsibility                                                                |
 |-----------------------|-------------------------------------------------------------------------------|
-| `SearchService`       | Multi-source flight search (Amadeus + Skyscanner + Kiwi parallel query), normalizer, deduplication, Redis cache; fetches exchange rates in parallel for currency conversion |
-| `PriceService`        | Multi-source price comparison + unified compare via Redis cache; parallel exchange rate fetch |
+| `SearchService`       | Multi-source flight search (Google Flights + Kiwi parallel query via shared `_fetch_normalized_flights()`, used by `search_flights` and `search_direct`), post-normalization `max_stops` filter, deduplication, Redis cache; Kiwi hotel search (geocode + by-coordinates); Kiwi deals for adventure mode |
+| `PriceService`        | Multi-source price comparison (Google Flights + Kiwi) + unified compare via Redis cache; Kiwi-only hotel comparison |
 | `ChatService`         | SSE streaming, agent orchestration                                            |
 | `ItineraryService`    | Schedule generation, optimization                                             |
 | `SubscriptionService` | Subscription CRUD, email verification lifecycle                               |
@@ -250,20 +250,23 @@ All agents inherit from `BaseAgent` (ABC) which implements the Anthropic tool-us
 
 ### External API Clients
 
-**AmadeusClient**
-- Flight search (`search_flights`), hotel search (`search_hotels`), inspiration search (`search_inspiration`)
-- OAuth2 client credentials auth with automatic token refresh
+Since 0.7.0 the only data sources are Google Flights and Kiwi, both via RapidAPI (see ADR-10). Amadeus and Skyscanner clients were removed.
 
-**RapidAPIBaseClient** (abstract base)
+**RapidAPIBaseClient** (base class)
 - Shared `httpx.AsyncClient` instance
 - Automatic `x-rapidapi-key` / `x-rapidapi-host` header injection
+- HTTP 429 triggers a per-host 1-hour backoff
 - Graceful error handling: returns empty dict/list on failure
 
-**SkyscannerClient** (extends RapidAPIBaseClient)
-- `search_flights` (one-way and roundtrip), `search_flights_incomplete` (polling), `search_everywhere`, `price_calendar`, `search_hotels`, `autocomplete`
+**GoogleFlightsClient** (extends RapidAPIBaseClient) -- primary flight source
+- `search_flights` (one-way and roundtrip), `get_price_graph`, `get_booking_details`
 
-**KiwiClient** (extends RapidAPIBaseClient)
-- `search_flights` (one-way and return, with stops parameter), `search_deals`, `price_trends`, `search_hotels`, `autocomplete`
+**KiwiClient** (extends RapidAPIBaseClient) -- second flight source, only hotel source, deals
+- `search_flights` (one-way and return), `autocomplete`, `price_trends`
+- `search_deals` -- `/deals/search` with `query=<origin IATA>`, reads `data.itineraries[]`
+- `geocode(query) -> (lat, lng) | None` -- `/flights/auto-complete` city `gps`
+- `search_hotels_by_coordinates(...)` -- `/stays/search/by-coordinates` (`latitude`, `longitude`, `checkin_date`, `checkout_date`, `adults`, `currency_code`, `sort=popularity`), reads `data.results[]`
+- Not used: `/stays/autocomplete` (returns HTTP 500 for every query)
 
 **Normalizer** (`app/clients/normalizer.py`)
 
@@ -271,9 +274,9 @@ Converts provider-specific flight data into a unified format:
 
 | Function                          | Description                                              |
 |-----------------------------------|----------------------------------------------------------|
-| `normalize_amadeus_flight()`      | Accepts optional `exchange_rates` dict for currency conversion |
-| `normalize_skyscanner_flight()`   | Prices already in requested currency                     |
-| `normalize_kiwi_flight()`         | Prices already in requested currency                     |
+| `normalize_google_flights_flight()` | Prices already in requested currency; `bookingToken: null` coerced to `""`; `return_segments` empty |
+| `normalize_kiwi_flight()`         | Prices already in requested currency; `return_segments` empty |
+| `normalize_kiwi_hotel()`          | Reads `basicPropertyData` + `priceDisplayInfo...amountPerStay.amountUnformatted` (stay total, TWD) / nights; empty `booking_url`; 0.0 score with 0 reviews -> `user_rating` None |
 | `deduplicate_flights()`           | Keeps lowest price per flight_number + departure_time    |
 | `normalized_dict_to_flight_result()` | Converts normalized dict to `FlightResult` Pydantic model |
 | `_parse_iso_duration()`           | Converts PT5H30M to minutes                              |
@@ -356,14 +359,14 @@ The monitor is a headless Python daemon that runs alongside the main application
 | `scheduler.py`     | APScheduler with three registered jobs                           |
 | `detector.py`      | Anomaly detection for bug fares and gradual price drops          |
 | `notifier.py`      | Notification dispatch (stub)                                     |
-| `clients/`         | AmadeusClient + RapidAPI clients with token-bucket rate limiter  |
+| `clients/`         | Kiwi + Google Flights RapidAPI clients with token-bucket rate limiter |
 
 ### Scheduled Tasks
 
 | Task           | Frequency   | Description                                |
 |----------------|-------------|--------------------------------------------|
-| `price_scan`   | Every 4h    | Scan active subscriptions for price changes (concurrent, semaphore-bounded) |
-| `deal_digest`  | Every 24h   | Compile and send daily deal digest emails   |
+| `price_scan`   | Every 4h    | Scan active subscriptions on Kiwi + Google Flights (concurrent, semaphore-bounded); bug-fare cross-validation and price-drop alerts |
+| `deal_digest`  | Every 24h   | `price_history` (last 24h) + Kiwi `/deals/search` for DEFAULT_ORIGINS (TPE, KHH), top 10 each, tagged `deal` |
 | `cleanup`      | Daily       | Purge stale price history (180d), notification logs (90d), and auto-deactivate expired subscriptions |
 
 ### Scan Flow: Fixed Departure Dates + Roundtrip
@@ -378,7 +381,7 @@ The monitor uses the subscription's `departure_date` from config (not `now + 14 
 5. Legacy subscriptions without `departure_date` fall back to `today + 14 days`.
 
 **Roundtrip support:**
-All four monitor clients (Amadeus, Skyscanner, Kiwi, Google Flights) accept an optional `return_date` parameter. When provided, the client searches for roundtrip fares. Price history records include both `departure_date` and `return_date` columns.
+Both monitor clients (Kiwi, Google Flights) accept an optional `return_date` parameter. When provided, the client searches for roundtrip fares. Price history records include both `departure_date` and `return_date` columns.
 
 **Expired subscription cleanup:**
 The `cleanup` task auto-deactivates subscriptions whose `departure_date` has passed (i.e., `config->>'departure_date' < today`), preventing unnecessary API calls for past travel dates.
@@ -387,8 +390,8 @@ The `cleanup` task auto-deactivates subscriptions whose `departure_date` has pas
 
 The `detector.py` module implements two detection strategies:
 
-1. **Bug fare detection** -- identifies anomalously low prices that deviate significantly from historical averages, suggesting potential pricing errors.
-2. **Price drop trend analysis** -- tracks gradual price decreases over time and triggers alerts when a watched route drops below a user-defined threshold.
+1. **Bug fare detection** -- identifies anomalously low prices that deviate significantly from historical averages, suggesting potential pricing errors. Each source's check is cross-validated against the other source's minimum price (Kiwi vs Google Flights).
+2. **Price drop trend analysis** -- tracks gradual price decreases over time and triggers alerts when a watched route drops below a user-defined threshold. `price_scan` makes one `check_and_notify_price_drops` call per route, using the cheapest fare across both sources versus the previous stored price (read before new rows are stored). Before 0.7.0 this ran only on the Amadeus path and was silently dead after Amadeus shut down in July 2026.
 
 ### Workload Balance & Scalability
 
@@ -401,7 +404,7 @@ scan_prices()
   ├── _get_active_routes(db)          # 1 DB query
   ├── asyncio.Semaphore(SCAN_CONCURRENCY)  # default 10
   └── asyncio.gather(
-        _bounded_scan(route_1),       # each route: 4 parallel API calls + own DB session
+        _bounded_scan(route_1),       # each route: 2 parallel API calls + own DB session
         _bounded_scan(route_2),
         ...
         _bounded_scan(route_N),
@@ -410,7 +413,8 @@ scan_prices()
 
 - Each route gets its own DB session (concurrent-safe)
 - Up to `SCAN_CONCURRENCY` (default 10) routes are scanned in parallel
-- Within each route, all 4 API sources are queried in parallel via `asyncio.gather`
+- Within each route, both API sources are queried in parallel via `asyncio.gather`
+- In practice the binding constraint is API quota, not concurrency: the RapidAPI free tiers allow roughly 110 (Google Flights) + 120 (Kiwi) requests/month, shared with the backend, so only a handful of route scans per day are affordable
 - Effective throughput: ~10 routes/cycle → ~N/10 cycles for N routes
 - Config: `MAX_ROUTES_PER_SCAN=500`, `SCAN_CONCURRENCY=10`
 
@@ -472,8 +476,7 @@ Scheduler (1 instance)
 Reduce total API calls regardless of architecture:
 
 - **Google Flights `get_price_graph`**: one call returns ±N days of prices (replaces N individual searches)
-- **Skyscanner `search-everywhere`**: batch multiple destinations from same origin into one call
-- **Amadeus calendar API**: get month-view lowest prices in a single request
+- **Kiwi `/deals/search`**: one call returns deals to many destinations from the same origin
 - **Paid API tiers**: higher rate limits, bulk endpoints
 
 These optimizations are independent of the concurrency model and can be applied at any level.
@@ -484,7 +487,7 @@ For the current scale (< 500 routes), a semaphore-based approach was chosen over
 
 1. **Simplicity**: no additional infrastructure (Redis queue, Celery) beyond what's already deployed
 2. **Single process**: monitor daemon is a single container; adding workers requires orchestration changes
-3. **Sufficient throughput**: 500 routes × 4 sources × ~2s/call ÷ 10 concurrency ≈ 7 min/scan, well within the 4h interval
+3. **Sufficient throughput**: 500 routes × 2 sources × ~2s/call ÷ 10 concurrency ≈ 3.5 min/scan, well within the 4h interval (API quota, not throughput, is the real limit on the free tiers)
 4. **Upgrade path**: the `_scan_route` function is already isolated and stateless — migrating to a worker queue only requires wrapping it as a Celery/Bull task
 
 ---
@@ -530,15 +533,17 @@ Tier switching is available for development and testing only when `ALLOW_TIER_SW
 ```
 SearchService.search_flights()
   │
-  ├── [parallel] AmadeusClient.search_flights()
-  ├── [parallel] SkyscannerClient.search_flights()
-  ├── [parallel] KiwiClient.search_flights()
-  └── [parallel] get_exchange_rates()
-  │
-  ▼
-  normalize_amadeus_flight(offer, exchange_rates)
-  normalize_skyscanner_flight(leg)
-  normalize_kiwi_flight(flight)
+  └── _fetch_normalized_flights()       # shared with search_direct (max_stops=0)
+        │
+        ├── [parallel] GoogleFlightsClient.search_flights()
+        └── [parallel] KiwiClient.search_flights()
+        │   asyncio.gather(..., return_exceptions=True); a failing source is logged and skipped
+        ▼
+        normalize_google_flights_flight(item)
+        normalize_kiwi_flight(itinerary)
+        │
+        ▼
+        filter stops <= max_stops         # applied to all sources after normalization
   │
   ▼
   deduplicate_flights()     # lowest price per flight_number + departure_time
@@ -550,21 +555,39 @@ SearchService.search_flights()
   Return SearchResponse { flights, total_results, sources }
 ```
 
-### Currency Conversion
+### Hotel Search
 
-Amadeus API returns prices in EUR/USD regardless of the user's locale. The system auto-converts to the user's preferred currency.
+```
+SearchService.search_hotels(location, check_in, check_out, adults)
+  │
+  ├── Redis hotel_geo:kiwi:<location>  (7-day TTL)
+  │     └── miss: KiwiClient.geocode(location)   # /flights/auto-complete -> city gps
+  ▼
+  KiwiClient.search_hotels_by_coordinates(lat, lng, ...)   # sort=popularity, TWD
+  ▼
+  normalize_kiwi_hotel(result, nights)   # stay total / nights = price per night
+```
+
+Kiwi is the only hotel source. Results have no booking deep link. Live check (2026-12-09): Tokyo returned 60 hotels priced in TWD.
+
+### Adventure Search
+
+`/search/adventure` calls Kiwi `/deals/search` (`query=<origin IATA>`, currency TWD) and reads `data.itineraries[]` (`destination.code`, `destination.city.name`, `destination.city.country.name`, `price.amount` as a TWD string, `departureDate`). Kiwi chooses the travel dates itself and cannot be queried by date, so deals departing before `date_from` are dropped. Results carry provider label `kiwi`.
+
+### Currency
+
+Google Flights and Kiwi return prices in the requested currency (TWD), so flight and hotel flows no longer fetch exchange rates.
 
 | Component                | Description                                                    |
 |--------------------------|----------------------------------------------------------------|
-| `app/lib/currency.py`   | Fetches exchange rates from `open.er-api.com` (no API key needed), cached in Redis for 6 hours |
+| `app/lib/currency.py`   | Fetches exchange rates from `open.er-api.com` (no API key needed), cached in Redis for 6 hours; kept for currency features, not called by search flows |
 | `app/api/v1/geo.py`     | Detects user's currency from IP via `ip-api.com`, cached in Redis for 24 hours |
-| `normalize_amadeus_flight()` | Accepts optional `exchange_rates` dict to convert prices inline |
 
-Exchange rates are fetched in parallel with flight search API calls, adding no extra latency. If rates are unavailable, prices remain in the original currency (graceful fallback).
+Known gap: Kiwi flight search is not yet passed the user's currency.
 
 ### RapidAPI Rate Limiting
 
-Both Skyscanner and Kiwi clients operate through RapidAPI's free tier, which imposes rate limits. The `RapidAPIBaseClient` handles HTTP 429 responses gracefully by returning empty results rather than raising exceptions. The monitor service uses an additional token-bucket rate limiter to stay within API quotas.
+Both Google Flights and Kiwi operate through RapidAPI's free tier. Observed monthly quotas (from response headers): Google Flights 110 requests, Kiwi 120 requests, shared between the backend and the monitor. The `RapidAPIBaseClient` handles HTTP 429 responses gracefully by returning empty results and backing off that host for 1 hour. The monitor service uses an additional token-bucket rate limiter to stay within API quotas.
 
 ---
 
@@ -610,7 +633,7 @@ Development uses `docker-compose.yml` with `docker-compose.override.yml` for hot
 docker compose up --build
 ```
 
-All five services start: backend (:8000), frontend (:3000), monitor, db (:5432), redis (:6379).
+All five services start: backend (:8000), frontend (:3000), monitor, db (host :5433 mapped to container :5432, to avoid clashing with a local PostgreSQL), redis (:6379). Containers still reach the database at `db:5432`.
 
 ### Docker Build Targets
 
@@ -663,9 +686,8 @@ See `.env.example` for the complete list. Key variable groups:
 | Redis         | `REDIS_HOST`, `REDIS_PORT`, `REDIS_URL`                               |
 | Google OAuth  | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`     |
 | JWT           | `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, `JWT_REFRESH_TOKEN_EXPIRE_DAYS` |
-| AI            | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`                                 |
-| Amadeus       | `AMADEUS_API_KEY`, `AMADEUS_API_SECRET`, `AMADEUS_BASE_URL`           |
-| RapidAPI      | `RAPIDAPI_KEY` (shared by Skyscanner + Kiwi)                          |
+| AI            | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`)   |
+| RapidAPI      | `RAPIDAPI_KEY` (shared by Google Flights + Kiwi), `RAPIDAPI_KIWI_HOST`, `RAPIDAPI_GOOGLE_FLIGHTS_HOST` |
 | Email         | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`, `EMAIL_FROM_NAME` |
 | Frontend (prod) | `NEXT_PUBLIC_API_URL`                                                |
 
@@ -677,7 +699,7 @@ See `.env.example` for the complete list. Key variable groups:
 
 | Component               | Test Count | Key Areas                                          | Requires DB |
 |-------------------------|------------|-----------------------------------------------------|-------------|
-| Backend Clients         | 48         | RapidAPI base, Skyscanner, Kiwi, normalizer, dedup, currency | No |
+| Backend Clients         | 48         | RapidAPI base, Google Flights, Kiwi, normalizer, dedup, currency | No |
 | Backend Lib             | 6          | Currency conversion (`convert_price`)                | No          |
 | Backend Agents          | 9          | BaseAgent ABC, SearchAgent tool dispatch, gateway hubs | No       |
 | Backend Services        | 2          | SearchService multi-source, HotelSearch stub         | No          |
@@ -694,7 +716,7 @@ See `.env.example` for the complete list. Key variable groups:
 - `tests/test_clients/` -- API client mocking with `respx`, normalizer logic, deduplication, currency conversion
 - `tests/test_lib/` -- Utility tests (currency converter)
 - `tests/test_agents/` -- Agent instantiation, tool execution, gateway hub resolution
-- `tests/test_services/` -- Service logic with mocked clients (Amadeus, Skyscanner, Kiwi)
+- `tests/test_services/` -- Service logic with mocked clients (Google Flights, Kiwi)
 
 These suites have their own `conftest.py` that overrides the root `setup_database` fixture with a no-op.
 
@@ -710,13 +732,13 @@ These use the root `conftest.py` which creates/drops tables per test via `setup_
 
 - Tests use a separate database `travelai_test` (derived from `DATABASE_URL` by replacing the DB name).
 - Tables are created before each test and dropped after for full isolation.
-- The root `conftest.py` automatically replaces Docker Compose internal hostnames (`@db:` to `@localhost:`, `redis://redis:` to `redis://localhost:`) so pytest works on the host machine without manual environment variable overrides.
+- The root `conftest.py` uses `db:5432` directly inside containers and rewrites the Docker Compose internal hostnames on the host (`@db:<port>` to `@localhost:5433`, overridable via `POSTGRES_HOST_PORT`; `redis://redis:` to `redis://localhost:`) so pytest works on the host machine without manual environment variable overrides.
 
 ### Mocking Strategy
 
 | Target                              | Technique                                | Test Location          |
 |-------------------------------------|------------------------------------------|------------------------|
-| External HTTP APIs (Amadeus, RapidAPI) | `respx` (mock httpx)                  | `test_clients/`        |
+| External HTTP APIs (RapidAPI: Google Flights, Kiwi) | `respx` (mock httpx)     | `test_clients/`        |
 | Service-level clients               | `unittest.mock.AsyncMock` + `patch.object` | `test_services/`    |
 | Database (for unit tests)           | `conftest.py` no-op override of `setup_database` | `test_agents/`, `test_clients/`, `test_services/` |
 | User fixtures (unit tests)          | `MagicMock(spec=User)`                   | `test_services/conftest.py` |
@@ -750,6 +772,8 @@ Note: CI does not spin up Redis. Tests that require Redis should degrade gracefu
 - Production-grade replication, backups, and connection pooling.
 
 ### ADR-2: Multi-Source Flight Search with Normalizer
+
+**Status:** Superseded by ADR-10 (source list). The parallel-query + normalizer pattern still applies; the set of sources changed.
 
 **Decision:** Query Amadeus, Skyscanner, and Kiwi in parallel and normalize results into a unified format.
 
@@ -830,6 +854,34 @@ Note: CI does not spin up Redis. Tests that require Redis should degrade gracefu
 - Locale resolution order: URL path prefix → Accept-Language header → default (zh-TW).
 - Backend locale resolution: Accept-Language header → user `preferred_language` in DB → default (zh-TW).
 
+### ADR-10: Drop Amadeus and Skyscanner; Google Flights + Kiwi Only
+
+**Status:** Accepted (v0.7.0, 2026-12-10). Supersedes the source list in ADR-2.
+
+**Context** (live testing on 2026-12-09):
+- Amadeus shut down its Self-Service APIs on 2026-07-17. `test.api.amadeus.com` no longer resolves in DNS and keys cannot be renewed; only the Enterprise tier with a commercial contract remains. Since July, every Amadeus-backed path failed: `/search/direct` returned HTTP 500, adventure search was always empty, and monitor price-drop alerts (which ran only on the Amadeus path) silently stopped.
+- Skyscanner (RapidAPI fly-scraper) hotel search returns `{"status":false,"status_code":410,"message":"NO DATA!"}`. Google Flights and Kiwi already cover flights.
+- Kiwi `/stays/autocomplete` returns HTTP 500 for every query.
+- Observed RapidAPI free quotas (response headers): Google Flights 110 requests/month, Kiwi 120 requests/month.
+
+**Decision:**
+- Use Google Flights (primary) and Kiwi (second flight source, hotels, deals) as the only data sources. Remove the Amadeus and Skyscanner clients, normalizers, and config (`AMADEUS_API_KEY`, `AMADEUS_API_SECRET`, `AMADEUS_BASE_URL`, `RAPIDAPI_SKYSCANNER_HOST`) from backend and monitor.
+- Flight search, compare, direct search, SearchAgent and PriceAgent query both sources in parallel with `asyncio.gather(..., return_exceptions=True)`; apply `max_stops` after normalization to all sources.
+- Hotel search geocodes via Kiwi `/flights/auto-complete` (cached 7 days) and searches Kiwi `/stays/search/by-coordinates`.
+- Adventure search and monitor `deal_digest` use Kiwi `/deals/search`.
+- Monitor `price_scan` cross-validates bug fares between the two sources and restores price-drop alerts using the cheapest fare across both.
+- Flight flows stop fetching exchange rates (they existed only for Amadeus EUR prices); `app/lib/currency.py` stays for `/geo/currency`.
+- Keep historical `price_history` rows with source `amadeus` / `skyscanner` (no migration); the frontend `PriceTrendChart` keeps their colors.
+
+**Consequences:**
+- Single hotel source (Kiwi), with no booking deep link in results.
+- No return legs: the Google Flights and Kiwi normalizers leave `return_segments` empty, so roundtrip results show the outbound leg only.
+- Very low quotas (about 230 requests/month combined, shared by backend and monitor). Monitoring must be sparse, limited to a handful of route scans per day.
+- Price-drop alerts work again after being dead since July 2026.
+- Adventure mode cannot honor the requested dates: Kiwi chooses deal dates, and deals before `date_from` are dropped.
+- Google Flights sometimes returns `bookingToken: null` on roundtrip results; it is coerced to `""` to avoid a pydantic validation 500.
+- Known gap: Kiwi flight search is not passed the user's currency.
+
 ---
 
 ## Known Limitations
@@ -839,3 +891,6 @@ The following areas are currently stubs or incomplete:
 | Area                          | Status                                           |
 |-------------------------------|--------------------------------------------------|
 | Caddyfile                     | Referenced in `docker-compose.prod.yml` but not created |
+| Roundtrip return legs         | Google Flights and Kiwi normalizers leave `return_segments` empty; roundtrip results show outbound only (ADR-10) |
+| Kiwi flight currency          | Kiwi flight search is not passed the user's currency (ADR-10) |
+| API quota                     | RapidAPI free tiers: Google Flights 110 + Kiwi 120 requests/month, shared by backend and monitor (ADR-10) |

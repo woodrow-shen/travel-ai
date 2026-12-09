@@ -15,21 +15,21 @@
 ## Overall Progress
 
 ```
-Features       ██████████████████████  100% (96/96 items)
+Features       ██████████████████████  100% (97/97 items)
 Infrastructure ████████████████░░░░░░  79%  (15/19 items)
 Quality        ██████████████████████  100% (30/30 items)
 Documentation  ████████████████░░░░░░  73%  (8/11 items)
 ─────────────────────────────────────────────
-OVERALL        ████████████████████░░  96%  (149/156 items)
+OVERALL        ████████████████████░░  96%  (150/157 items)
 ```
 
 | Category | Done | Total | Remaining | Blocked |
 |----------|------|-------|-----------|---------|
-| Features (§3) | 96 | 96 | 0 | 0 |
+| Features (§3) | 97 | 97 | 0 | 0 |
 | Infrastructure (§4) | 15 | 19 | 4 | 0 |
 | Quality Assurance (§5) | 30 | 30 | 0 | 0 |
 | Documentation (§6) | 8 | 11 | 3 | 1 |
-| **Total** | **149** | **156** | **7** | **1** |
+| **Total** | **150** | **157** | **7** | **1** |
 
 **Top blockers**: None — all remaining items are unblocked and ready for development.
 
@@ -58,14 +58,14 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 | Metric                  | Value      |
 |-------------------------|------------|
-| Backend test count      | 105        |
-| Monitor test count      | 20         |
-| Frontend test count     | 160        |
+| Backend test count      | 143        |
+| Monitor test count      | 37         |
+| Frontend test count     | 171        |
 | E2E test count          | 77         |
 | Total API endpoints     | 25+        |
 | Database tables         | 11         |
 | AI agents               | 6 (1 coordinator + 5 specialists) |
-| External data sources   | 4 (Amadeus, Skyscanner, Kiwi, Google Flights) |
+| External data sources   | 2 (Google Flights, Kiwi) — Amadeus and Skyscanner removed in 0.7.0 |
 | Docker services         | 5          |
 
 ---
@@ -98,16 +98,16 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 ### 3.2 Flight Search
 
-- [x] Amadeus Flight Offers Search (one-way, roundtrip)
-- [x] Skyscanner flight search (one-way, roundtrip, incomplete)
-- [x] Kiwi flight search (one-way, return)
-- [x] Google Flights API integration as 4th flight search source (RapidAPI)
+- [x] Google Flights flight search — primary source (one-way, roundtrip)
+- [x] Kiwi flight search — second source (one-way, return)
+- [x] Amadeus and Skyscanner removed (Amadeus Self-Service shut down 2026-07-17; Skyscanner hotels return 410)
+- [x] `max_stops` filter applied to every source after normalization
 - [x] Multi-source parallel search with unified normalizer
 - [x] Search results deduplication
 - [x] Redis caching for search results
-- [x] Direct mode — best non-stop flights (Premium)
-- [x] Adventure mode — cheapest destinations from origin
-- [x] Currency auto-detection (IP-based) + conversion (EUR/USD → user currency)
+- [x] Direct mode — best non-stop flights from Google Flights + Kiwi (Premium)
+- [x] Adventure mode — cheapest destinations from origin via Kiwi deals
+- [x] Currency auto-detection (IP-based); flight and hotel sources return TWD directly
 - [x] Search form state persistence (localStorage)
 
 ### 3.3 Flight Comparison
@@ -120,7 +120,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 ### 3.4 Hotel Search
 
-- [x] SearchService hotel method (Skyscanner + Kiwi multi-source)
+- [x] SearchService hotel method (Kiwi: geocode via flights auto-complete, then search by coordinates)
 - [x] PriceService hotel method (cache-based comparison)
 - [x] Hotel comparison endpoint (`POST /compare/hotels`)
 - [x] Frontend hotel search page (form + results)
@@ -136,7 +136,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 - [x] BudgetAgent — per-country daily cost estimates (TWD)
 - [x] SSE streaming chat endpoint
 - [x] Multi-turn conversation support
-- [x] Agent layer integrated with multi-source search (Amadeus + Skyscanner + Kiwi + Google Flights)
+- [x] Agent layer integrated with multi-source search (Google Flights + Kiwi)
 - [x] PriceAgent wired to price_history DB (trend analysis: increasing/decreasing/stable)
 - [x] RecommendationAgent wired to user preferences DB
 
@@ -162,14 +162,15 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 - [x] APScheduler with 3 jobs (price_scan, deal_digest, cleanup)
 - [x] Bug Fare anomaly detection algorithm
-- [x] price_scan — Amadeus search → price_history → anomaly detect → notify
-- [x] deal_digest — price_history + inspiration → user preference filter → email
+- [x] price_scan — Kiwi + Google Flights search → price_history → anomaly detect → notify
+- [x] deal_digest — price_history + Kiwi deals → user preference filter → email
 - [x] cleanup — price_history 180d + notification_log 90d purge
 - [x] Notifier — email dispatch with trigger conditions + cooldown
 - [x] Route filtering + user preference filtering
-- [x] Multi-source monitoring (Skyscanner + Kiwi + Google Flights in addition to Amadeus)
+- [x] Multi-source monitoring with cross-source bug fare validation (Kiwi vs Google Flights)
+- [x] Price-drop alerts on the RapidAPI path (one check per route, cheapest fare across sources)
 - [x] Fixed departure date scan (uses subscription config departure_date, not now+14d)
-- [x] Roundtrip support for all monitor clients (Amadeus, Skyscanner, Kiwi, Google Flights)
+- [x] Roundtrip support for all monitor clients (Kiwi, Google Flights)
 - [x] Bug Fare/Deal Digest default to roundtrip; Price Drop supports oneway/roundtrip
 - [x] Subscription config validation (departure_date, return_date, trip_type, date_flexibility)
 - [x] Expired subscription auto-deactivation (departure_date < today in cleanup task)
@@ -254,24 +255,24 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 ## 5. Quality Assurance Checklist
 
-### 5.1 Backend Tests (105 passing)
+### 5.1 Backend Tests (143 passing)
 
 - [x] Model tests (SQLAlchemy ORM)
 - [x] Auth API tests (Google OAuth, JWT, tiers)
 - [x] Agent tests (BaseAgent, Coordinator, specialists)
 - [x] Service tests (search, compare, subscription, email)
-- [x] Client tests (Amadeus, Skyscanner, Kiwi, Google Flights)
+- [x] Client tests (Kiwi, Google Flights; Kiwi fixtures captured from real responses)
 - [x] Normalizer tests (multi-source → unified format)
 - [x] Currency conversion tests
 
-### 5.2 Monitor Tests (20 passing)
+### 5.2 Monitor Tests (37 passing)
 
 - [x] Anomaly detector tests
-- [x] Client tests (Amadeus, RapidAPI base, Skyscanner, Kiwi, Google Flights)
+- [x] Client tests (RapidAPI base, Kiwi, Google Flights)
 - [x] Rate limiter tests
-- [x] Normalizer tests (Skyscanner + Kiwi + Google Flights price extraction)
+- [x] Normalizer tests (Kiwi + Google Flights price extraction)
 
-### 5.3 Frontend Tests (160 passing)
+### 5.3 Frontend Tests (171 passing)
 
 - [x] Auth store tests (Vitest)
 - [x] Compare store tests (Vitest)
@@ -321,11 +322,16 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 | ID | Severity | Area | Description | Status |
 |----|----------|------|-------------|--------|
-| KI-01 | Medium | Backend | Hotel search methods are stubs returning empty results | Fixed — Skyscanner + Kiwi hotel search integrated |
+| KI-01 | Medium | Backend | Hotel search methods are stubs returning empty results | Fixed — Kiwi hotel search by coordinates (0.7.0) |
 | KI-02 | Medium | Backend | `PriceAgent._get_price_history()` not wired to DB | Fixed |
 | KI-03 | Medium | Backend | `RecommendationAgent._get_user_preferences()` not querying DB | Fixed |
 | KI-05 | Low | Infra | Caddyfile for production TLS not created (Railway 不需要) | Open |
 | KI-07 | Low | External | RapidAPI free tier rate limits (429 errors) — backoff implemented | Mitigated |
+| KI-10 | Medium | External | RapidAPI free quotas are small: Google Flights 110 and Kiwi 120 requests/month. Each searched route costs 2 requests; monitor scans must stay sparse | Open |
+| KI-11 | Low | Backend | Hotels have a single source (Kiwi) and no booking deep link (`booking_url` empty) | Open |
+| KI-12 | Low | Backend | Roundtrip results show outbound legs only: Google Flights and Kiwi normalizers do not fill `return_segments` | Open |
+| KI-13 | Low | Backend | Kiwi flight search is not passed the user's currency (always TWD) | Open |
+| KI-14 | Low | External | Kiwi flight search sometimes returns 0 itineraries for routes that returned results earlier the same day | Open |
 | KI-08 | Low | Testing | Frontend E2E tests not written (Playwright configured but empty) | Fixed — 77 E2E tests (7 spec files) |
 | KI-09 | Low | Infra | `alembic.ini` has hardcoded dev DB URL | Open |
 
@@ -336,6 +342,13 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | ID | Date | Issue | Description | Fix | PR |
 |----|------|-------|-------------|-----|----|
 | BF-01 | 2026-03-15 | [#1](https://github.com/woodrow/travel-ai/issues/1) | Subscription tests sent real SMTP emails to `example.com` addresses, causing bounce-back notifications to the project owner | Added `conftest.py` auto-mock for `send_verification_email` in subscription tests + `ENV=test` safety guard in `EmailService.send_email` + DNS/MX deliverability validation via `email-validator` in the add-email endpoint | [#2](https://github.com/woodrow/travel-ai/pull/2) |
+| BF-02 | 2026-12-09 | — | Default Claude model `claude-sonnet-4-20250514` retired 2026-06-15; every agent call returned 404 | Default model changed to `claude-sonnet-5-5` | — |
+| BF-03 | 2026-12-09 | — | Premium direct search returned 500 and adventure search was always empty: Amadeus Self-Service shut down 2026-07-17 | Removed Amadeus; direct search uses Google Flights + Kiwi with `max_stops=0`, adventure uses Kiwi deals | — |
+| BF-04 | 2026-12-09 | — | Hotel search always empty: Skyscanner hotels return 410, Kiwi `/stays/autocomplete` returns 500, Kiwi parser read the wrong keys | Kiwi geocode + `/stays/search/by-coordinates` with corrected params and new normalizer | — |
+| BF-05 | 2026-12-09 | — | Price-drop alerts only ran on the Amadeus path, so none were sent after the shutdown | Price-drop check moved to the Kiwi/Google Flights scan path | — |
+| BF-06 | 2026-12-09 | — | Google Flights roundtrip results with `bookingToken: null` crashed result conversion (500) | Null booking token coerced to empty string | — |
+| BF-07 | 2026-12-09 | — | `max_stops` was only sent to Amadeus, so the filter did nothing for other sources | Filter applied after normalization for all sources | — |
+| BF-08 | 2026-12-09 | — | Dev db container lost networking when host port 5432 was taken by another local Postgres | Host port mapped to 5433; test conftest connects to `db` inside containers and `localhost:5433` on the host | — |
 
 ---
 
@@ -372,7 +385,8 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | 0.5.0   | 2026-03-18 | Price monitoring dashboard: /monitor page with Recharts price trend chart, route selector, subscription overview, notification history; new API endpoints (price-history, notifications) |
 | 0.6.1   | 2026-03-20 | SQLAdmin database browser (/admin), fix frontend 500 error (stale .next manifest), roundtrip ↔ arrow display |
 | 0.6.0   | 2026-03-20 | Monitor refactoring: fixed departure date + roundtrip support for all clients, subscription config (departure_date, return_date, trip_type, date_flexibility), expired subscription auto-cleanup, price-history date filters, frontend date pickers and trip type UI, i18n updates (12 locales) |
+| 0.7.0   | 2026-12-10 | Data sources reduced to Google Flights + Kiwi (Amadeus shut down, Skyscanner dropped); direct, adventure and hotel search fixed; price-drop alerts restored; Claude model updated to claude-sonnet-5-5; dev DB host port 5433 |
 
 ---
 
-*Last updated: 2026-03-20*
+*Last updated: 2026-12-10*

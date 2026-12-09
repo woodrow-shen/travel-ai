@@ -18,7 +18,7 @@ git clone <repo-url> && cd travel-ai
 
 # 2. Copy environment file and fill in API keys
 cp .env.example .env
-# Edit .env: set GOOGLE_CLIENT_ID/SECRET, ANTHROPIC_API_KEY, AMADEUS keys, JWT_SECRET_KEY, SMTP creds
+# Edit .env: set GOOGLE_CLIENT_ID/SECRET, ANTHROPIC_API_KEY, RAPIDAPI_KEY, JWT_SECRET_KEY, SMTP creds
 
 # 3. Start all services (dev mode with hot-reload)
 docker compose up --build
@@ -46,7 +46,7 @@ travel-ai/
 │       ├── agents/                   # AI agents: base, coordinator, 5 specialists
 │       │   └── tools/                # Agent tool implementations
 │       ├── services/                 # Business logic layer
-│       ├── clients/                  # External API clients (Amadeus + RapidAPI: Skyscanner, Kiwi, Google Flights)
+│       ├── clients/                  # External API clients (RapidAPI: Google Flights, Kiwi)
 │       ├── lib/                      # Shared utilities (currency conversion, etc.)
 │       ├── models/                   # SQLAlchemy ORM (11 models)
 │       ├── schemas/                  # Pydantic request/response schemas
@@ -72,7 +72,7 @@ travel-ai/
 │       ├── scheduler.py              # APScheduler: 3 jobs (scan, digest, cleanup)
 │       ├── detector.py               # Bug fare / price drop anomaly detection
 │       ├── notifier.py               # Notification dispatch (email sending + trigger conditions)
-│       ├── clients/                  # Amadeus + RapidAPI clients, rate limiter (token bucket)
+│       ├── clients/                  # RapidAPI clients (Google Flights, Kiwi), rate limiter (token bucket)
 │       └── tasks/                    # price_scan, deal_digest, cleanup (implemented)
 ├── docker-compose.yml                # 5 services: backend, frontend, monitor, db, redis
 ├── docker-compose.override.yml       # Dev overrides: hot-reload, volume mounts, .env mount
@@ -154,14 +154,21 @@ All IDs are UUIDs. JSONB columns for flexible data (`raw_data`, `metadata`, `sch
 | Subscriptions | CRUD + `POST /emails`, `GET /emails`, `DELETE /emails/{id}`, `GET /emails/verify`, `GET /unsubscribe` | JWT (verify/unsub are token-based) |
 | Users | `GET /preferences`, `PATCH /preferences` | JWT |
 
-### Currency Conversion
+### Data Sources (since 0.7.0)
 
-Amadeus API returns prices in EUR/USD regardless of the user's locale. The system auto-converts to the user's currency:
-- `app/lib/currency.py`: fetches exchange rates from `open.er-api.com` (no API key), cached in Redis for 6 hours
+Two RapidAPI sources, queried in parallel (`asyncio.gather(..., return_exceptions=True)`); a failing source is skipped:
+- **Google Flights** (`google-flights-data`): primary flight source
+- **Kiwi** (`flights-scraper-real-time`): second flight source, plus hotels and deals
+  - Hotels: `geocode()` via `/flights/auto-complete` (Redis 7 days), then `/stays/search/by-coordinates` (`/stays/autocomplete` returns 500)
+  - Adventure search and the monitor deal digest: `/deals/search`
+- Amadeus (Self-Service shut down 2026-07-17) and Skyscanner (hotels return 410) were removed
+- **Quotas are tiny**: Google Flights 110 and Kiwi 120 requests/month. Tests must mock every external call
+
+### Currency
+
+- Google Flights and Kiwi return prices in the requested currency (TWD), so flight search does no conversion
+- `app/lib/currency.py`: exchange rates from `open.er-api.com` (no API key), cached in Redis for 6 hours
 - `app/api/v1/geo.py`: detects user's currency from IP via `ip-api.com`, cached in Redis for 24 hours
-- `normalize_amadeus_flight()` accepts optional `exchange_rates` dict to convert prices inline
-- Exchange rates are fetched in parallel with flight search API calls (no added latency)
-- Graceful fallback: if rates unavailable, prices stay in the original currency
 
 ### Authentication Flow
 
@@ -192,6 +199,10 @@ docker compose down -v
 ### Running Tests
 
 ```bash
+# Simplest: run inside the dev containers (code is bind-mounted, db/redis resolve directly)
+docker compose exec backend python -m pytest tests -q
+docker compose exec monitor python -m pytest tests -q
+
 # Backend tests (requires PostgreSQL running)
 cd backend
 uv pip install --system ".[dev]"
@@ -290,8 +301,7 @@ See `.env.example` for the complete list. Key groups:
 | Google OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` |
 | JWT | `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, `JWT_REFRESH_TOKEN_EXPIRE_DAYS` |
 | AI | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` |
-| Amadeus | `AMADEUS_API_KEY`, `AMADEUS_API_SECRET`, `AMADEUS_BASE_URL` |
-| RapidAPI | `RAPIDAPI_KEY` (Skyscanner + Kiwi + Google Flights flight search), `RAPIDAPI_GOOGLE_FLIGHTS_HOST` |
+| RapidAPI | `RAPIDAPI_KEY` (Google Flights + Kiwi), `RAPIDAPI_KIWI_HOST`, `RAPIDAPI_GOOGLE_FLIGHTS_HOST` |
 | Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`, `EMAIL_FROM_NAME` |
 | Frontend (prod) | `NEXT_PUBLIC_API_URL` (not set in dev — uses Docker DNS fallback) |
 
@@ -471,8 +481,10 @@ When the user reports their token usage level, adjust behavior:
 
 ## Known Issues & Incomplete Areas
 
-- **RapidAPI clients**: Skyscanner + Kiwi + Google Flights clients are implemented but subject to rate limits (429 errors on free tier); Google Flights API is subject to the same RapidAPI rate limits as Skyscanner and Kiwi
-- **Hotel search**: Integrated with Skyscanner + Kiwi APIs (2 sources). Frontend hotel form enabled.
+- **RapidAPI quotas**: Google Flights 110 and Kiwi 120 requests/month on the free plans. Each searched route costs 2 requests, so monitor scans must stay sparse. 429s back off for 1 hour
+- **Hotel search**: Kiwi only (geocode, then search by coordinates). No booking deep link
+- **Roundtrip results**: Outbound legs only, because the Google Flights and Kiwi normalizers do not fill `return_segments`
+- **Kiwi flight search**: Not passed the user's currency (always TWD). Sometimes returns 0 itineraries for routes that returned results earlier
 - **Price history**: `PriceAgent._get_price_history()` wired to price_history table with trend analysis
 - **Recommendation preferences**: `RecommendationAgent._get_user_preferences()` wired to user_preferences table
 - **Frontend tests**: Store tests done (57 passing), but no component/hook tests or E2E tests yet

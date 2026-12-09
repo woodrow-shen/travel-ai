@@ -7,6 +7,32 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 **Versioning**: `MAJOR.MINOR.PATCH` — Minor (new features, API changes) and patch (bug fixes, tests, docs) are bumped by the dev team. Major bumps (1.0.0, 2.0.0, ...) are owner-decided only.
 
+## [0.7.0] - 2026-12-10
+
+### Removed
+
+- **Amadeus**: Amadeus shut down its Self-Service APIs on 2026-07-17 and `test.api.amadeus.com` no longer resolves. The backend and monitor clients, the normalizer and the `AMADEUS_*` settings are removed
+- **Skyscanner**: Removed as a data source: its hotel search returns 410 `NO DATA!`. The backend and monitor clients, the normalizers and `RAPIDAPI_SKYSCANNER_HOST` are removed
+- **EUR exchange-rate fetch in flight search**: It was only needed for Amadeus prices. `app/lib/currency.py` stays for `/geo/currency`
+
+### Changed
+
+- **Flight sources**: Search, compare, SearchAgent and PriceAgent now query Google Flights (primary) and Kiwi in parallel. If one source fails, results come from the other
+- **Hotel search**: Uses Kiwi only, because `/stays/autocomplete` returns 500. It finds the city's coordinates with Kiwi `/flights/auto-complete` (cached in Redis for 7 days), then calls `/stays/search/by-coordinates` with the correct `checkin_date`/`checkout_date`/`currency_code` params. `normalize_kiwi_hotel` is rewritten for that response
+- **Adventure search**: Uses Kiwi `/deals/search`, skipping deals that depart before `date_from`
+- **Deal digest (monitor)**: Combines Kiwi deals for TPE and KHH with the last 24h of price history
+- **Default Claude model**: Changed to `claude-sonnet-5-5`, because `claude-sonnet-4-20250514` was retired on 2026-06-15
+- **Dev database host port**: Changed to 5433 so the db container no longer loses networking when another local Postgres holds 5432. Test conftest connects to `db` directly inside containers and to `localhost:5433` on the host
+- **Tests**: Kiwi fixtures are now captured from real API responses, and API tests mock every external call to protect the small RapidAPI monthly quotas
+
+### Fixed
+
+- **Premium direct search**: Returned 500 since the Amadeus shutdown. It now searches Google Flights and Kiwi for nonstop flights
+- **`max_stops` filter**: Was only sent to Amadeus. It is now applied to results from every source
+- **Price-drop alerts**: Only ran on the Amadeus path, so none were sent after the shutdown. They are now checked once per route using the cheapest fare across sources
+- **Null booking token**: Google Flights roundtrip results with `bookingToken: null` no longer crash result conversion
+- **Kiwi deals parsing**: Now reads `data.itineraries`. It used to read `data.deals`, which was always empty
+
 ## [0.6.1] - 2026-03-20
 
 ### Added

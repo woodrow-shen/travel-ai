@@ -4,7 +4,7 @@
 |---|---|
 | **產品名稱** | Travel-AI |
 | **文件版本** | 2.0 |
-| **最後更新** | 2026-03-20 |
+| **最後更新** | 2026-12-10 |
 | **負責人** | Woodrow Shen (woodrow.shen@gmail.com) |
 | **授權** | MIT |
 | **狀態** | 開發中 |
@@ -32,7 +32,7 @@ Travel-AI 是一個智能旅遊聚合平台，透過多代理 AI 系統（基於
 
 **核心價值主張**：
 
-- **多來源聚合**：整合 Amadeus、Skyscanner、Kiwi、Google Flights 等多個資料來源，提供最全面的搜尋結果
+- **多來源聚合**：整合 Google Flights 與 Kiwi 兩個資料來源（皆經由 RapidAPI），並行查詢後合併比較
 - **AI 智能推薦**：透過多代理協作系統，以自然語言對話方式協助用戶規劃旅程
 - **價格監控**：24/7 背景監控機票價格，偵測 Bug Fare 與價格下跌，即時通知用戶
 - **台灣旅客優先**：預設 TWD 幣別、亞太轉機樞紐、外國人票價優惠整合
@@ -76,16 +76,18 @@ Travel-AI 是一個智能旅遊聚合平台，透過多代理 AI 系統（基於
 
 ### 3.2 機票搜尋
 
-多來源聚合搜尋，整合 Amadeus + Skyscanner + Kiwi + Google Flights 四個資料源，並行查詢後合併去重。
+多來源聚合搜尋，整合 Google Flights（主要來源）+ Kiwi（第二來源）兩個資料源，並行查詢（`asyncio.gather(..., return_exceptions=True)`）後合併去重；任一來源失敗僅記錄並略過，不影響另一來源結果。
 
 - 支援單程、來回搜尋
 - 結果標記來源（`provider`），支援依價格、時間、轉機次數排序
-- 自動匯率轉換（Amadeus EUR/USD 回應轉為用戶幣別）
+- `max_stops` 轉機上限：於正規化後統一套用於所有來源（`stops <= max_stops`）
+- 價格幣別：兩個來源皆直接回傳請求幣別（TWD），不需匯率轉換
+- 來回票限制：Google Flights 與 Kiwi 正規化結果不含回程航段（`return_segments` 為空），來回搜尋僅顯示去程資訊
 - Redis 快取搜尋結果（TTL 30 分鐘）
 
 ### 3.3 直達模式（Premium 限定）
 
-用戶指定日期區間 + 目的地，系統列出最推薦的直飛航班。排序非以價格為主，而是綜合評分：
+用戶指定日期區間 + 目的地，系統列出最推薦的直飛航班。資料來源同機票搜尋（Google Flights + Kiwi，`max_stops=0`）。排序非以價格為主，而是綜合評分：
 
 1. **航空公司評價**：Skytrax 評等、用戶偏好航空加分
 2. **時段合理性**：避免紅眼、優先上午/下午出發
@@ -97,8 +99,9 @@ Travel-AI 是一個智能旅遊聚合平台，透過多代理 AI 系統（基於
 
 用戶只提供日期區間，系統從出發地搜尋全球任意目的地，列出最便宜的前 10 個目的地航班。
 
-- 搜尋策略：Amadeus Flight Inspiration Search + Skyscanner Anywhere + Kiwi Deals + Google Flights
-- 合併多來源結果，按價格排序
+- 搜尋策略：Kiwi Deals（`/deals/search`，`query=<出發地 IATA>`，幣別 TWD），按價格排序
+- 限制：Kiwi 自行挑選出發日期，無法依日期查詢；出發日早於 `date_from` 的特惠會被過濾
+- 來源標記 `provider = "kiwi"`
 - 整合用戶偏好（偏好航空標註、排除航空過濾）
 
 ### 3.5 多段銜接搜尋
@@ -217,10 +220,12 @@ Trip CRUD 功能，支援儲存搜尋結果到行程、AI 生成日程行程表�
 
 ### 3.11 飯店搜尋
 
-整合 Skyscanner + Kiwi 飯店 API，提供多來源飯店搜尋、比較與前端介面。
+以 Kiwi 飯店 API 作為單一飯店來源，提供飯店搜尋、比較與前端介面。
 
-- **多來源搜尋**：Skyscanner + Kiwi 飯店 API 並行搜尋，統一正規化與去重
-- **飯店自動完成**：地名 → API 專屬 ID，7 天 Redis 快取
+- **地點解析（geocode）**：地名 → Kiwi `/flights/auto-complete` 取得城市座標（`gps` lat/lng），Redis 快取 7 天（key：`hotel_geo:kiwi:<location>`）。Kiwi `/stays/autocomplete` 實測對所有查詢皆回傳 HTTP 500，故不使用
+- **座標搜尋**：Kiwi `/stays/search/by-coordinates`（`latitude`、`longitude`、`checkin_date`、`checkout_date`、`adults`、`currency_code`、`sort=popularity`）
+- **價格**：取整段住宿總價（TWD）÷ 晚數 = 每晚價格
+- **限制**：回應不含訂房深連結（`booking_url` 為空）；評分為 0 且評論數為 0 時視為無評分
 - **飯店比價**：`POST /compare/hotels` 端點，跨來源比較
 - **前端頁面**：飯店搜尋表單 + 結果列表（HotelCard 元件）
 
@@ -235,15 +240,13 @@ Google OAuth 2.0 登入，JWT session 管理。
 - 用戶等級：Basic（預設）/ Premium
 - 開發環境提供等級切換 API（`ALLOW_TIER_SWITCH=true` 時啟用）
 
-### 3.13 匯率自動轉換
+### 3.13 幣別偵測與匯率
 
-Amadeus API 回傳 EUR/USD 價格，系統自動轉為用戶幣別。
+Google Flights 與 Kiwi 皆直接回傳請求幣別（TWD），機票與飯店搜尋流程不再呼叫匯率轉換。
 
-- 匯率來源：open.er-api.com（免費、無需 API key）
-- Redis 快取 6 小時
-- IP 偵測用戶幣別：ip-api.com + Redis 快取 24 小時
-- 匯率與搜尋並行抓取，不增加延遲
-- 匯率不可用時，保留原始幣別
+- IP 偵測用戶幣別：ip-api.com + Redis 快取 24 小時（`GET /geo/currency`）
+- 匯率模組保留：open.er-api.com（免費、無需 API key）+ Redis 快取 6 小時，供幣別相關功能使用
+- 已知缺口：Kiwi 機票搜尋目前未帶入用戶幣別
 
 ---
 
@@ -287,8 +290,8 @@ Amadeus API 回傳 EUR/USD 價格，系統自動轉為用戶幣別。
 | 代理 | 職責 | 工具 |
 |---|---|---|
 | **Coordinator** | 接收查詢、解析意圖、分派子代理（可並行）、合成結果 | — |
-| **Search** | 機票/活動搜尋、Gateway Hub 解析、多段銜接（飯店暫時停用） | `search_flights`, `search_hotels` (⏸️), `search_activities`, `search_domestic_flights`, `resolve_gateway_hubs`, `combine_segments` |
-| **Price** | 多來源比價分析、價格歷史 | `compare_prices`, `get_price_history` |
+| **Search** | 機票/飯店/活動搜尋（Google Flights + Kiwi；飯店僅 Kiwi）、Gateway Hub 解析、多段銜接 | `search_flights`, `search_hotels`, `search_activities`, `search_domestic_flights`, `resolve_gateway_hubs`, `combine_segments` |
+| **Price** | 多來源比價分析（Google Flights + Kiwi）、價格歷史 | `compare_prices`, `get_price_history` |
 | **Recommendation** | 個人化推薦、航空公司評等、品質評分 | `get_user_preferences`, `analyze_reviews` |
 | **Itinerary** | 日程行程規劃、最近鄰 TSP 路線優化 | `create_itinerary`, `optimize_route` |
 | **Budget** | 每國每日預算估算（TWD）、替代方案 | `estimate_costs`, `find_alternatives` |
@@ -306,14 +309,14 @@ Amadeus API 回傳 EUR/USD 價格，系統自動轉為用戶幣別。
 
 Monitor 使用訂閱 config 中的 `departure_date`（而非 `now + 14 天`）作為搜尋日期，確保追蹤的價格與用戶實際旅行日期一致。支援 `date_flexibility` 彈性天數參數。過期訂閱（`departure_date` < 今天）由 cleanup 任務自動停用。
 
-**來回票支援**：所有監控客戶端（Amadeus、Skyscanner、Kiwi、Google Flights）均支援 roundtrip 搜尋。Bug Fare Alert 與 Deal Digest 預設 roundtrip；Price Drop Alert 依用戶設定支援 oneway 或 roundtrip。
+**來回票支援**：所有監控客戶端（Kiwi、Google Flights）均支援 roundtrip 搜尋。Bug Fare Alert 與 Deal Digest 預設 roundtrip；Price Drop Alert 依用戶設定支援 oneway 或 roundtrip。
 
 **架構組成**：
 
 | 組件 | 說明 |
 |---|---|
 | **Scheduler** | APScheduler，3 個排程任務：price_scan（每 4 小時）、deal_digest（每日凌晨）、cleanup（每日） |
-| **Price Fetcher** | Amadeus + RapidAPI 客戶端（均支援 oneway/roundtrip），token bucket 速率控制 |
+| **Price Fetcher** | Kiwi + Google Flights 客戶端（RapidAPI，均支援 oneway/roundtrip），token bucket 速率控制 |
 | **Anomaly Detector** | Bug Fare 偵測：歷史均價 + 標準差 + 多來源交叉驗證 |
 | **Preference Filter** | 載入全域偏好 + 訂閱級 airline_override，過濾結果 |
 | **Notifier** | 比對訂閱條件，觸發寄信，記錄至 notification_log，含 cooldown 機制 |
@@ -326,15 +329,17 @@ Monitor 使用訂閱 config 中的 `departure_date`（而非 `now + 14 天`）�
 2. 條件判斷：
    - 價格低於均價 50% → 高信心度
    - 價格低於 2 個標準差 → 中信心度
-3. 交叉驗證：只有單一來源出現低價 → 提升信心度（更可能是 Bug Fare）
+3. 交叉驗證：每個來源的低價皆與另一來源（Kiwi ↔ Google Flights）的最低價比對；只有單一來源出現低價 → 提升信心度（更可能是 Bug Fare）
 4. 觸發即時通知（Bug Fare 存活時間短，需快速反應）
 ```
 
+**Price Drop 偵測**：每條航線每次掃描呼叫一次 `check_and_notify_price_drops`，以兩來源中的最低價與「上一次儲存的價格」比較（於寫入新資料前讀取）。
+
 **API 配額策略**：
 
-假設 50 條活躍航線：每條每天查 3 次 = 150 次/天，Amadeus 4,500 次/月（在免費額度內）。
+RapidAPI 免費額度（每月，依回應 header 實測）：Google Flights 110 次、Kiwi 120 次，合計約 230 次/月，且由 backend 即時搜尋與 Monitor 共用。每條航線每次掃描會同時查詢兩個來源（各 1 次）。
 
-RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Flights 110 次。Monitor 以 Amadeus 為主力，RapidAPI 來源為輔助交叉驗證，超額時自動跳過（429 backoff 1 小時）。
+因此 Monitor 必須極度節制：每天只能掃描少數幾條航線／幾次，無法支撐「多條航線每天多次」的掃描頻率。超額時自動跳過（429 backoff 1 小時）。若要擴大監控規模，需升級付費方案或新增資料來源。
 
 自動調節：
 - 訂閱航線 > 55 條 → 降頻為每 12 小時
@@ -358,12 +363,12 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 | Auth | `PATCH /auth/me/tier` | JWT | 切換等級（僅 dev/test） |
 | Auth | `POST /auth/logout` | JWT | 登出 |
 | Search | `POST /search/flights` | JWT | 多來源機票搜尋 |
-| Search | `POST /search/hotels` | JWT | 飯店搜尋 ⚠️ **暫時停用** |
+| Search | `POST /search/hotels` | JWT | 飯店搜尋（Kiwi） |
 | Search | `POST /search/direct` | JWT (Premium) | 直達模式 |
 | Search | `POST /search/adventure` | JWT | 冒險模式 |
 | Compare | `POST /compare` | JWT | 統一比價端點 |
 | Compare | `POST /compare/flights` | JWT | 機票比價 |
-| Compare | `POST /compare/hotels` | JWT | 飯店比價 ⚠️ **暫時停用** |
+| Compare | `POST /compare/hotels` | JWT | 飯店比價 |
 | Trips | CRUD `/trips` | JWT | 行程管理 |
 | Itineraries | `POST /itineraries` | JWT | 行程表生成 |
 | Chat | `POST /chat` | JWT | SSE 串流聊天 |
@@ -416,7 +421,7 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
   "flights": [
     {
       "id": "stable-hash-id",
-      "provider": "amadeus|skyscanner|kiwi",
+      "provider": "google_flights|kiwi",
       "price": 7121,
       "currency": "TWD",
       "airline": "CI",
@@ -518,22 +523,22 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 
 | API | 用途 | 額度 | 認證方式 |
 |---|---|---|---|
-| **Amadeus** | 主力來源：機票搜尋 + 報價 + Flight Inspiration | 5,000 次/月（免費） | OAuth token |
-| **Skyscanner** (RapidAPI: fly-scraper) | 輔助來源：航班搜尋、Anywhere 模式（飯店 API 存在但未驗證） | 50 次/月（免費） | `x-rapidapi-key` + `x-rapidapi-host` |
-| **Kiwi** (RapidAPI: flights-scraper) | 輔助來源：航班搜尋、虛擬聯程、特惠搜尋（飯店 API 存在但未驗證） | 120 次/月（免費） | `x-rapidapi-key` + `x-rapidapi-host` |
-| **Google Flights** (RapidAPI: google-flights-api) | 第 4 來源：航班搜尋，補充其他來源不足 | 110 次/月（免費） | `x-rapidapi-key` + `x-rapidapi-host` |
-| **Anthropic Claude** | AI 多代理系統 | 依方案 | API Key |
+| **Google Flights** (RapidAPI: google-flights-data) | 主要機票來源：航班搜尋 | 110 次/月（免費） | `x-rapidapi-key` + `x-rapidapi-host` |
+| **Kiwi** (RapidAPI: flights-scraper) | 第二機票來源 + 唯一飯店來源（座標搜尋）+ 特惠搜尋（冒險模式、Deal Digest） | 120 次/月（免費） | `x-rapidapi-key` + `x-rapidapi-host` |
+| **Anthropic Claude** | AI 多代理系統（預設模型 `claude-sonnet-5-5`） | 依方案 | API Key |
 | **Google OAuth 2.0** | 用戶認證 | 無限 | Client ID + Secret |
-| **open.er-api.com** | 匯率轉換 | 無限（免費） | 無需 key |
+| **open.er-api.com** | 匯率資料（機票流程不使用） | 無限（免費） | 無需 key |
 | **ip-api.com** | IP 偵測幣別 | 45 次/分鐘（免費） | 無需 key |
 | **SMTP** | 郵件發送 | 依 SMTP provider | SMTP credentials |
+
+**已移除的來源（0.7.0）**：Amadeus Self-Service API 已於 2026-07-17 由 Amadeus 停止服務（`test.api.amadeus.com` DNS 已無法解析，金鑰無法續期，僅剩需商業合約的 Enterprise 方案）；Skyscanner（fly-scraper）飯店搜尋回傳 `410 NO DATA!`，且機票已由 Google Flights + Kiwi 涵蓋，故一併移除。歷史 `price_history` 中 source 為 `amadeus`／`skyscanner` 的資料保留，不做遷移。
 
 ### 5.5 前端頁面
 
 | 頁面 | 路由 | 功能 |
 |---|---|---|
 | 首頁 | `/` | 搜尋表單 + 登入入口 |
-| 搜尋結果 | `/search` | 機票搜尋結果展示、排序、來源標記（飯店暫時停用） |
+| 搜尋結果 | `/search` | 機票／飯店搜尋結果展示、排序、來源標記 |
 | 比價 | `/compare` | 多來源價格比較表，標記最低價 |
 | 行程管理 | `/trip` | 行程 CRUD + 行程表瀏覽 |
 | AI 聊天 | `/chat` | SSE 串流聊天（多 Agent 協作） |
@@ -588,8 +593,7 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 
 - 搜尋 API 回應時間 < 10 秒（含多來源並行查詢）
 - 任一來源失敗不影響其他來源結果回傳（`return_exceptions=True`）
-- 匯率與搜尋並行抓取，不增加延遲
-- Redis 快取策略：搜尋結果 30min、價格 1hr、匯率 6hr、IP 幣別 24hr
+- Redis 快取策略：搜尋結果 30min、價格 1hr、匯率 6hr、IP 幣別 24hr、飯店地點座標 7 天
 
 ### 6.2 可靠性
 
@@ -651,21 +655,19 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 
 | 里程碑 | 內容 |
 |---|---|
-| Amadeus Client | Flight Offers Search + OAuth token 管理 |
 | RapidAPI 基礎 Client | 共用 HTTP client + header 管理 + 429 自動 backoff |
-| Skyscanner Client | 航班搜尋（one-way / roundtrip / incomplete） |
-| Kiwi Client | 航班搜尋（oneway / return） |
-| Google Flights Client | 第 4 航班搜尋來源（RapidAPI） |
-| Normalizer | 四來源回應正規化為統一 FlightResult 格式 |
-| 匯率轉換 | open.er-api.com + Redis 快取 6h + Amadeus EUR→用戶幣別 |
+| Google Flights Client | 主要航班搜尋來源（RapidAPI）；`bookingToken: null` 視為空字串 |
+| Kiwi Client | 航班搜尋（oneway / return）、特惠搜尋（`/deals/search`）、地點座標（`geocode`）、飯店座標搜尋（`search_hotels_by_coordinates`） |
+| Normalizer | 兩來源機票回應正規化為統一 FlightResult 格式 + Kiwi 飯店正規化（`normalize_kiwi_hotel`） |
+| 匯率模組 | open.er-api.com + Redis 快取 6h（機票流程不使用） |
 | IP 偵測幣別 | ip-api.com + Redis 快取 24h |
 
 ### Phase 4：多來源 Service 層 + 前後端對齊
 
 | 里程碑 | 內容 |
 |---|---|
-| SearchService 多來源 | Amadeus + Skyscanner + Kiwi + Google Flights 並行搜尋 + 合併去重 + Redis 快取 |
-| PriceService 多來源 | 多來源並行比價 + 統一 Compare 端點 |
+| SearchService 多來源 | Google Flights + Kiwi 並行搜尋（共用 `_fetch_normalized_flights()`，供 `search_flights` 與 `search_direct` 使用）+ 合併去重 + Redis 快取 |
+| PriceService 多來源 | Google Flights + Kiwi 並行比價 + 統一 Compare 端點 |
 | Schema 對齊 | FlightResult、FlightSegment、SearchResponse、CompareResult 對齊前端 types |
 | 訂閱系統 | CRUD + Email 驗證 + 退訂 + 通知寄信 |
 | 前端頁面 | Landing、Search、Compare、Trip、Chat、Auth Callback、Settings |
@@ -679,11 +681,11 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 | 專案結構 | 獨立 Python service、pyproject.toml、Dockerfile |
 | Scheduler | APScheduler 3 個 job（price_scan、deal_digest、cleanup） |
 | Anomaly Detector | Bug Fare 偵測演算法 |
-| price_scan 任務 | Amadeus + Skyscanner + Kiwi + Google Flights 多來源並行搜尋 → price_history 寫入 → 異常偵測 → 通知 |
-| deal_digest 任務 | price_history + Amadeus inspiration → 用戶偏好過濾 → digest 寄信 |
+| price_scan 任務 | Kiwi + Google Flights 並行搜尋 → 讀取前次價格 → price_history 寫入 → 異常偵測（雙來源交叉驗證）→ Bug Fare + Price Drop 通知 |
+| deal_digest 任務 | price_history（近 24 小時）+ Kiwi `/deals/search`（DEFAULT_ORIGINS：TPE、KHH，各取前 10，tag `deal`）→ 用戶偏好過濾 → digest 寄信 |
 | cleanup 任務 | price_history 180天 + notification_log 90天 清除 + 過期訂閱自動停用 |
 | Notifier 寄信 | bug_fare + price_drop + deal_digest，含路線過濾、偏好過濾、cooldown |
-| Monitor 多來源 | Skyscanner + Kiwi + Google Flights 客戶端 + 多來源交叉驗證 bug fare 偵測 |
+| Monitor 多來源 | Kiwi + Google Flights 客戶端 + 雙來源交叉驗證 bug fare 偵測 |
 
 ### Phase 6：測試覆蓋與 CI
 
@@ -734,7 +736,7 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 
 ### 8.2 Mock 策略
 
-模擬外部 API（Amadeus、Skyscanner、Kiwi）和 Claude API 回應，使用 `respx` mock HTTP 請求。
+模擬外部 API（Google Flights、Kiwi）和 Claude API 回應，使用 `respx` mock HTTP 請求。
 
 ### 8.3 測試驗證順序
 
@@ -754,7 +756,7 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 1. `docker compose up` 可啟動所有 5 個服務
 2. 所有自動化測試通過
 3. 前端 `http://localhost:3000` 可正常操作
-4. 搜尋結果包含多來源（amadeus、skyscanner、kiwi）
+4. 搜尋結果包含多來源（google_flights、kiwi）
 
 ---
 
@@ -779,7 +781,7 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 |---|---|---|
 | `ENV` | `development` | `production` |
 | `DEBUG` | `true` | `false` |
-| `DATABASE_URL` | `...@db:5432/travelai` | Railway PostgreSQL URL |
+| `DATABASE_URL` | `...@db:5432/travelai`（容器內；主機端經 `localhost:5433`） | Railway PostgreSQL URL |
 | `REDIS_URL` | `redis://redis:6379/0` | Railway Redis URL |
 | `FRONTEND_URL` | `http://localhost:3000` | `https://<frontend>.up.railway.app` |
 | `BACKEND_URL` | `http://localhost:8000` | `https://<backend>.up.railway.app` |
@@ -799,106 +801,9 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 
 ## 10. 附錄：API 整合詳細規格
 
-### A.1 Skyscanner (Fly Scraper) API
+### A.1 Skyscanner（已於 0.7.0 移除）
 
-**Host**: `fly-scraper.p.rapidapi.com`
-
-#### 航班搜尋端點
-
-| Endpoint | Method | 說明 | 必要參數 |
-|---|---|---|---|
-| `/flights/autocomplete` | GET | 機場/城市自動完成 | `query` |
-| `/v2/flights/search-one-way` | GET | 單程搜尋 | `originSkyId` |
-| `/v2/flights/search-roundtrip` | GET | 來回搜尋 | `originSkyId` |
-| `/v2/flights/search-multi-city` | POST | 多城市搜尋 | `flights` (array) |
-| `/v2/flights/search-incomplete` | GET | 取得完整結果 | `sessionId` |
-| `/flights/search-detail` | POST | 航班詳情 + booking deeplink | `sessionId`, `itineraryId` |
-| `/flights/price-calendar` | GET | 價格日曆（單程） | `originSkyId`, `destinationSkyId`, `fromDate` |
-| `/flights/price-calendar-return` | GET | 價格日曆（來回） | `originSkyId`, `destinationSkyId`, `fromDate` |
-| `/1.0/flights/search-roundtrip` | GET | Anywhere 模式（探索所有目的地） | `originSkyId` |
-
-#### 飯店搜尋端點
-
-| Endpoint | Method | 說明 | 必要參數 |
-|---|---|---|---|
-| `/hotels/autocomplete` | GET | 地點搜尋 | `query` |
-| `/hotels/search` | GET | 飯店搜尋 | `entityId`, `checkin`, `checkout` |
-| `/hotels/detail` | GET | 飯店詳情 | `hotelId` |
-| `/hotels/detail/price` | GET | 價格 | `hotelId`, `entityId`, `checkin`, `checkout` |
-| `/hotels/detail/reviews` | GET | 評論 | `hotelId` |
-| `/hotels/detail/similarhotels` | GET | 類似飯店 | `hotelId`, `checkin`, `checkout` |
-
-#### 共用參數
-
-| 參數 | 說明 | Travel-AI 預設值 |
-|---|---|---|
-| `originSkyId` | 出發地 Sky ID | — |
-| `destinationSkyId` | 目的地 Sky ID | — |
-| `departureDate` / `returnDate` | 日期 `YYYY-MM-DD` | — |
-| `adults` | 成人人數 | `1` |
-| `currency` | 貨幣代碼 | `TWD` |
-| `market` | 市場 | `TW` |
-| `locale` | 語言 | `zh-TW` |
-| `cabinClass` | 艙等 | `economy` |
-| `sort` | 排序 | `best` |
-| `stops` | 轉機篩選 | 不限 |
-
-#### 回應格式特殊說明
-
-- **價格單位**：`price.raw` 為 milli 單位，實際價格 = `raw / 1000`（例：`7121000` → NT$7,121）
-- **incomplete 結果**：首次搜尋回傳 `context.status = "incomplete"`，可用 `sessionId` 呼叫 `search-incomplete` 取得更多結果
-
-#### 回應結構範例
-
-**autocomplete**：
-```json
-{
-  "status": true,
-  "data": [{
-    "presentation": { "title": "Taipei Taiwan Taoyuan", "suggestionTitle": "...(TPE)", "subtitle": "Taiwan" },
-    "navigation": {
-      "entityId": "128667054", "entityType": "AIRPORT",
-      "relevantFlightParams": { "skyId": "TPE", "entityId": "128667054", "flightPlaceType": "AIRPORT" }
-    },
-    "skyId": "TPE"
-  }]
-}
-```
-
-**search-one-way / search-roundtrip**：
-```json
-{
-  "status": true,
-  "data": {
-    "context": { "sessionId": "...", "status": "incomplete|complete" },
-    "itineraries": [{
-      "id": "...",
-      "price": { "formatted": "NT$7,121", "raw": "7121000", "unit": "PRICE_UNIT_MILLI" },
-      "legs": [{
-        "originPlaceId": "128667054",
-        "destinationPlaceId": "128668889",
-        "departureDateTime": { "year": 2026, "month": 4, "day": 1, "hour": 2, "minute": 40, "second": 0 },
-        "arrivalDateTime": { "year": 2026, "month": 4, "day": 1, "hour": 10, "minute": 5, "second": 0 },
-        "durationInMinutes": 385,
-        "stopCount": 1,
-        "segments": [{
-          "marketingFlightNumber": "752",
-          "durationInMinutes": 155,
-          "carriers": {
-            "marketing": { "name": "金航", "iata": "LJ", "imageUrl": "https://logos.skyscnr.com/images/airlines/LJ.png" },
-            "operating": { "name": "金航", "iata": "LJ" }
-          }
-        }]
-      }],
-      "pricingOptions": [{ "price": { "formatted": "NT$7,142" }, "items": [{ "deepLink": "https://..." }] }]
-    }],
-    "filterStats": {
-      "carriers": [{ "name": "...", "minPrice": "..." }],
-      "stopPrices": { "direct": "...", "one": "...", "two_or_more": "..." }
-    }
-  }
-}
-```
+Skyscanner（RapidAPI fly-scraper）已於 0.7.0 移除：飯店搜尋實測回傳 `{"status":false,"status_code":410,"message":"NO DATA!"}`，且機票搜尋已由 Google Flights + Kiwi 涵蓋。原 API 細節不再維護。
 
 ---
 
@@ -926,9 +831,9 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 
 | Endpoint | Method | 說明 | 必要參數 |
 |---|---|---|---|
-| `/stays/autocomplete` | GET | 地點搜尋 | `location` |
+| `/stays/autocomplete` | GET | 地點搜尋（實測一律 HTTP 500，不使用） | `location` |
 | `/stays/search/by-dest` | GET | 依目的地 | `dest_id`, `dest_type` |
-| `/stays/search/by-coordinates` | GET | 依座標 | `latitude`, `longitude` |
+| `/stays/search/by-coordinates` | GET | 依座標（Travel-AI 使用） | `latitude`, `longitude`, `checkin_date`, `checkout_date` |
 | `/stays/search/by-coordinates-bounding` | GET | 依邊界框 | `ne_lat`, `ne_lon`, `sw_lat`, `sw_lon` |
 | `/stays/get-detail` | GET | 飯店詳情 | `hotel_id` |
 | `/stays/detail/rooms` | GET | 房型 | `hotel_id` |
@@ -1025,24 +930,29 @@ RapidAPI 免費額度（每月）：Skyscanner 50 次、Kiwi 120 次、Google Fl
 }
 ```
 
+#### Travel-AI 使用的 Kiwi 端點
+
+| 用途 | Endpoint | 參數 | 讀取欄位 |
+|---|---|---|---|
+| 飯店地點座標 | `/flights/auto-complete` | `query` | 城市 `gps.lat` / `gps.lng`（Redis 快取 7 天） |
+| 飯店搜尋 | `/stays/search/by-coordinates` | `latitude`, `longitude`, `checkin_date`, `checkout_date`, `adults`, `currency_code`, `sort=popularity` | `data.results[]` |
+| 特惠（冒險模式、Deal Digest） | `/deals/search` | `query=<出發地 IATA>`, 幣別 TWD | `data.itineraries[]` |
+
+**stays/search/by-coordinates**（每筆 `data.results[]`）：
+- `basicPropertyData.name`、`basicPropertyData.location`（lat / lng / address）、`basicPropertyData.starRating.value`
+- `basicPropertyData.reviews.totalScore` / `reviewsCount`（評分 0 且評論數 0 → 無評分）
+- `basicPropertyData.photos.main.lowResJpegUrl.absoluteUrl`
+- `priceDisplayInfo.displayPrice.amountPerStay.amountUnformatted`：整段住宿總價（TWD），÷ 晚數 = 每晚價格
+- 無訂房深連結
+
+**deals/search**（每筆 `data.itineraries[]`）：
+- `destination.code`、`destination.city.name`、`destination.city.country.name`
+- `price.amount`（TWD，字串）、`departureDate`
+- 出發日期由 Kiwi 決定，無法依日期查詢
+
 ---
 
-### A.3 兩 API 比較
-
-| 面向 | Skyscanner (fly-scraper) | Kiwi (flights-scraper) |
-|---|---|---|
-| **航班搜尋** | v2 端點，快速回傳 | 進階篩選（彈性日期、時段、轉機時間） |
-| **價格單位** | milli（÷1000） | 直接整數（原幣值） |
-| **地點識別** | `skyId` + `entityId` | `skyId`（相容） |
-| **分段搜尋** | `search-incomplete` + `sessionId` | 一次回傳（用 `limit` 控制） |
-| **多城市** | `search-multi-city` (POST) | 無（只有單程+來回） |
-| **獨有功能** | 價格日曆、Anywhere 搜尋 | 隱藏城市票、棄票優化、虛擬聯程、特惠搜尋、價格趨勢 |
-| **飯店** | 基本搜尋+詳情 | 完整搜尋+篩選+排序+房型+評論+照片 |
-| **租車** | 基本搜尋 | 搜尋+詳情+價格明細 |
-| **行李資訊** | 無 | 有（bagsInfo） |
-| **booking URL** | deepLink（在 pricingOptions 內） | bookingUrl（在 bookingOptions 內） |
-
-### A.4 常見航空公司 IATA 代碼
+### A.3 常見航空公司 IATA 代碼
 
 | 代碼 | 航空公司 | 聯盟 |
 |---|---|---|

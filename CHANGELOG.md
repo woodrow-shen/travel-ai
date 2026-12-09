@@ -7,6 +7,24 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 **Versioning**: `MAJOR.MINOR.PATCH` — Minor (new features, API changes) and patch (bug fixes, tests, docs) are bumped by the dev team. Major bumps (1.0.0, 2.0.0, ...) are owner-decided only.
 
+## [0.8.0] - 2026-12-10
+
+### Added
+
+- **AI chat page**: `/chat` now shows the chat window instead of a "coming soon" placeholder, and the header link is enabled. Chat UI strings are localized in all 12 languages
+- **Streamed replies and progress**: The coordinator's reply is streamed from Claude as it is written (`BaseAgent.run_stream`). While specialists work, `status` events (`{"agents": ["search"]}`) show progress such as "Searching flights and hotels"
+- **Conversation memory**: The history is saved after each reply and `done` returns `session_id`, which the frontend sends with the next message, so follow-up questions keep their context. The last 20 user/assistant messages are sent to Claude
+
+### Fixed
+
+- **Chat text showed raw JSON**: The frontend appended the SSE payload (`{"content": ...}`) and tool-call JSON to the chat bubble
+- **Chat history never saved**: Replies were stored as Anthropic SDK objects with duplicated turns, and the frontend never sent `session_id`. History is now plain user/assistant text saved in its own DB session after streaming. Replies built from tools are stored with a `[Tools used: ...]` prefix, and the coordinator prompt explains it; without it Claude later claimed its earlier, real results were made up
+- **Unknown chat session**: `session_id` that does not belong to the user returns 404
+
+### Removed
+
+- **SSE `data` events for tool calls**: Replaced by `status` events
+
 ## [0.7.4] - 2026-12-10
 
 ### Fixed

@@ -58,9 +58,9 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 | Metric                  | Value      |
 |-------------------------|------------|
-| Backend test count      | 180        |
+| Backend test count      | 188        |
 | Monitor test count      | 40         |
-| Frontend test count     | 171        |
+| Frontend test count     | 177        |
 | E2E test count          | 77         |
 | Total API endpoints     | 25+        |
 | Database tables         | 11         |
@@ -255,7 +255,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 ## 5. Quality Assurance Checklist
 
-### 5.1 Backend Tests (180 passing)
+### 5.1 Backend Tests (188 passing)
 
 - [x] Model tests (SQLAlchemy ORM)
 - [x] Auth API tests (Google OAuth, JWT, tiers)
@@ -272,7 +272,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 - [x] Rate limiter tests
 - [x] Normalizer tests (Kiwi + Google Flights price extraction)
 
-### 5.3 Frontend Tests (171 passing)
+### 5.3 Frontend Tests (177 passing)
 
 - [x] Auth store tests (Vitest)
 - [x] Compare store tests (Vitest)
@@ -290,7 +290,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 - [x] Compare page — manual compare, loading, error, type switching, price highlighting (10 tests)
 - [x] Trip management — CRUD, status badges, itinerary view, confirm dialogs, empty/error states (14 tests)
 - [x] Settings — subscription CRUD, email add/remove, toggle, preferences save/load, complete flow (19 tests)
-- [x] Chat conversation flow — coming soon page, back link (2 tests)
+- [x] Chat conversation flow — streamed answer, session continued, header link (2 tests)
 
 ### 5.5 Code Quality
 
@@ -353,6 +353,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | BF-10 | 2026-12-10 | — | Monitor `extract_kiwi_price` read `price.raw`/`legs`, which real Kiwi responses do not have, so Kiwi never contributed to price scans | Reads `price.amount` and `sector`/`outbound` segments | — |
 | BF-11 | 2026-12-10 | — | `deploy.yml` failed in 0 s on every push since March: it called `test.yml`, which has no `workflow_call` trigger | Deploy now runs via `workflow_run` after Tests succeed on main, and is skipped while `RAILWAY_TOKEN` is unset | — |
 | BF-12 | 2026-12-10 | — | When the RapidAPI monthly quota ran out, every search silently returned an empty list, so users saw "no flights/hotels found" | Empty results while a source is backing off after a 429 now raise `QuotaExceededError`: API returns 503 with a localized message, agent tools return it as an error, and the 429 reason is logged | — |
+| BF-13 | 2026-12-10 | — | AI chat unusable: `/chat` showed a "coming soon" page and the header link was disabled; the reply arrived only after all agents finished; text events showed raw JSON; history was never saved (SDK objects, duplicated turns) and the frontend never sent `session_id` | Chat page enabled; coordinator reply streamed with agent status events; plain-text history saved after the stream and continued via `session_id`; stored replies marked `[Tools used: ...]` so Claude does not disown earlier real results | — |
 
 ---
 
@@ -390,6 +391,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | 0.6.1   | 2026-03-20 | SQLAdmin database browser (/admin), fix frontend 500 error (stale .next manifest), roundtrip ↔ arrow display |
 | 0.6.0   | 2026-03-20 | Monitor refactoring: fixed departure date + roundtrip support for all clients, subscription config (departure_date, return_date, trip_type, date_flexibility), expired subscription auto-cleanup, price-history date filters, frontend date pickers and trip type UI, i18n updates (12 locales) |
 | 0.7.0   | 2026-12-10 | Data sources reduced to Google Flights + Kiwi (Amadeus shut down, Skyscanner dropped); direct, adventure and hotel search fixed; price-drop alerts restored; Claude model updated to claude-sonnet-5-5; dev DB host port 5433 |
+| 0.8.0   | 2026-12-10 | AI chat enabled: streamed replies with agent progress, conversation memory via session_id, localized chat UI (12 languages) |
 | 0.7.4   | 2026-12-10 | Quota exhaustion reported as 503 with a localized message instead of empty results; agents relay it; 429 reason logged |
 | 0.7.3   | 2026-12-10 | Deploy workflow fixed: runs after Tests succeed on main, skipped until `RAILWAY_TOKEN` is set |
 | 0.7.2   | 2026-12-10 | Hotel results link to the hotel on Booking.com (dates, guests and currency prefilled) |

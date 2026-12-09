@@ -185,7 +185,7 @@ All endpoints are under the `/api/v1/` prefix.
 
 | Method | Path      | Description                                          |
 |--------|-----------|------------------------------------------------------|
-| POST   | `/chat`   | Send message; returns SSE stream (`text`, `data`, `done` events) |
+| POST   | `/chat`   | Send message (optional `session_id`); returns SSE stream: `status` `{agents}`, `text` `{content}`, `done` `{session_id}` |
 
 **Subscriptions (JWT required, except token-based verify/unsubscribe)**
 
@@ -242,7 +242,7 @@ All agents inherit from `BaseAgent` (ABC) which implements the Anthropic tool-us
 |-----------------------|-------------------------------------------------------------------------------|
 | `SearchService`       | Multi-source flight search (Google Flights + Kiwi parallel query via shared `_fetch_normalized_flights()`, used by `search_flights` and `search_direct`), post-normalization `max_stops` filter, deduplication, Redis cache; Kiwi hotel search (geocode + by-coordinates); Kiwi deals for adventure mode |
 | `PriceService`        | Multi-source price comparison (Google Flights + Kiwi) + unified compare via Redis cache; Kiwi-only hotel comparison |
-| `ChatService`         | SSE streaming, agent orchestration                                            |
+| `ChatService`         | Streams the coordinator's reply (`BaseAgent.run_stream`), emits agent status, keeps plain-text history |
 | `ItineraryService`    | Schedule generation, optimization                                             |
 | `SubscriptionService` | Subscription CRUD, email verification lifecycle                               |
 | `EmailService`        | SMTP dispatch, Jinja2 templated notifications                                 |
@@ -324,7 +324,7 @@ Converts provider-specific flight data into a unified format:
 |----------------|------------------------------------------|
 | `useAuth()`    | Authentication state + Google login flow |
 | `useSearch()`  | Search form state and result management  |
-| `useChat()`    | SSE message streaming                    |
+| `useChat()`    | SSE streaming, agent status, sends `session_id` back |
 | `useTrip()`    | Trip CRUD management                     |
 | `useCompare()` | Comparison logic and state               |
 | `useMonitor()`  | Price history + notification fetching    |
@@ -584,7 +584,7 @@ Google Flights and Kiwi return prices in the requested currency (TWD), so flight
 | `app/lib/currency.py`   | Fetches exchange rates from `open.er-api.com` (no API key needed), cached in Redis for 6 hours; kept for currency features, not called by search flows |
 | `app/api/v1/geo.py`     | Detects user's currency from IP via `ip-api.com`, cached in Redis for 24 hours |
 
-Known gap: Kiwi flight search is not yet passed the user's currency.
+Kiwi flight search is passed the user's currency (0.7.1); compare uses TWD for both sources.
 
 ### RapidAPI Rate Limiting
 
@@ -843,6 +843,8 @@ Note: CI does not spin up Redis. Tests that require Redis should degrade gracefu
 - Native browser support via `EventSource` API.
 - Compatible with HTTP/2 and standard reverse proxies without special configuration.
 
+**Flow (0.8.0):** `POST /chat` commits the chat session, then streams. The coordinator runs `BaseAgent.run_stream()`: Claude's text is streamed as `text` events, and each dispatch tool call becomes a `status` event naming the specialist agents (specialists themselves run non-streaming). After the stream, the plain-text history is saved in a separate DB session (the request session may be closed by then) and `done` returns `session_id`, which the frontend sends back on the next message. History holds only user/assistant text (last 20 messages); tool calls are not replayed, so a stored reply is prefixed with `[Tools used: ...]`, and the coordinator prompt says such replies came from real tool results. Without that, Claude later claimed its earlier (real) figures were invented.
+
 ### ADR-9: next-intl for Frontend i18n
 
 **Decision:** Use `next-intl` with URL path prefix (`localePrefix: "as-needed"`) for frontend internationalization.
@@ -881,7 +883,6 @@ Note: CI does not spin up Redis. Tests that require Redis should degrade gracefu
 - Price-drop alerts work again after being dead since July 2026.
 - Adventure mode cannot honor the requested dates: Kiwi chooses deal dates, and deals before `date_from` are dropped.
 - Google Flights sometimes returns `bookingToken: null` on roundtrip results; it is coerced to `""` to avoid a pydantic validation 500.
-- Known gap: Kiwi flight search is not passed the user's currency.
 
 ---
 
@@ -893,5 +894,4 @@ The following areas are currently stubs or incomplete:
 |-------------------------------|--------------------------------------------------|
 | Caddyfile                     | Referenced in `docker-compose.prod.yml` but not created |
 | Roundtrip return legs         | Google Flights and Kiwi normalizers leave `return_segments` empty; roundtrip results show outbound only (ADR-10) |
-| Kiwi flight currency          | Kiwi flight search is not passed the user's currency (ADR-10) |
 | API quota                     | RapidAPI free tiers: Google Flights 110 + Kiwi 120 requests/month, shared by backend and monitor (ADR-10) |

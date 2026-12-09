@@ -210,7 +210,7 @@ npm run test:e2e        # playwright (no E2E tests written yet)
 
 Test environment variables:
 ```
-DATABASE_URL=postgresql+asyncpg://travelai:travelai_test_password@localhost:5432/travelai_test
+DATABASE_URL=postgresql+asyncpg://travelai:travelai_test_password@localhost:5433/travelai_test
 REDIS_URL=redis://localhost:6379/0
 ENV=test
 SECRET_KEY=test-secret-key

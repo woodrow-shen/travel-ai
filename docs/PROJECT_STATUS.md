@@ -58,7 +58,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 | Metric                  | Value      |
 |-------------------------|------------|
-| Backend test count      | 161        |
+| Backend test count      | 164        |
 | Monitor test count      | 39         |
 | Frontend test count     | 171        |
 | E2E test count          | 77         |
@@ -255,7 +255,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 ## 5. Quality Assurance Checklist
 
-### 5.1 Backend Tests (161 passing)
+### 5.1 Backend Tests (164 passing)
 
 - [x] Model tests (SQLAlchemy ORM)
 - [x] Auth API tests (Google OAuth, JWT, tiers)
@@ -328,7 +328,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | KI-05 | Low | Infra | Caddyfile for production TLS not created (Railway 不需要) | Open |
 | KI-07 | Low | External | RapidAPI free tier rate limits (429 errors) — backoff implemented | Mitigated |
 | KI-10 | Medium | External | RapidAPI free quotas are small: Google Flights 110 and Kiwi 120 requests/month. Each searched route costs 2 requests; monitor scans must stay sparse | Mitigated — identical RapidAPI GETs cached in Redis for 30 min (`RAPIDAPI_CACHE_TTL`), empty results not cached (0.7.1) |
-| KI-11 | Low | Backend | Hotels have a single source (Kiwi) and no booking deep link (`booking_url` empty) | Open |
+| KI-11 | Low | Backend | Hotels have a single source (Kiwi) and no booking deep link (`booking_url` empty) | Partly fixed — `booking_url` links the hotel on Booking.com by its id, with dates and guests (0.7.2). Still a single hotel source |
 | KI-12 | Low | Backend | Roundtrip results show outbound legs only: Google Flights and Kiwi normalizers do not fill `return_segments` | Partly fixed — Kiwi return legs parsed (0.7.1). Google Flights still outbound only: its return legs need one extra request per flight |
 | KI-13 | Low | Backend | Kiwi flight search is not passed the user's currency (always TWD) | Fixed (0.7.1) |
 | KI-14 | Low | External | Kiwi flight search sometimes returns 0 itineraries for routes that returned results earlier the same day | Mitigated — default was `stops=0` (direct only); now up to 2 stops, and empty answers are never cached (0.7.1). Google Flights also occasionally times out (30 s) and returns nothing for one request |
@@ -388,6 +388,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | 0.6.1   | 2026-03-20 | SQLAdmin database browser (/admin), fix frontend 500 error (stale .next manifest), roundtrip ↔ arrow display |
 | 0.6.0   | 2026-03-20 | Monitor refactoring: fixed departure date + roundtrip support for all clients, subscription config (departure_date, return_date, trip_type, date_flexibility), expired subscription auto-cleanup, price-history date filters, frontend date pickers and trip type UI, i18n updates (12 locales) |
 | 0.7.0   | 2026-12-10 | Data sources reduced to Google Flights + Kiwi (Amadeus shut down, Skyscanner dropped); direct, adventure and hotel search fixed; price-drop alerts restored; Claude model updated to claude-sonnet-5-5; dev DB host port 5433 |
+| 0.7.2   | 2026-12-10 | Hotel results link to the hotel on Booking.com (dates, guests and currency prefilled) |
 | 0.7.1   | 2026-12-10 | RapidAPI response cache (30 min), Kiwi gets user currency and allows connections, Kiwi roundtrip return legs, Kiwi normalizer and monitor price extraction fixed for real response shapes, alembic.ini URL removed |
 
 ---

@@ -7,6 +7,12 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 **Versioning**: `MAJOR.MINOR.PATCH` — Minor (new features, API changes) and patch (bug fixes, tests, docs) are bumped by the dev team. Major bumps (1.0.0, 2.0.0, ...) are owner-decided only.
 
+## [0.7.2] - 2026-12-10
+
+### Fixed
+
+- **Hotel booking link (KI-11)**: Hotel results had an empty `booking_url`. Kiwi stays results are Booking.com data, and `basicPropertyData.id` is the Booking.com hotel id (confirmed with `/stays/get-detail`, which returns that hotel's booking.com page). `booking_url` now links that hotel on Booking.com (`searchresults.html?dest_id=<id>&dest_type=hotel`) with check-in, check-out, guests and currency filled in. No extra API calls
+
 ## [0.7.1] - 2026-12-10
 
 ### Added

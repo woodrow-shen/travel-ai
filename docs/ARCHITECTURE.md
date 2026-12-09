@@ -276,7 +276,7 @@ Converts provider-specific flight data into a unified format:
 |-----------------------------------|----------------------------------------------------------|
 | `normalize_google_flights_flight()` | Prices already in requested currency; `bookingToken: null` coerced to `""`; `return_segments` empty |
 | `normalize_kiwi_flight()`         | Prices already in requested currency; `return_segments` empty |
-| `normalize_kiwi_hotel()`          | Reads `basicPropertyData` + `priceDisplayInfo...amountPerStay.amountUnformatted` (stay total, TWD) / nights; empty `booking_url`; 0.0 score with 0 reviews -> `user_rating` None |
+| `normalize_kiwi_hotel()`          | Reads `basicPropertyData` + `priceDisplayInfo...amountPerStay.amountUnformatted` (stay total, TWD) / nights; `booking_url` = Booking.com link by hotel id; 0.0 score with 0 reviews -> `user_rating` None |
 | `deduplicate_flights()`           | Keeps lowest price per flight_number + departure_time    |
 | `normalized_dict_to_flight_result()` | Converts normalized dict to `FlightResult` Pydantic model |
 | `_parse_iso_duration()`           | Converts PT5H30M to minutes                              |
@@ -568,7 +568,7 @@ SearchService.search_hotels(location, check_in, check_out, adults)
   normalize_kiwi_hotel(result, nights)   # stay total / nights = price per night
 ```
 
-Kiwi is the only hotel source. Results have no booking deep link. Live check (2026-12-09): Tokyo returned 60 hotels priced in TWD.
+Kiwi is the only hotel source. Its stays data is Booking.com's, so `booking_url` links the hotel on Booking.com by id (`searchresults.html?dest_id=<id>&dest_type=hotel`, dates and guests prefilled); the canonical hotel page needs a slug that costs one extra call per hotel. Live check (2026-12-09): Tokyo returned 60 hotels priced in TWD.
 
 ### Adventure Search
 
@@ -874,7 +874,7 @@ Note: CI does not spin up Redis. Tests that require Redis should degrade gracefu
 - Keep historical `price_history` rows with source `amadeus` / `skyscanner` (no migration); the frontend `PriceTrendChart` keeps their colors.
 
 **Consequences:**
-- Single hotel source (Kiwi), with no booking deep link in results.
+- Single hotel source (Kiwi). Booking links go through Booking.com's search page by hotel id, not the canonical hotel page.
 - No return legs: the Google Flights and Kiwi normalizers leave `return_segments` empty, so roundtrip results show the outbound leg only.
 - Very low quotas (about 230 requests/month combined, shared by backend and monitor). Monitoring must be sparse, limited to a handful of route scans per day.
 - Price-drop alerts work again after being dead since July 2026.

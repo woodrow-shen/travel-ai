@@ -482,7 +482,7 @@ When the user reports their token usage level, adjust behavior:
 ## Known Issues & Incomplete Areas
 
 - **RapidAPI quotas**: Google Flights 110 and Kiwi 120 requests/month on the free plans. Each searched route costs 2 requests, so monitor scans must stay sparse. 429s back off for 1 hour. Backend caches identical GETs in Redis for `RAPIDAPI_CACHE_TTL` (30 min); tests set it to 0
-- **Hotel search**: Kiwi only (geocode, then search by coordinates). No booking deep link
+- **Hotel search**: Kiwi only (geocode, then search by coordinates). `booking_url` links the hotel on Booking.com by its id (Kiwi stays ids are Booking.com hotel ids)
 - **Roundtrip results**: Kiwi results include return legs; Google Flights results are outbound only (its return legs cost one extra request per flight)
 - **Kiwi flight search**: Sometimes returns 0 itineraries for routes that returned results earlier; empty answers are not cached. Kiwi `stops=0` means direct only (client default is 2)
 - **Price history**: `PriceAgent._get_price_history()` wired to price_history table with trend analysis

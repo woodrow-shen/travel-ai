@@ -225,7 +225,8 @@ Trip CRUD 功能，支援儲存搜尋結果到行程、AI 生成日程行程表�
 - **地點解析（geocode）**：地名 → Kiwi `/flights/auto-complete` 取得城市座標（`gps` lat/lng），Redis 快取 7 天（key：`hotel_geo:kiwi:<location>`）。Kiwi `/stays/autocomplete` 實測對所有查詢皆回傳 HTTP 500，故不使用
 - **座標搜尋**：Kiwi `/stays/search/by-coordinates`（`latitude`、`longitude`、`checkin_date`、`checkout_date`、`adults`、`currency_code`、`sort=popularity`）
 - **價格**：取整段住宿總價（TWD）÷ 晚數 = 每晚價格
-- **限制**：回應不含訂房深連結（`booking_url` 為空）；評分為 0 且評論數為 0 時視為無評分
+- **訂房連結**：`booking_url` 連到該飯店在 Booking.com 的頁面，並帶入入住、退房日期、人數和幣別
+- **限制**：評分為 0 且評論數為 0 時視為無評分
 - **飯店比價**：`POST /compare/hotels` 端點，跨來源比較
 - **前端頁面**：飯店搜尋表單 + 結果列表（HotelCard 元件）
 

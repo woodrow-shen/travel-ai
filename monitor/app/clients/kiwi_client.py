@@ -33,7 +33,7 @@ class KiwiClient(RapidAPIBaseClient):
             "market": "TW",
             "locale": "zh-TW",
             "limit": 10,
-            "stops": 0,
+            "stops": 2,  # Kiwi: 0 = direct only; 2 = up to two stops
         }
         if return_date:
             params["departureDate"] = departure_date

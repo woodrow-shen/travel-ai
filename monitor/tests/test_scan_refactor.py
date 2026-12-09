@@ -194,20 +194,21 @@ def _route_ctx():
     return db, ctx
 
 
-KIWI_ITIN = {
-    "price": {"raw": 3200.0, "currency": "TWD"},
-    "legs": [{
-        "carriers": {"marketing": [{"alternateId": "TG"}]},
-        "stopCount": 1,
-        "departure": "2026-04-01T10:30:00",
-    }],
-}
+def _real_kiwi_direct() -> dict:
+    import json
+    from pathlib import Path
+
+    real = json.loads((Path(__file__).parent / "fixtures" / "kiwi_flights.json").read_text())
+    return real["oneway"]["data"]["itineraries"][0]  # 9004 TWD, direct
+
+
+KIWI_ITIN = _real_kiwi_direct()
 
 
 async def test_scan_route_notifies_price_drop_once_with_cheapest():
     kiwi = AsyncMock()
     kiwi.search_flights = AsyncMock(
-        return_value=[KIWI_ITIN, {**KIWI_ITIN, "price": {"raw": 3500.0, "currency": "TWD"}}]
+        return_value=[KIWI_ITIN, {**KIWI_ITIN, "price": {"amount": "9500"}}]
     )
     route = {"origin": "TPE", "destination": "BKK",
              "departure_date": "2026-04-01", "trip_type": "oneway"}
@@ -215,7 +216,7 @@ async def test_scan_route_notifies_price_drop_once_with_cheapest():
     with (
         patch("app.tasks.price_scan.async_session", return_value=ctx),
         patch("app.tasks.price_scan._get_price_history", new=AsyncMock(return_value=[])),
-        patch("app.tasks.price_scan._get_previous_price", new=AsyncMock(return_value=4000.0)),
+        patch("app.tasks.price_scan._get_previous_price", new=AsyncMock(return_value=10000.0)),
         patch("app.tasks.price_scan._store_price", new=AsyncMock()),
         patch("app.tasks.price_scan.detect_anomaly", return_value=None),
         patch(
@@ -228,9 +229,9 @@ async def test_scan_route_notifies_price_drop_once_with_cheapest():
     assert result == 1
     mock_drop.assert_awaited_once()
     kwargs = mock_drop.await_args.kwargs
-    assert kwargs["current_price"] == 3200.0
-    assert kwargs["previous_price"] == 4000.0
-    assert kwargs["airline"] == "TG"
+    assert kwargs["current_price"] == 9004.0
+    assert kwargs["previous_price"] == 10000.0
+    assert kwargs["airline"] == KIWI_ITIN["sector"]["sectorSegments"][0]["segment"]["carrier"]["code"]
 
 
 async def test_scan_route_no_price_drop_when_not_cheaper():
@@ -242,7 +243,7 @@ async def test_scan_route_no_price_drop_when_not_cheaper():
     with (
         patch("app.tasks.price_scan.async_session", return_value=ctx),
         patch("app.tasks.price_scan._get_price_history", new=AsyncMock(return_value=[])),
-        patch("app.tasks.price_scan._get_previous_price", new=AsyncMock(return_value=3000.0)),
+        patch("app.tasks.price_scan._get_previous_price", new=AsyncMock(return_value=8000.0)),
         patch("app.tasks.price_scan._store_price", new=AsyncMock()),
         patch("app.tasks.price_scan.detect_anomaly", return_value=None),
         patch(

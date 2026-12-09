@@ -35,28 +35,28 @@ def extract_google_flights_price(itinerary: dict) -> dict | None:
 def extract_kiwi_price(itinerary: dict) -> dict | None:
     """Extract price info from a Kiwi itinerary.
 
-    Kiwi returns price.raw in actual currency units.
+    Real responses: ``price.amount`` is a string in the requested currency
+    (TWD); one-way itineraries have ``sector``, return itineraries have
+    ``outbound``/``inbound``. Stops and departure date come from the outbound.
     """
     try:
-        price_info = itinerary.get("price", {})
-        raw_price = price_info.get("raw")
-        if raw_price is None or raw_price <= 0:
+        amount = float((itinerary.get("price") or {}).get("amount") or 0)
+        if amount <= 0:
             return None
 
-        legs = itinerary.get("legs", [])
-        first_leg = legs[0] if legs else {}
-        carriers = first_leg.get("carriers", {}).get("marketing", [])
-        airline = carriers[0].get("alternateId") if carriers else None
-        stop_count = first_leg.get("stopCount", 0)
-        departure = first_leg.get("departure", "")[:10]
+        sector = itinerary.get("sector") or itinerary.get("outbound") or {}
+        segments = [w.get("segment") or {} for w in sector.get("sectorSegments") or []]
+        first = segments[0] if segments else {}
+        airline = (first.get("carrier") or {}).get("code") or None
+        departure = ((first.get("source") or {}).get("localTime") or "")[:10]
 
         return {
-            "price": float(raw_price),
-            "currency": price_info.get("currency", "TWD"),
+            "price": amount,
+            "currency": "TWD",
             "airline": airline,
-            "stops": stop_count,
+            "stops": max(len(segments) - 1, 0),
             "departure_date": departure,
         }
-    except (IndexError, KeyError, TypeError, ValueError):
+    except (AttributeError, TypeError, ValueError):
         logger.debug("Failed to extract Kiwi price", exc_info=True)
         return None

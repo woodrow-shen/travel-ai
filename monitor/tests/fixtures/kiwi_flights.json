@@ -1,0 +1,1215 @@
+{
+ "oneway": {
+  "status": true,
+  "status_code": 200,
+  "totalResultCount": 20,
+  "data": {
+   "itineraries": [
+    {
+     "__typename": "ItineraryOneWay",
+     "__isItinerary": "ItineraryOneWay",
+     "sector": {
+      "sectorSegments": [
+       {
+        "segment": {
+         "source": {
+          "station": {
+           "code": "TPE",
+           "type": "AIRPORT",
+           "city": {
+            "name": "台北",
+            "id": "City:taipei_tw",
+            "legacyId": "taipei_tw",
+            "slug": "臺北市-台灣"
+           },
+           "id": "Station:airport:TPE",
+           "legacyId": "TPE",
+           "slug": "臺灣桃園國際機場-臺北市-台灣",
+           "name": "臺灣桃園國際機場",
+           "gps": {
+            "lat": 25.0777778,
+            "lng": 121.232778
+           },
+           "country": {
+            "code": "TW",
+            "id": "Country:TW"
+           }
+          },
+          "localTime": "2027-01-20T06:10:00",
+          "utcTimeIso": "2027-01-19T22:10:00Z"
+         },
+         "destination": {
+          "station": {
+           "code": "NRT",
+           "type": "AIRPORT",
+           "city": {
+            "name": "東京",
+            "id": "City:tokyo_jp",
+            "legacyId": "tokyo_jp",
+            "slug": "東京都-日本"
+           },
+           "id": "Station:airport:NRT",
+           "name": "成田國際機場",
+           "legacyId": "NRT",
+           "slug": "成田國際機場-東京都-日本",
+           "gps": {
+            "lat": 35.7647222,
+            "lng": 140.386389
+           },
+           "country": {
+            "code": "JP",
+            "id": "Country:JP"
+           }
+          },
+          "localTime": "2027-01-20T10:35:00",
+          "utcTimeIso": "2027-01-20T01:35:00Z"
+         },
+         "id": "Segment:923ca6c7916e01a128914dddd0609e033726f61f",
+         "duration": 12300,
+         "type": "FLIGHT",
+         "code": "200",
+         "carrier": {
+          "id": "Carrier:396",
+          "name": "Tigerair Taiwan",
+          "code": "IT"
+         },
+         "operatingCarrier": {
+          "id": "Carrier:396",
+          "name": "Tigerair Taiwan",
+          "code": "IT"
+         },
+         "cabinClass": "ECONOMY",
+         "hiddenDestination": null,
+         "throwawayDestination": null,
+         "followingTechnicalStop": false
+        },
+        "guarantee": null,
+        "layover": null
+       }
+      ],
+      "id": "Sector:923ca6c7916e01a128914dddd0609e033726f61f~923ca6c7916e01a128914dddd0609e033726f61f",
+      "duration": 12300
+     },
+     "id": "ItineraryOneWay:eyJwcm92aWRlcnMiOiJLSVdJLUJBU0lDOktJV0kiLCJyb3V0ZV9kYXRhIjoiSVQ6MjAwOlRQRToxODAwMzk2NjAwOk5SVDoxODAwNDA4OTAwOmVjb25vbXk6RmFsc2U6OjpJVCIsInByaWNlIjoiOTAwNCJ9",
+     "price": {
+      "roundedFormattedValue": "NT$9,004",
+      "amount": "9004",
+      "priceBeforeDiscount": null
+     },
+     "shareId": "eyJyIjoiSVQ6MjAwOlRQRToxODAwMzk2NjAwOk5SVDoxODAwNDA4OTAwOmVjb25vbXk6RmFsc2U6OjpJVCIsImkiOlsiMTcxMjIwOWY1MTY2MDAwMGE4ZGU0NmQwXzAiXSwidGhjIjowLCJ0YXQiOjAsInZpIjowLCJ0IjoiT1cifQ==",
+     "wishlistItineraryInfo": {
+      "isItineraryWishlisted": false,
+      "wishlistItineraryId": null,
+      "wishlistItineraryToken": null,
+      "wishlistItineraryBookingToken": "HPktDmHLnj1oyC4or7MBp8UAo-CXV5KYYZL-aeXn14k_2_it2XYcY24PsmUvYXHOIg1nADeUOxdXOdUy3X7oKE4C5dNj7k_hrivs0agKqasBjpzvrkkPGSAzmUCczYOEEPLJEz1ESUw_F4HuX2WVm0ejbX0lrXVqeuszJrnMxHw5l61uD21BbzC1kGXzpS-BS0gMlGvXTJLnB4hpVNRBwEEAJk_xw9wP8-GxMjMlJcjREvrjhHnII_X883_LHLv4yXeiDMIpIcmmb2VAskqltmOr-GDBvhqThw9AwtMfozA7jh_ZGCjlcttbfsYQ2H71rH2NiGqGdvGCehyp9HuC33sXigpYz1Us4OzwADubMt37l2XsuOBLcQO4yeqanjf7KuQjAtT3fPoQ8rzeK-dZ1W7zuN5gkucjM3Ygf_fcZlg165dwSlakIZIdz2fc5uOc_gsCHVQ8VebJ0zftXgNrv81rqZ0fcQQkoLCOZyXqDD5kKqJk2QnGNU4c8YAvjOHDOnhAno2ocJ8qcMhRfbMR3N-VMnBhoaRWD93CSUCPmqeAdwCU-jLL-5Ubd4Esi5P9YSgyRmzm1Va8Mx2qoOinKHye8JA2jds77K7RS6JBVdMkcN1JN4yfI3VTwEk281Flqy9r2LiGfsyT116d6043Di-FozAd8UEqcswPUEoIu93dWM9HRK1zx4cO7aHk9uduf3LziJepi41fSAN-IyXnNU3EqHolSGame5S6GeFJYr6e2MCQYFWeA2rOAsVhPSVcshnIQCWUQt7HeXJwCJb5nUdgWxVSWP2xnXcBKTXTQ-52a-QN2obmrwvfO90I81cajB9wIfpVDWp1SajIkI-Jygf2yh78QgJW7eC2bo2j5qdVviAc4ETNzUffTipBt5lHndflfi_UHVku13E27oc347RQdNkOcZZo_qa5KQ1W0NOanfW4Q8TxyhTCHk51mupfN4M4m5eOjP-laM3Kg_G0v5O0Y3JK1cD9z25_RGaBLLeurbtDOcICmjA1fXFfE9mWxtXIfmIHkJ-WTEztoZMIVO3tYkpbwgbukPy_krXgTDaqSmimcnrFr1LTZe1dOUbWoGdkpv0AQtOpJyKE3ExSGny_6M7fcPCdAoaSCAjJpdy0=",
+      "wishlistId": null,
+      "wishlistName": null
+     },
+     "priceEur": {
+      "amount": "250.51216"
+     },
+     "provider": {
+      "name": "Kiwi.com",
+      "code": "KIWI-BASIC",
+      "contentProvider": {
+       "code": "KIWI-BASIC"
+      },
+      "id": "ItineraryProvider:KIWI-BASIC"
+     },
+     "bagsInfo": {
+      "includedCheckedBags": 0,
+      "includedHandBags": 1,
+      "hasNoBaggageSupported": false,
+      "hasNoCheckedBaggage": false,
+      "checkedBagTiers": [
+       {
+        "tierPrice": {
+         "amount": "1242.04"
+        },
+        "bags": [
+         {
+          "weight": {
+           "value": 15
+          }
+         }
+        ]
+       }
+      ],
+      "handBagTiers": [
+       {
+        "tierPrice": {
+         "amount": "0"
+        },
+        "bags": [
+         {
+          "weight": {
+           "value": 8
+          }
+         }
+        ]
+       }
+      ],
+      "includedPersonalItem": 1,
+      "personalItemTiers": [
+       {
+        "tierPrice": {
+         "amount": "0"
+        },
+        "bags": [
+         {
+          "weight": {
+           "value": 2
+          },
+          "height": {
+           "value": 30
+          },
+          "width": {
+           "value": 15
+          },
+          "length": {
+           "value": 40
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "bookingOptions": {
+      "edges": [
+       {
+        "node": {
+         "token": "HPktDmHLnj1oyC4or7MBp8UAo-CXV5KYYZL-aeXn14k_2_it2XYcY24PsmUvYXHOIg1nADeUOxdXOdUy3X7oKE4C5dNj7k_hrivs0agKqasBjpzvrkkPGSAzmUCczYOEEPLJEz1ESUw_F4HuX2WVm0ejbX0lrXVqeuszJrnMxHw5l61uD21BbzC1kGXzpS-BS0gMlGvXTJLnB4hpVNRBwEEAJk_xw9wP8-GxMjMlJcjREvrjhHnII_X883_LHLv4yXeiDMIpIcmmb2VAskqltmOr-GDBvhqThw9AwtMfozA7jh_ZGCjlcttbfsYQ2H71rH2NiGqGdvGCehyp9HuC33sXigpYz1Us4OzwADubMt37l2XsuOBLcQO4yeqanjf7KuQjAtT3fPoQ8rzeK-dZ1W7zuN5gkucjM3Ygf_fcZlg165dwSlakIZIdz2fc5uOc_gsCHVQ8VebJ0zftXgNrv81rqZ0fcQQkoLCOZyXqDD5kKqJk2QnGNU4c8YAvjOHDOnhAno2ocJ8qcMhRfbMR3N-VMnBhoaRWD93CSUCPmqeAdwCU-jLL-5Ubd4Esi5P9YSgyRmzm1Va8Mx2qoOinKHye8JA2jds77K7RS6JBVdMkcN1JN4yfI3VTwEk281Flqy9r2LiGfsyT116d6043Di-FozAd8UEqcswPUEoIu93dWM9HRK1zx4cO7aHk9uduf3LziJepi41fSAN-IyXnNU3EqHolSGame5S6GeFJYr6e2MCQYFWeA2rOAsVhPSVcshnIQCWUQt7HeXJwCJb5nUdgWxVSWP2xnXcBKTXTQ-52a-QN2obmrwvfO90I81cajB9wIfpVDWp1SajIkI-Jygf2yh78QgJW7eC2bo2j5qdVviAc4ETNzUffTipBt5lHndflfi_UHVku13E27oc347RQdNkOcZZo_qa5KQ1W0NOanfW4Q8TxyhTCHk51mupfN4M4m5eOjP-laM3Kg_G0v5O0Y3JK1cD9z25_RGaBLLeurbtDOcICmjA1fXFfE9mWxtXIfmIHkJ-WTEztoZMIVO3tYkpbwgbukPy_krXgTDaqSmimcnrFr1LTZe1dOUbWoGdkpv0AQtOpJyKE3ExSGny_6M7fcPCdAoaSCAjJpdy0=",
+         "bookingUrl": "/zh-tw/booking/?direct=true&locale=zh-tw&currency=twd&passengers=1-0-0&token=HPktDmHLnj1oyC4or7MBp8UAo-CXV5KYYZL-aeXn14k_2_it2XYcY24PsmUvYXHOIg1nADeUOxdXOdUy3X7oKE4C5dNj7k_hrivs0agKqasBjpzvrkkPGSAzmUCczYOEEPLJEz1ESUw_F4HuX2WVm0ejbX0lrXVqeuszJrnMxHw5l61uD21BbzC1kGXzpS-BS0gMlGvXTJLnB4hpVNRBwEEAJk_xw9wP8-GxMjMlJcjREvrjhHnII_X883_LHLv4yXeiDMIpIcmmb2VAskqltmOr-GDBvhqThw9AwtMfozA7jh_ZGCjlcttbfsYQ2H71rH2NiGqGdvGCehyp9HuC33sXigpYz1Us4OzwADubMt37l2XsuOBLcQO4yeqanjf7KuQjAtT3fPoQ8rzeK-dZ1W7zuN5gkucjM3Ygf_fcZlg165dwSlakIZIdz2fc5uOc_gsCHVQ8VebJ0zftXgNrv81rqZ0fcQQkoLCOZyXqDD5kKqJk2QnGNU4c8YAvjOHDOnhAno2ocJ8qcMhRfbMR3N-VMnBhoaRWD93CSUCPmqeAdwCU-jLL-5Ubd4Esi5P9YSgyRmzm1Va8Mx2qoOinKHye8JA2jds77K7RS6JBVdMkcN1JN4yfI3VTwEk281Flqy9r2LiGfsyT116d6043Di-FozAd8UEqcswPUEoIu93dWM9HRK1zx4cO7aHk9uduf3LziJepi41fSAN-IyXnNU3EqHolSGame5S6GeFJYr6e2MCQYFWeA2rOAsVhPSVcshnIQCWUQt7HeXJwCJb5nUdgWxVSWP2xnXcBKTXTQ-52a-QN2obmrwvfO90I81cajB9wIfpVDWp1SajIkI-Jygf2yh78QgJW7eC2bo2j5qdVviAc4ETNzUffTipBt5lHndflfi_UHVku13E27oc347RQdNkOcZZo_qa5KQ1W0NOanfW4Q8TxyhTCHk51mupfN4M4m5eOjP-laM3Kg_G0v5O0Y3JK1cD9z25_RGaBLLeurbtDOcICmjA1fXFfE9mWxtXIfmIHkJ-WTEztoZMIVO3tYkpbwgbukPy_krXgTDaqSmimcnrFr1LTZe1dOUbWoGdkpv0AQtOpJyKE3ExSGny_6M7fcPCdAoaSCAjJpdy0%3D&searchType=oneWay&searchBags=0.0",
+         "trackingPixel": "https://www.kiwi.com/pixel?affilid=skypicker&currency=TWD&flightsId=1712209f51660000a8de46d0_0&from=TPE&lang=en&passengers=1&searchBags=0.0&to=NRT&booking_token=HPktDmHLnj1oyC4or7MBp8UAo-CXV5KYYZL-aeXn14k_2_it2XYcY24PsmUvYXHOIg1nADeUOxdXOdUy3X7oKE4C5dNj7k_hrivs0agKqasBjpzvrkkPGSAzmUCczYOEEPLJEz1ESUw_F4HuX2WVm0ejbX0lrXVqeuszJrnMxHw5l61uD21BbzC1kGXzpS-BS0gMlGvXTJLnB4hpVNRBwEEAJk_xw9wP8-GxMjMlJcjREvrjhHnII_X883_LHLv4yXeiDMIpIcmmb2VAskqltmOr-GDBvhqThw9AwtMfozA7jh_ZGCjlcttbfsYQ2H71rH2NiGqGdvGCehyp9HuC33sXigpYz1Us4OzwADubMt37l2XsuOBLcQO4yeqanjf7KuQjAtT3fPoQ8rzeK-dZ1W7zuN5gkucjM3Ygf_fcZlg165dwSlakIZIdz2fc5uOc_gsCHVQ8VebJ0zftXgNrv81rqZ0fcQQkoLCOZyXqDD5kKqJk2QnGNU4c8YAvjOHDOnhAno2ocJ8qcMhRfbMR3N-VMnBhoaRWD93CSUCPmqeAdwCU-jLL-5Ubd4Esi5P9YSgyRmzm1Va8Mx2qoOinKHye8JA2jds77K7RS6JBVdMkcN1JN4yfI3VTwEk281Flqy9r2LiGfsyT116d6043Di-FozAd8UEqcswPUEoIu93dWM9HRK1zx4cO7aHk9uduf3LziJepi41fSAN-IyXnNU3EqHolSGame5S6GeFJYr6e2MCQYFWeA2rOAsVhPSVcshnIQCWUQt7HeXJwCJb5nUdgWxVSWP2xnXcBKTXTQ-52a-QN2obmrwvfO90I81cajB9wIfpVDWp1SajIkI-Jygf2yh78QgJW7eC2bo2j5qdVviAc4ETNzUffTipBt5lHndflfi_UHVku13E27oc347RQdNkOcZZo_qa5KQ1W0NOanfW4Q8TxyhTCHk51mupfN4M4m5eOjP-laM3Kg_G0v5O0Y3JK1cD9z25_RGaBLLeurbtDOcICmjA1fXFfE9mWxtXIfmIHkJ-WTEztoZMIVO3tYkpbwgbukPy_krXgTDaqSmimcnrFr1LTZe1dOUbWoGdkpv0AQtOpJyKE3ExSGny_6M7fcPCdAoaSCAjJpdy0=",
+         "itineraryProvider": {
+          "code": "KIWI-BASIC",
+          "name": "Kiwi.com",
+          "subprovider": null,
+          "contentProvider": {
+           "code": "KIWI-BASIC"
+          },
+          "id": "ItineraryProvider:KIWI-BASIC"
+         },
+         "price": {
+          "amount": "9004"
+         },
+         "priceEur": {
+          "amount": "250.51"
+         },
+         "priceLocks": {
+          "priceLocksCurr": [
+           {
+            "default": true,
+            "price": {
+             "amount": "900.4",
+             "roundedFormattedValue": "NT$900"
+            }
+           }
+          ],
+          "priceLocksEur": [
+           {
+            "default": true,
+            "price": {
+             "amount": "25.05",
+             "roundedFormattedValue": "25 €"
+            }
+           }
+          ]
+         },
+         "kiwiProduct": "KIWI_BASIC",
+         "disruptionTreatment": "NONE",
+         "usRulesApply": null
+        }
+       },
+       {
+        "node": {
+         "token": "H60oUXcky0BMvbykoHrj1fbpqLWheiw43b381NyMb2knHjx4sYM9y0s2q9b6o_QMxKw4C0gPhqSBMjWjidIOpAE7oVGePrLw_KaOvXPMD0lgh5ZZp3yMLFLwyu0WvwfLmBahMk6qsXODzKdHEESn5dh1My1dHXv_XRFqYHtKe-B_m5TOcZIANkMph51z4dQ3yVpXr9lxtg5crBWt_iaUmdRalGl6P7ZpVjSUreYpWSJsOZsIQ0FAahusEMKkbb5H04LD-Uv56PH61qamNVccXJZL0qhCoqQYipttzzzaVsOW39fX7GPiK3c6vyh-tCdAXKtrcHuVaObs_rvKocwtttgD9xSKvsd_KO9sssJ5K_6FeUb_k6fg1GqHKB0UbHyl9jKs0VpHKxrzeazsWQsPpIxQX_7TTDAAQcKoMKfod4jjOezCVJ3VPpNcCusg4Tl1A-FpBNHET5rLVzsiTHkaaIrh7LR96PIDg0Z9JR6J4K4tqpcP2JU0IL5RTIQDmlOySF2fu1xg5amgx7RjGakBimfYYRv3VtnWp_fhazrXQqsBATEyOz1lYVJua6OtAwVZpXC2nlSgY6n-zQjCCAJsY9S2tASl1Hecf5tzHWVTtP1q3ViraSvSX9S4_MPWXDfiByNkX_GpcrQ2iVhisXAuqFX_rJ59eQBiXFNymdxPfiisqab_Akze8wnlvVStDC_0UMo7QhhUiRcoLypLiTpRLcHzomS5Zh_g1TNzvzWsrY4EpzkGArXf9f1VdPWmPGthzBPWmgIIU8Arx_GhcMFwR6NW4J62gapXDqUl5-la4-becqBpW0zvjnCzX5rvvIzFu4qUjYtinYFuY9JD_UtxQR8RVUaIs9E5wtRNykU_EC0ab3lGsqMcxmVtXAAeYWNG72IN802f6E_HETNBpdR1uyEb6rI_MmOfSM2mgZgsh6v-tsMwEIdN2YjH-uaI4jf3WwogHm4R9XuLs-tmjvatRSiQIqxTJY7UlVuPrx3F49og_E0izjCXPRWCwXAoJwj7UYEimGXCXJxl11-liJqwa26b4uOv4dlvMgGJJvxN40TAmbTpbVBv3Vk8jnVmmVgLy4-cSD7wSYeKkJhtOw1OgRnDcYdAgyx6RZ5BaUGy_4NQHmsJL1Mu0xL6uZPPL45lfvG0bFv7X81dzOIqszD9Cuw==",
+         "bookingUrl": "/zh-tw/booking/?direct=true&locale=zh-tw&currency=twd&passengers=1-0-0&token=H60oUXcky0BMvbykoHrj1fbpqLWheiw43b381NyMb2knHjx4sYM9y0s2q9b6o_QMxKw4C0gPhqSBMjWjidIOpAE7oVGePrLw_KaOvXPMD0lgh5ZZp3yMLFLwyu0WvwfLmBahMk6qsXODzKdHEESn5dh1My1dHXv_XRFqYHtKe-B_m5TOcZIANkMph51z4dQ3yVpXr9lxtg5crBWt_iaUmdRalGl6P7ZpVjSUreYpWSJsOZsIQ0FAahusEMKkbb5H04LD-Uv56PH61qamNVccXJZL0qhCoqQYipttzzzaVsOW39fX7GPiK3c6vyh-tCdAXKtrcHuVaObs_rvKocwtttgD9xSKvsd_KO9sssJ5K_6FeUb_k6fg1GqHKB0UbHyl9jKs0VpHKxrzeazsWQsPpIxQX_7TTDAAQcKoMKfod4jjOezCVJ3VPpNcCusg4Tl1A-FpBNHET5rLVzsiTHkaaIrh7LR96PIDg0Z9JR6J4K4tqpcP2JU0IL5RTIQDmlOySF2fu1xg5amgx7RjGakBimfYYRv3VtnWp_fhazrXQqsBATEyOz1lYVJua6OtAwVZpXC2nlSgY6n-zQjCCAJsY9S2tASl1Hecf5tzHWVTtP1q3ViraSvSX9S4_MPWXDfiByNkX_GpcrQ2iVhisXAuqFX_rJ59eQBiXFNymdxPfiisqab_Akze8wnlvVStDC_0UMo7QhhUiRcoLypLiTpRLcHzomS5Zh_g1TNzvzWsrY4EpzkGArXf9f1VdPWmPGthzBPWmgIIU8Arx_GhcMFwR6NW4J62gapXDqUl5-la4-becqBpW0zvjnCzX5rvvIzFu4qUjYtinYFuY9JD_UtxQR8RVUaIs9E5wtRNykU_EC0ab3lGsqMcxmVtXAAeYWNG72IN802f6E_HETNBpdR1uyEb6rI_MmOfSM2mgZgsh6v-tsMwEIdN2YjH-uaI4jf3WwogHm4R9XuLs-tmjvatRSiQIqxTJY7UlVuPrx3F49og_E0izjCXPRWCwXAoJwj7UYEimGXCXJxl11-liJqwa26b4uOv4dlvMgGJJvxN40TAmbTpbVBv3Vk8jnVmmVgLy4-cSD7wSYeKkJhtOw1OgRnDcYdAgyx6RZ5BaUGy_4NQHmsJL1Mu0xL6uZPPL45lfvG0bFv7X81dzOIqszD9Cuw%3D%3D&searchType=oneWay&searchBags=0.0",
+         "trackingPixel": "https://www.kiwi.com/pixel?affilid=skypicker&currency=TWD&flightsId=1712209f51660000a8de46d0_0&from=TPE&lang=en&passengers=1&searchBags=0.0&to=NRT&booking_token=H60oUXcky0BMvbykoHrj1fbpqLWheiw43b381NyMb2knHjx4sYM9y0s2q9b6o_QMxKw4C0gPhqSBMjWjidIOpAE7oVGePrLw_KaOvXPMD0lgh5ZZp3yMLFLwyu0WvwfLmBahMk6qsXODzKdHEESn5dh1My1dHXv_XRFqYHtKe-B_m5TOcZIANkMph51z4dQ3yVpXr9lxtg5crBWt_iaUmdRalGl6P7ZpVjSUreYpWSJsOZsIQ0FAahusEMKkbb5H04LD-Uv56PH61qamNVccXJZL0qhCoqQYipttzzzaVsOW39fX7GPiK3c6vyh-tCdAXKtrcHuVaObs_rvKocwtttgD9xSKvsd_KO9sssJ5K_6FeUb_k6fg1GqHKB0UbHyl9jKs0VpHKxrzeazsWQsPpIxQX_7TTDAAQcKoMKfod4jjOezCVJ3VPpNcCusg4Tl1A-FpBNHET5rLVzsiTHkaaIrh7LR96PIDg0Z9JR6J4K4tqpcP2JU0IL5RTIQDmlOySF2fu1xg5amgx7RjGakBimfYYRv3VtnWp_fhazrXQqsBATEyOz1lYVJua6OtAwVZpXC2nlSgY6n-zQjCCAJsY9S2tASl1Hecf5tzHWVTtP1q3ViraSvSX9S4_MPWXDfiByNkX_GpcrQ2iVhisXAuqFX_rJ59eQBiXFNymdxPfiisqab_Akze8wnlvVStDC_0UMo7QhhUiRcoLypLiTpRLcHzomS5Zh_g1TNzvzWsrY4EpzkGArXf9f1VdPWmPGthzBPWmgIIU8Arx_GhcMFwR6NW4J62gapXDqUl5-la4-becqBpW0zvjnCzX5rvvIzFu4qUjYtinYFuY9JD_UtxQR8RVUaIs9E5wtRNykU_EC0ab3lGsqMcxmVtXAAeYWNG72IN802f6E_HETNBpdR1uyEb6rI_MmOfSM2mgZgsh6v-tsMwEIdN2YjH-uaI4jf3WwogHm4R9XuLs-tmjvatRSiQIqxTJY7UlVuPrx3F49og_E0izjCXPRWCwXAoJwj7UYEimGXCXJxl11-liJqwa26b4uOv4dlvMgGJJvxN40TAmbTpbVBv3Vk8jnVmmVgLy4-cSD7wSYeKkJhtOw1OgRnDcYdAgyx6RZ5BaUGy_4NQHmsJL1Mu0xL6uZPPL45lfvG0bFv7X81dzOIqszD9Cuw==",
+         "itineraryProvider": {
+          "code": "KIWI",
+          "name": "Kiwi.com",
+          "subprovider": null,
+          "contentProvider": {
+           "code": "KIWI"
+          },
+          "id": "ItineraryProvider:KIWI"
+         },
+         "price": {
+          "amount": "10075.370076"
+         },
+         "priceEur": {
+          "amount": "280.32"
+         },
+         "priceLocks": {
+          "priceLocksCurr": [
+           {
+            "default": true,
+            "price": {
+             "amount": "900.4",
+             "roundedFormattedValue": "NT$900"
+            }
+           }
+          ],
+          "priceLocksEur": [
+           {
+            "default": true,
+            "price": {
+             "amount": "25.05",
+             "roundedFormattedValue": "25 €"
+            }
+           }
+          ]
+         },
+         "kiwiProduct": "KIWI_GUARANTEE",
+         "disruptionTreatment": "DISRUPTION_PROTECTION",
+         "usRulesApply": null
+        }
+       }
+      ]
+     },
+     "travelHack": {
+      "isTrueHiddenCity": false,
+      "isVirtualInterlining": false,
+      "isThrowawayTicket": false
+     },
+     "isVanilla": true,
+     "duration": 12300,
+     "pnrCount": 1,
+     "partnerships": [],
+     "legacyId": "1712209f51660000a8de46d0_0",
+     "lastAvailable": {
+      "seatsLeft": null
+     },
+     "isRyanair": false,
+     "benefitsData": {
+      "automaticCheckinAvailable": true,
+      "instantChatSupportAvailable": true,
+      "disruptionProtectionAvailable": true,
+      "guaranteeAvailable": true,
+      "guaranteeFee": {
+       "roundedAmount": "1071"
+      },
+      "guaranteeFeeEur": {
+       "amount": "29.808"
+      },
+      "searchReferencePrice": {
+       "roundedAmount": "9004"
+      },
+      "guaranteeFlexiFee": null,
+      "flexiFeeEur": null
+     },
+     "isAirBaggageBundleEligible": null,
+     "testEligibilityInformation": {
+      "paretoABTestNewItinerary": null
+     },
+     "kiwiClub": {
+      "status": "NONE",
+      "flexiPrice": null,
+      "flexi": null,
+      "fupLimit": null
+     },
+     "checkinDetails": {
+      "type": "UNAVAILABLE",
+      "items": []
+     }
+    },
+    {
+     "__typename": "ItineraryOneWay",
+     "__isItinerary": "ItineraryOneWay",
+     "sector": {
+      "sectorSegments": [
+       {
+        "segment": {
+         "source": {
+          "station": {
+           "code": "TPE",
+           "type": "AIRPORT",
+           "city": {
+            "name": "台北",
+            "id": "City:taipei_tw",
+            "legacyId": "taipei_tw",
+            "slug": "臺北市-台灣"
+           },
+           "id": "Station:airport:TPE",
+           "legacyId": "TPE",
+           "slug": "臺灣桃園國際機場-臺北市-台灣",
+           "name": "臺灣桃園國際機場",
+           "gps": {
+            "lat": 25.0777778,
+            "lng": 121.232778
+           },
+           "country": {
+            "code": "TW",
+            "id": "Country:TW"
+           }
+          },
+          "localTime": "2027-01-20T06:35:00",
+          "utcTimeIso": "2027-01-19T22:35:00Z"
+         },
+         "destination": {
+          "station": {
+           "code": "ISG",
+           "type": "AIRPORT",
+           "city": {
+            "name": "石垣島, 沖繩",
+            "id": "City:ishigaki_jp",
+            "legacyId": "ishigaki_jp",
+            "slug": "石垣市-日本"
+           },
+           "id": "Station:airport:ISG",
+           "name": "石垣機場",
+           "legacyId": "ISG",
+           "slug": "石垣機場-石垣市-日本",
+           "gps": {
+            "lat": 24.3963889,
+            "lng": 124.245
+           },
+           "country": {
+            "code": "JP",
+            "id": "Country:JP"
+           }
+          },
+          "localTime": "2027-01-20T08:35:00",
+          "utcTimeIso": "2027-01-19T23:35:00Z"
+         },
+         "id": "Segment:9007e26f5d8454926eb3fd286d3de8d15457498b",
+         "duration": 3600,
+         "type": "FLIGHT",
+         "code": "736",
+         "carrier": {
+          "id": "Carrier:396",
+          "name": "Tigerair Taiwan",
+          "code": "IT"
+         },
+         "operatingCarrier": {
+          "id": "Carrier:396",
+          "name": "Tigerair Taiwan",
+          "code": "IT"
+         },
+         "cabinClass": "ECONOMY",
+         "hiddenDestination": null,
+         "throwawayDestination": null,
+         "followingTechnicalStop": false
+        },
+        "guarantee": null,
+        "layover": null
+       },
+       {
+        "segment": {
+         "source": {
+          "station": {
+           "code": "ISG",
+           "type": "AIRPORT",
+           "city": {
+            "name": "石垣島, 沖繩",
+            "id": "City:ishigaki_jp",
+            "legacyId": "ishigaki_jp",
+            "slug": "石垣市-日本"
+           },
+           "id": "Station:airport:ISG",
+           "legacyId": "ISG",
+           "slug": "石垣機場-石垣市-日本",
+           "name": "石垣機場",
+           "gps": {
+            "lat": 24.3963889,
+            "lng": 124.245
+           },
+           "country": {
+            "code": "JP",
+            "id": "Country:JP"
+           }
+          },
+          "localTime": "2027-01-20T13:10:00",
+          "utcTimeIso": "2027-01-20T04:10:00Z"
+         },
+         "destination": {
+          "station": {
+           "code": "NRT",
+           "type": "AIRPORT",
+           "city": {
+            "name": "東京",
+            "id": "City:tokyo_jp",
+            "legacyId": "tokyo_jp",
+            "slug": "東京都-日本"
+           },
+           "id": "Station:airport:NRT",
+           "name": "成田國際機場",
+           "legacyId": "NRT",
+           "slug": "成田國際機場-東京都-日本",
+           "gps": {
+            "lat": 35.7647222,
+            "lng": 140.386389
+           },
+           "country": {
+            "code": "JP",
+            "id": "Country:JP"
+           }
+          },
+          "localTime": "2027-01-20T15:55:00",
+          "utcTimeIso": "2027-01-20T06:55:00Z"
+         },
+         "id": "Segment:df98fb21d8524d3d8239e1d089b6dbf427b96a62",
+         "duration": 9900,
+         "type": "FLIGHT",
+         "code": "528",
+         "carrier": {
+          "id": "Carrier:855",
+          "name": "Peach Aviation",
+          "code": "MM"
+         },
+         "operatingCarrier": {
+          "id": "Carrier:855",
+          "name": "Peach Aviation",
+          "code": "MM"
+         },
+         "cabinClass": "ECONOMY",
+         "hiddenDestination": null,
+         "throwawayDestination": null,
+         "followingTechnicalStop": false
+        },
+        "guarantee": "KIWI_COM",
+        "layover": {
+         "duration": 16500,
+         "isBaggageRecheck": true,
+         "isWalkingDistance": true,
+         "transferDuration": null,
+         "id": "Layover:9007e26f5d8454926eb3fd286d3de8d15457498b-df98fb21d8524d3d8239e1d089b6dbf427b96a62"
+        }
+       }
+      ],
+      "id": "Sector:125e383c0cebee118781bd326e31f675440bf247~9007e26f5d8454926eb3fd286d3de8d15457498b|df98fb21d8524d3d8239e1d089b6dbf427b96a62",
+      "duration": 30000
+     },
+     "id": "ItineraryOneWay:eyJwcm92aWRlcnMiOiJLSVdJLUJBU0lDOktJV0kiLCJyb3V0ZV9kYXRhIjoiSVQ6NzM2OlRQRToxODAwMzk4MTAwOklTRzoxODAwNDAxNzAwOmVjb25vbXk6RmFsc2U6OjpJVHxNTTo1Mjg6SVNHOjE4MDA0MTgyMDA6TlJUOjE4MDA0MjgxMDA6ZWNvbm9teTpUcnVlOjpUcnVlOk1NIiwicHJpY2UiOiI1NzY3In0=",
+     "price": {
+      "roundedFormattedValue": "NT$5,767",
+      "amount": "5767",
+      "priceBeforeDiscount": null
+     },
+     "shareId": "eyJyIjoiSVQ6NzM2OlRQRToxODAwMzk4MTAwOklTRzoxODAwNDAxNzAwOmVjb25vbXk6RmFsc2U6OjpJVHxNTTo1Mjg6SVNHOjE4MDA0MTgyMDA6TlJUOjE4MDA0MjgxMDA6ZWNvbm9teTpUcnVlOjpUcnVlOk1NIiwiaSI6WyIxNzEyMTQ5MDUxNjYwMDAwYjA3MTRjOTBfMHwxNDkwMjA5ZjUxNjYwMDAwMGVkNTE1OGRfMCJdLCJ0aGMiOjAsInRhdCI6MCwidmkiOjEsInQiOiJPVyJ9",
+     "wishlistItineraryInfo": {
+      "isItineraryWishlisted": false,
+      "wishlistItineraryId": null,
+      "wishlistItineraryToken": null,
+      "wishlistItineraryBookingToken": "HuFUWt6yPctaFGQW74x9f1TgoTKBE0uN5PRhUvZNXEwYTH3ihHT6WmfoyiG993eSxg4gelMrc1MwDF3EIU6o8Z7ym45XTpoSw5bNMtdlyS2VDovECfU5gA-2nnllxCWWSoVhVudgBjdnEJ93E0WNBv-uMhaKXPCxDyzNXDb5GVv57Qx9m7N7C_iBheMpbgdFHZHIwdm4EiykvJM7puK-TnBI1hvp7fW5VboN077pT6UgdLZ0AoJQ2xawdSqlmjfJNPmQr0zvl1Q_9b30NfEMMFAK_F78Acs2xm0uLP1V3f-ZpxsahlpLIWH-i4dxa5kBaWxGgoZhTcN2SZYDO5dK7uOyy2SwZclAjclGMlxOV6rCeFQYOmr7OwnOnACrQ58moieWIMTsFerhOCrKAdS1yY0A7ScrnVWixBRxkqDY1-4by31-ctXVtz6uGZmfkkVud72r9PFRtIXllD2X94eDig-BweWeyARi-7pABWDfBTYITTXosQNej-Zr0Iegn7xFJnb0i5tU2Rf-Jxg-gqYyae0YkKnqbdL5L714HlsOgir-dJzhe0FUZmdGvdqxlv1rx3AudQWy2piuMtK4jwom8X12ry1ycNsw8ZQyBcX4BobqltNPeVlSCOAV9UK4kdFK0zoIz6KxxgbupKuJPV-rVD76u1a12WT4JA1OLRXoZDAznmwCqyL8eRORCf4tdWDG3ZElSpkeWDDhhHgz43qSAEEzNpKyWR6aCs_EQTh1I3iAU66P7KPQMWOb_nUFac-2ikxar1ZzHV9MXsgC3NEk9uB1TaovkB7rke1u-qSSMQNZPAa4J-NgYo1_YQ25emKKwxmtVA3QxTHuAMjXXsr2H6Iu-mbmKUSFNXrCuuFWmhPDWwBNmz1FCXxmrWNDhszhWGkwFYYy4d18EXLm_sYx05dTOVvYTjq5We5t6TmzbnX3FY6LfCGpjVN5cyV15UtrI7msOP8WKhwIjfA5PNlq6cwZlKuWVs5x7EEmE4njyoCOFudxT1EE27a4yyXAbnAWgTrT9PWbaMAKcjgk0AQvFktJS9gxvclqzVAREAhepKwpYnIDgfQDRA4k8yUkeACU-K_6_2goxqobk8ovx2dQkd0cvj-BRODTGKyAkmBUCGHt4TP_tvzxbJa2TgYT3rD3OSB7VI_guGVP9D7nPFaTiDMJ3P7g06SF8Sda-Qgpq2765QP0wM-ktzivEbv6AivEahfOKbOjiaDHOBmM112S-c104U0EdIMZ82M8dyZjWFHg=",
+      "wishlistId": null,
+      "wishlistName": null
+     },
+     "priceEur": {
+      "amount": "160.451314"
+     },
+     "provider": {
+      "name": "Kiwi.com",
+      "code": "KIWI-BASIC",
+      "contentProvider": {
+       "code": "KIWI-BASIC"
+      },
+      "id": "ItineraryProvider:KIWI-BASIC"
+     },
+     "bagsInfo": {
+      "includedCheckedBags": 0,
+      "includedHandBags": 1,
+      "hasNoBaggageSupported": false,
+      "hasNoCheckedBaggage": false,
+      "checkedBagTiers": [
+       {
+        "tierPrice": {
+         "amount": "1844.62"
+        },
+        "bags": [
+         {
+          "weight": {
+           "value": 15
+          }
+         }
+        ]
+       }
+      ],
+      "handBagTiers": [
+       {
+        "tierPrice": {
+         "amount": "0"
+        },
+        "bags": [
+         {
+          "weight": {
+           "value": 5
+          }
+         }
+        ]
+       }
+      ],
+      "includedPersonalItem": 1,
+      "personalItemTiers": [
+       {
+        "tierPrice": {
+         "amount": "0"
+        },
+        "bags": [
+         {
+          "weight": {
+           "value": 2
+          },
+          "height": {
+           "value": 30
+          },
+          "width": {
+           "value": 15
+          },
+          "length": {
+           "value": 40
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "bookingOptions": {
+      "edges": [
+       {
+        "node": {
+         "token": "HuFUWt6yPctaFGQW74x9f1TgoTKBE0uN5PRhUvZNXEwYTH3ihHT6WmfoyiG993eSxg4gelMrc1MwDF3EIU6o8Z7ym45XTpoSw5bNMtdlyS2VDovECfU5gA-2nnllxCWWSoVhVudgBjdnEJ93E0WNBv-uMhaKXPCxDyzNXDb5GVv57Qx9m7N7C_iBheMpbgdFHZHIwdm4EiykvJM7puK-TnBI1hvp7fW5VboN077pT6UgdLZ0AoJQ2xawdSqlmjfJNPmQr0zvl1Q_9b30NfEMMFAK_F78Acs2xm0uLP1V3f-ZpxsahlpLIWH-i4dxa5kBaWxGgoZhTcN2SZYDO5dK7uOyy2SwZclAjclGMlxOV6rCeFQYOmr7OwnOnACrQ58moieWIMTsFerhOCrKAdS1yY0A7ScrnVWixBRxkqDY1-4by31-ctXVtz6uGZmfkkVud72r9PFRtIXllD2X94eDig-BweWeyARi-7pABWDfBTYITTXosQNej-Zr0Iegn7xFJnb0i5tU2Rf-Jxg-gqYyae0YkKnqbdL5L714HlsOgir-dJzhe0FUZmdGvdqxlv1rx3AudQWy2piuMtK4jwom8X12ry1ycNsw8ZQyBcX4BobqltNPeVlSCOAV9UK4kdFK0zoIz6KxxgbupKuJPV-rVD76u1a12WT4JA1OLRXoZDAznmwCqyL8eRORCf4tdWDG3ZElSpkeWDDhhHgz43qSAEEzNpKyWR6aCs_EQTh1I3iAU66P7KPQMWOb_nUFac-2ikxar1ZzHV9MXsgC3NEk9uB1TaovkB7rke1u-qSSMQNZPAa4J-NgYo1_YQ25emKKwxmtVA3QxTHuAMjXXsr2H6Iu-mbmKUSFNXrCuuFWmhPDWwBNmz1FCXxmrWNDhszhWGkwFYYy4d18EXLm_sYx05dTOVvYTjq5We5t6TmzbnX3FY6LfCGpjVN5cyV15UtrI7msOP8WKhwIjfA5PNlq6cwZlKuWVs5x7EEmE4njyoCOFudxT1EE27a4yyXAbnAWgTrT9PWbaMAKcjgk0AQvFktJS9gxvclqzVAREAhepKwpYnIDgfQDRA4k8yUkeACU-K_6_2goxqobk8ovx2dQkd0cvj-BRODTGKyAkmBUCGHt4TP_tvzxbJa2TgYT3rD3OSB7VI_guGVP9D7nPFaTiDMJ3P7g06SF8Sda-Qgpq2765QP0wM-ktzivEbv6AivEahfOKbOjiaDHOBmM112S-c104U0EdIMZ82M8dyZjWFHg=",
+         "bookingUrl": "/zh-tw/booking/?direct=true&locale=zh-tw&currency=twd&passengers=1-0-0&token=HuFUWt6yPctaFGQW74x9f1TgoTKBE0uN5PRhUvZNXEwYTH3ihHT6WmfoyiG993eSxg4gelMrc1MwDF3EIU6o8Z7ym45XTpoSw5bNMtdlyS2VDovECfU5gA-2nnllxCWWSoVhVudgBjdnEJ93E0WNBv-uMhaKXPCxDyzNXDb5GVv57Qx9m7N7C_iBheMpbgdFHZHIwdm4EiykvJM7puK-TnBI1hvp7fW5VboN077pT6UgdLZ0AoJQ2xawdSqlmjfJNPmQr0zvl1Q_9b30NfEMMFAK_F78Acs2xm0uLP1V3f-ZpxsahlpLIWH-i4dxa5kBaWxGgoZhTcN2SZYDO5dK7uOyy2SwZclAjclGMlxOV6rCeFQYOmr7OwnOnACrQ58moieWIMTsFerhOCrKAdS1yY0A7ScrnVWixBRxkqDY1-4by31-ctXVtz6uGZmfkkVud72r9PFRtIXllD2X94eDig-BweWeyARi-7pABWDfBTYITTXosQNej-Zr0Iegn7xFJnb0i5tU2Rf-Jxg-gqYyae0YkKnqbdL5L714HlsOgir-dJzhe0FUZmdGvdqxlv1rx3AudQWy2piuMtK4jwom8X12ry1ycNsw8ZQyBcX4BobqltNPeVlSCOAV9UK4kdFK0zoIz6KxxgbupKuJPV-rVD76u1a12WT4JA1OLRXoZDAznmwCqyL8eRORCf4tdWDG3ZElSpkeWDDhhHgz43qSAEEzNpKyWR6aCs_EQTh1I3iAU66P7KPQMWOb_nUFac-2ikxar1ZzHV9MXsgC3NEk9uB1TaovkB7rke1u-qSSMQNZPAa4J-NgYo1_YQ25emKKwxmtVA3QxTHuAMjXXsr2H6Iu-mbmKUSFNXrCuuFWmhPDWwBNmz1FCXxmrWNDhszhWGkwFYYy4d18EXLm_sYx05dTOVvYTjq5We5t6TmzbnX3FY6LfCGpjVN5cyV15UtrI7msOP8WKhwIjfA5PNlq6cwZlKuWVs5x7EEmE4njyoCOFudxT1EE27a4yyXAbnAWgTrT9PWbaMAKcjgk0AQvFktJS9gxvclqzVAREAhepKwpYnIDgfQDRA4k8yUkeACU-K_6_2goxqobk8ovx2dQkd0cvj-BRODTGKyAkmBUCGHt4TP_tvzxbJa2TgYT3rD3OSB7VI_guGVP9D7nPFaTiDMJ3P7g06SF8Sda-Qgpq2765QP0wM-ktzivEbv6AivEahfOKbOjiaDHOBmM112S-c104U0EdIMZ82M8dyZjWFHg%3D&searchType=oneWay&searchBags=0.0",
+         "trackingPixel": "https://www.kiwi.com/pixel?affilid=skypicker&currency=TWD&flightsId=1712149051660000b0714c90_0%7C1490209f516600000ed5158d_0&from=TPE&lang=en&passengers=1&searchBags=0.0&to=NRT&booking_token=HuFUWt6yPctaFGQW74x9f1TgoTKBE0uN5PRhUvZNXEwYTH3ihHT6WmfoyiG993eSxg4gelMrc1MwDF3EIU6o8Z7ym45XTpoSw5bNMtdlyS2VDovECfU5gA-2nnllxCWWSoVhVudgBjdnEJ93E0WNBv-uMhaKXPCxDyzNXDb5GVv57Qx9m7N7C_iBheMpbgdFHZHIwdm4EiykvJM7puK-TnBI1hvp7fW5VboN077pT6UgdLZ0AoJQ2xawdSqlmjfJNPmQr0zvl1Q_9b30NfEMMFAK_F78Acs2xm0uLP1V3f-ZpxsahlpLIWH-i4dxa5kBaWxGgoZhTcN2SZYDO5dK7uOyy2SwZclAjclGMlxOV6rCeFQYOmr7OwnOnACrQ58moieWIMTsFerhOCrKAdS1yY0A7ScrnVWixBRxkqDY1-4by31-ctXVtz6uGZmfkkVud72r9PFRtIXllD2X94eDig-BweWeyARi-7pABWDfBTYITTXosQNej-Zr0Iegn7xFJnb0i5tU2Rf-Jxg-gqYyae0YkKnqbdL5L714HlsOgir-dJzhe0FUZmdGvdqxlv1rx3AudQWy2piuMtK4jwom8X12ry1ycNsw8ZQyBcX4BobqltNPeVlSCOAV9UK4kdFK0zoIz6KxxgbupKuJPV-rVD76u1a12WT4JA1OLRXoZDAznmwCqyL8eRORCf4tdWDG3ZElSpkeWDDhhHgz43qSAEEzNpKyWR6aCs_EQTh1I3iAU66P7KPQMWOb_nUFac-2ikxar1ZzHV9MXsgC3NEk9uB1TaovkB7rke1u-qSSMQNZPAa4J-NgYo1_YQ25emKKwxmtVA3QxTHuAMjXXsr2H6Iu-mbmKUSFNXrCuuFWmhPDWwBNmz1FCXxmrWNDhszhWGkwFYYy4d18EXLm_sYx05dTOVvYTjq5We5t6TmzbnX3FY6LfCGpjVN5cyV15UtrI7msOP8WKhwIjfA5PNlq6cwZlKuWVs5x7EEmE4njyoCOFudxT1EE27a4yyXAbnAWgTrT9PWbaMAKcjgk0AQvFktJS9gxvclqzVAREAhepKwpYnIDgfQDRA4k8yUkeACU-K_6_2goxqobk8ovx2dQkd0cvj-BRODTGKyAkmBUCGHt4TP_tvzxbJa2TgYT3rD3OSB7VI_guGVP9D7nPFaTiDMJ3P7g06SF8Sda-Qgpq2765QP0wM-ktzivEbv6AivEahfOKbOjiaDHOBmM112S-c104U0EdIMZ82M8dyZjWFHg=",
+         "itineraryProvider": {
+          "code": "KIWI-BASIC",
+          "name": "Kiwi.com",
+          "subprovider": null,
+          "contentProvider": {
+           "code": "KIWI-BASIC"
+          },
+          "id": "ItineraryProvider:KIWI-BASIC"
+         },
+         "price": {
+          "amount": "5767"
+         },
+         "priceEur": {
+          "amount": "160.45"
+         },
+         "priceLocks": {
+          "priceLocksCurr": [
+           {
+            "default": true,
+            "price": {
+             "amount": "576.7",
+             "roundedFormattedValue": "NT$577"
+            }
+           }
+          ],
+          "priceLocksEur": [
+           {
+            "default": true,
+            "price": {
+             "amount": "16.05",
+             "roundedFormattedValue": "16 €"
+            }
+           }
+          ]
+         },
+         "kiwiProduct": "KIWI_BASIC",
+         "disruptionTreatment": "CONNECTION_PROTECTION",
+         "usRulesApply": null
+        }
+       },
+       {
+        "node": {
+         "token": "HwE5dKMA6fZkdv0b9LSDgXHBkof580qGj0ou4C2POHNT7rRoSaHNqlezbhYs5LT3EuwG_tK2nfIfyGnfQuD3pXLNCwe3-0cYuwTsCjgRb98kaT4hSVJUNmiSVwfWtoJ481aWeBPf2jjCbS1eg6e-8yDzs2fipv5EckS8nPemhgNhMF_FQkHNZ5_QI_4qKFp2Gl3J_eD0SkSSFw7SZMJIAe6NWoebOkGvOWoK_evti6GYb3o5GDoFr9Ld3mPpwSdLKbJT7cg7b_Vo74nfSzoVcuCBhZhpdlx9vWxa8PYV8ypEXX2776AT_YDwKUriTYgQ1Y0mUpAMgdhEDj76bj-hvmzJuXMLyadwt5AYPEpG6n68kQaz0ORgCw3VY1dh3ws0su3dNy4nytUIDc2b_LcR5frCFFHl1pnFo6rFJCpG076scIsNI1WyKi0KPxSqKe748GC-wxE3ixpVDFIm4LYLz8OlJjQsOlqc1svZ7uXZM2NtIb88oxuOSJk-or5OtDk2aJrSf2ZPALw-qwb5BEF3EDYrXk68gWQyuexSv593BhVpYNs1R0E5gi3y8SLxlaa25gwxUby48-a1pmpfPwe-H8vMBtDNvOE8Z9jizAipEgdOsZuW1O9bOqL1gCMeWT4FM9y9OMRACM8d8NhuMh8h6CStBYAwXpn6zo2gVszEGLQSON8tVclQ5IK5tlfwv2qya9Ybu33mtsxnJGq6jn4YhIVCeKqJ0HB1ND9TptbSxvuQ5t1Z3gwNLxFn67N8HJOtokpMd4rlvRuzFBm3Izfvp5G1c2qPYHqBokYZNqQAi83aOIwkv8t7GdrIsh1zRRRHTuFI-wZ-B3EoLg94-2Y95IEBiqs1RcpuELPrPmnNmmPF01_pcPZfEWjcOqQbH6snTXYG5Nloyv1Nq8BDCgtucnYgmucm227JjAgTofa_RBKWGaAR0nar0fkpmpMGWjkoW5ZpDk2Fqgb7NBGLnJ3g-ETXDuIM9pAJnGflbvtgjn_X6T5L8ibwY78Puo3xsc51QxNhhJywaHm-39XtqBmfy_hDlHUisKCP3WV47CaQY-sTFh2UpPVuZA2en1bEAZWBnV4YmnLyzox8Ir58fllPFMgbLF7hCTsI581w2ecxm1Z2JAQ3Wj4NSdyhUA2w-u7w2sWQpQnvDGl_zuLE49NTr7eMPGdSiRfvWpvhpCFlIBBM0XTHldBxE4IZYiFMLA966JaLld7Q3IWfs9xMllgWmIuT9s7RWoX9v9PFOxe1UR60=",
+         "bookingUrl": "/zh-tw/booking/?direct=true&locale=zh-tw&currency=twd&passengers=1-0-0&token=HwE5dKMA6fZkdv0b9LSDgXHBkof580qGj0ou4C2POHNT7rRoSaHNqlezbhYs5LT3EuwG_tK2nfIfyGnfQuD3pXLNCwe3-0cYuwTsCjgRb98kaT4hSVJUNmiSVwfWtoJ481aWeBPf2jjCbS1eg6e-8yDzs2fipv5EckS8nPemhgNhMF_FQkHNZ5_QI_4qKFp2Gl3J_eD0SkSSFw7SZMJIAe6NWoebOkGvOWoK_evti6GYb3o5GDoFr9Ld3mPpwSdLKbJT7cg7b_Vo74nfSzoVcuCBhZhpdlx9vWxa8PYV8ypEXX2776AT_YDwKUriTYgQ1Y0mUpAMgdhEDj76bj-hvmzJuXMLyadwt5AYPEpG6n68kQaz0ORgCw3VY1dh3ws0su3dNy4nytUIDc2b_LcR5frCFFHl1pnFo6rFJCpG076scIsNI1WyKi0KPxSqKe748GC-wxE3ixpVDFIm4LYLz8OlJjQsOlqc1svZ7uXZM2NtIb88oxuOSJk-or5OtDk2aJrSf2ZPALw-qwb5BEF3EDYrXk68gWQyuexSv593BhVpYNs1R0E5gi3y8SLxlaa25gwxUby48-a1pmpfPwe-H8vMBtDNvOE8Z9jizAipEgdOsZuW1O9bOqL1gCMeWT4FM9y9OMRACM8d8NhuMh8h6CStBYAwXpn6zo2gVszEGLQSON8tVclQ5IK5tlfwv2qya9Ybu33mtsxnJGq6jn4YhIVCeKqJ0HB1ND9TptbSxvuQ5t1Z3gwNLxFn67N8HJOtokpMd4rlvRuzFBm3Izfvp5G1c2qPYHqBokYZNqQAi83aOIwkv8t7GdrIsh1zRRRHTuFI-wZ-B3EoLg94-2Y95IEBiqs1RcpuELPrPmnNmmPF01_pcPZfEWjcOqQbH6snTXYG5Nloyv1Nq8BDCgtucnYgmucm227JjAgTofa_RBKWGaAR0nar0fkpmpMGWjkoW5ZpDk2Fqgb7NBGLnJ3g-ETXDuIM9pAJnGflbvtgjn_X6T5L8ibwY78Puo3xsc51QxNhhJywaHm-39XtqBmfy_hDlHUisKCP3WV47CaQY-sTFh2UpPVuZA2en1bEAZWBnV4YmnLyzox8Ir58fllPFMgbLF7hCTsI581w2ecxm1Z2JAQ3Wj4NSdyhUA2w-u7w2sWQpQnvDGl_zuLE49NTr7eMPGdSiRfvWpvhpCFlIBBM0XTHldBxE4IZYiFMLA966JaLld7Q3IWfs9xMllgWmIuT9s7RWoX9v9PFOxe1UR60%3D&searchType=oneWay&searchBags=0.0",
+         "trackingPixel": "https://www.kiwi.com/pixel?affilid=skypicker&currency=TWD&flightsId=1712149051660000b0714c90_0%7C1490209f516600000ed5158d_0&from=TPE&lang=en&passengers=1&searchBags=0.0&to=NRT&booking_token=HwE5dKMA6fZkdv0b9LSDgXHBkof580qGj0ou4C2POHNT7rRoSaHNqlezbhYs5LT3EuwG_tK2nfIfyGnfQuD3pXLNCwe3-0cYuwTsCjgRb98kaT4hSVJUNmiSVwfWtoJ481aWeBPf2jjCbS1eg6e-8yDzs2fipv5EckS8nPemhgNhMF_FQkHNZ5_QI_4qKFp2Gl3J_eD0SkSSFw7SZMJIAe6NWoebOkGvOWoK_evti6GYb3o5GDoFr9Ld3mPpwSdLKbJT7cg7b_Vo74nfSzoVcuCBhZhpdlx9vWxa8PYV8ypEXX2776AT_YDwKUriTYgQ1Y0mUpAMgdhEDj76bj-hvmzJuXMLyadwt5AYPEpG6n68kQaz0ORgCw3VY1dh3ws0su3dNy4nytUIDc2b_LcR5frCFFHl1pnFo6rFJCpG076scIsNI1WyKi0KPxSqKe748GC-wxE3ixpVDFIm4LYLz8OlJjQsOlqc1svZ7uXZM2NtIb88oxuOSJk-or5OtDk2aJrSf2ZPALw-qwb5BEF3EDYrXk68gWQyuexSv593BhVpYNs1R0E5gi3y8SLxlaa25gwxUby48-a1pmpfPwe-H8vMBtDNvOE8Z9jizAipEgdOsZuW1O9bOqL1gCMeWT4FM9y9OMRACM8d8NhuMh8h6CStBYAwXpn6zo2gVszEGLQSON8tVclQ5IK5tlfwv2qya9Ybu33mtsxnJGq6jn4YhIVCeKqJ0HB1ND9TptbSxvuQ5t1Z3gwNLxFn67N8HJOtokpMd4rlvRuzFBm3Izfvp5G1c2qPYHqBokYZNqQAi83aOIwkv8t7GdrIsh1zRRRHTuFI-wZ-B3EoLg94-2Y95IEBiqs1RcpuELPrPmnNmmPF01_pcPZfEWjcOqQbH6snTXYG5Nloyv1Nq8BDCgtucnYgmucm227JjAgTofa_RBKWGaAR0nar0fkpmpMGWjkoW5ZpDk2Fqgb7NBGLnJ3g-ETXDuIM9pAJnGflbvtgjn_X6T5L8ibwY78Puo3xsc51QxNhhJywaHm-39XtqBmfy_hDlHUisKCP3WV47CaQY-sTFh2UpPVuZA2en1bEAZWBnV4YmnLyzox8Ir58fllPFMgbLF7hCTsI581w2ecxm1Z2JAQ3Wj4NSdyhUA2w-u7w2sWQpQnvDGl_zuLE49NTr7eMPGdSiRfvWpvhpCFlIBBM0XTHldBxE4IZYiFMLA966JaLld7Q3IWfs9xMllgWmIuT9s7RWoX9v9PFOxe1UR60=",
+         "itineraryProvider": {
+          "code": "KIWI",
+          "name": "Kiwi.com",
+          "subprovider": null,
+          "contentProvider": {
+           "code": "KIWI"
+          },
+          "id": "ItineraryProvider:KIWI"
+         },
+         "price": {
+          "amount": "6504.062932"
+         },
+         "priceEur": {
+          "amount": "180.96"
+         },
+         "priceLocks": {
+          "priceLocksCurr": [
+           {
+            "default": true,
+            "price": {
+             "amount": "576.7",
+             "roundedFormattedValue": "NT$577"
+            }
+           }
+          ],
+          "priceLocksEur": [
+           {
+            "default": true,
+            "price": {
+             "amount": "16.05",
+             "roundedFormattedValue": "16 €"
+            }
+           }
+          ]
+         },
+         "kiwiProduct": "KIWI_GUARANTEE",
+         "disruptionTreatment": "DISRUPTION_PROTECTION",
+         "usRulesApply": null
+        }
+       }
+      ]
+     },
+     "travelHack": {
+      "isTrueHiddenCity": false,
+      "isVirtualInterlining": true,
+      "isThrowawayTicket": false
+     },
+     "isVanilla": false,
+     "duration": 30000,
+     "pnrCount": 2,
+     "partnerships": [],
+     "legacyId": "1712149051660000b0714c90_0-1490209f516600000ed5158d_0",
+     "lastAvailable": {
+      "seatsLeft": null
+     },
+     "isRyanair": false,
+     "benefitsData": {
+      "automaticCheckinAvailable": true,
+      "instantChatSupportAvailable": true,
+      "disruptionProtectionAvailable": true,
+      "guaranteeAvailable": true,
+      "guaranteeFee": {
+       "roundedAmount": "737"
+      },
+      "guaranteeFeeEur": {
+       "amount": "20.5068"
+      },
+      "searchReferencePrice": {
+       "roundedAmount": "5767"
+      },
+      "guaranteeFlexiFee": null,
+      "flexiFeeEur": null
+     },
+     "isAirBaggageBundleEligible": null,
+     "testEligibilityInformation": {
+      "paretoABTestNewItinerary": null
+     },
+     "kiwiClub": {
+      "status": "NONE",
+      "flexiPrice": null,
+      "flexi": null,
+      "fupLimit": null
+     },
+     "checkinDetails": {
+      "type": "UNAVAILABLE",
+      "items": []
+     }
+    }
+   ]
+  },
+  "message": "Success"
+ },
+ "roundtrip": {
+  "status": true,
+  "status_code": 200,
+  "totalResultCount": 20,
+  "data": {
+   "itineraries": [
+    {
+     "__typename": "ItineraryReturn",
+     "__isItinerary": "ItineraryReturn",
+     "outbound": {
+      "sectorSegments": [
+       {
+        "segment": {
+         "source": {
+          "station": {
+           "code": "TPE",
+           "type": "AIRPORT",
+           "city": {
+            "name": "台北",
+            "id": "City:taipei_tw",
+            "legacyId": "taipei_tw",
+            "slug": "臺北市-台灣"
+           },
+           "id": "Station:airport:TPE",
+           "legacyId": "TPE",
+           "slug": "臺灣桃園國際機場-臺北市-台灣",
+           "name": "臺灣桃園國際機場",
+           "gps": {
+            "lat": 25.0777778,
+            "lng": 121.232778
+           },
+           "country": {
+            "code": "TW",
+            "id": "Country:TW"
+           }
+          },
+          "localTime": "2027-01-20T06:35:00",
+          "utcTimeIso": "2027-01-19T22:35:00Z"
+         },
+         "destination": {
+          "station": {
+           "code": "ISG",
+           "type": "AIRPORT",
+           "city": {
+            "name": "石垣島, 沖繩",
+            "id": "City:ishigaki_jp",
+            "legacyId": "ishigaki_jp",
+            "slug": "石垣市-日本"
+           },
+           "id": "Station:airport:ISG",
+           "name": "石垣機場",
+           "legacyId": "ISG",
+           "slug": "石垣機場-石垣市-日本",
+           "gps": {
+            "lat": 24.3963889,
+            "lng": 124.245
+           },
+           "country": {
+            "code": "JP",
+            "id": "Country:JP"
+           }
+          },
+          "localTime": "2027-01-20T08:35:00",
+          "utcTimeIso": "2027-01-19T23:35:00Z"
+         },
+         "id": "Segment:9007e26f5d8454926eb3fd286d3de8d15457498b",
+         "duration": 3600,
+         "type": "FLIGHT",
+         "code": "736",
+         "carrier": {
+          "id": "Carrier:396",
+          "name": "Tigerair Taiwan",
+          "code": "IT"
+         },
+         "operatingCarrier": {
+          "id": "Carrier:396",
+          "name": "Tigerair Taiwan",
+          "code": "IT"
+         },
+         "cabinClass": "ECONOMY",
+         "hiddenDestination": null,
+         "throwawayDestination": null,
+         "followingTechnicalStop": false
+        },
+        "guarantee": null,
+        "layover": null
+       },
+       {
+        "segment": {
+         "source": {
+          "station": {
+           "code": "ISG",
+           "type": "AIRPORT",
+           "city": {
+            "name": "石垣島, 沖繩",
+            "id": "City:ishigaki_jp",
+            "legacyId": "ishigaki_jp",
+            "slug": "石垣市-日本"
+           },
+           "id": "Station:airport:ISG",
+           "legacyId": "ISG",
+           "slug": "石垣機場-石垣市-日本",
+           "name": "石垣機場",
+           "gps": {
+            "lat": 24.3963889,
+            "lng": 124.245
+           },
+           "country": {
+            "code": "JP",
+            "id": "Country:JP"
+           }
+          },
+          "localTime": "2027-01-20T13:10:00",
+          "utcTimeIso": "2027-01-20T04:10:00Z"
+         },
+         "destination": {
+          "station": {
+           "code": "NRT",
+           "type": "AIRPORT",
+           "city": {
+            "name": "東京",
+            "id": "City:tokyo_jp",
+            "legacyId": "tokyo_jp",
+            "slug": "東京都-日本"
+           },
+           "id": "Station:airport:NRT",
+           "name": "成田國際機場",
+           "legacyId": "NRT",
+           "slug": "成田國際機場-東京都-日本",
+           "gps": {
+            "lat": 35.7647222,
+            "lng": 140.386389
+           },
+           "country": {
+            "code": "JP",
+            "id": "Country:JP"
+           }
+          },
+          "localTime": "2027-01-20T15:55:00",
+          "utcTimeIso": "2027-01-20T06:55:00Z"
+         },
+         "id": "Segment:df98fb21d8524d3d8239e1d089b6dbf427b96a62",
+         "duration": 9900,
+         "type": "FLIGHT",
+         "code": "528",
+         "carrier": {
+          "id": "Carrier:855",
+          "name": "Peach Aviation",
+          "code": "MM"
+         },
+         "operatingCarrier": {
+          "id": "Carrier:855",
+          "name": "Peach Aviation",
+          "code": "MM"
+         },
+         "cabinClass": "ECONOMY",
+         "hiddenDestination": null,
+         "throwawayDestination": null,
+         "followingTechnicalStop": false
+        },
+        "guarantee": "KIWI_COM",
+        "layover": {
+         "duration": 16500,
+         "isBaggageRecheck": true,
+         "isWalkingDistance": true,
+         "transferDuration": null,
+         "id": "Layover:9007e26f5d8454926eb3fd286d3de8d15457498b-df98fb21d8524d3d8239e1d089b6dbf427b96a62"
+        }
+       }
+      ],
+      "id": "Sector:125e383c0cebee118781bd326e31f675440bf247~9007e26f5d8454926eb3fd286d3de8d15457498b|df98fb21d8524d3d8239e1d089b6dbf427b96a62",
+      "duration": 30000
+     },
+     "inbound": {
+      "sectorSegments": [
+       {
+        "segment": {
+         "destination": {
+          "station": {
+           "code": "TPE",
+           "type": "AIRPORT",
+           "city": {
+            "name": "台北",
+            "id": "City:taipei_tw",
+            "legacyId": "taipei_tw",
+            "slug": "臺北市-台灣"
+           },
+           "id": "Station:airport:TPE",
+           "legacyId": "TPE",
+           "slug": "臺灣桃園國際機場-臺北市-台灣",
+           "name": "臺灣桃園國際機場",
+           "gps": {
+            "lat": 25.0777778,
+            "lng": 121.232778
+           },
+           "country": {
+            "code": "TW",
+            "id": "Country:TW"
+           }
+          },
+          "localTime": "2027-01-26T01:30:00",
+          "utcTimeIso": "2027-01-25T17:30:00Z"
+         },
+         "id": "Segment:bfd014a55805e0072ef5f25cf32814907f057b21",
+         "source": {
+          "localTime": "2027-01-25T22:25:00",
+          "utcTimeIso": "2027-01-25T13:25:00Z",
+          "station": {
+           "id": "Station:airport:NRT",
+           "legacyId": "NRT",
+           "slug": "成田國際機場-東京都-日本",
+           "name": "成田國際機場",
+           "code": "NRT",
+           "type": "AIRPORT",
+           "gps": {
+            "lat": 35.7647222,
+            "lng": 140.386389
+           },
+           "city": {
+            "legacyId": "tokyo_jp",
+            "name": "東京",
+            "slug": "東京都-日本",
+            "id": "City:tokyo_jp"
+           },
+           "country": {
+            "code": "JP",
+            "id": "Country:JP"
+           }
+          }
+         },
+         "duration": 14700,
+         "type": "FLIGHT",
+         "code": "11",
+         "carrier": {
+          "id": "Carrier:770",
+          "name": "Jetstar Japan",
+          "code": "GK"
+         },
+         "operatingCarrier": {
+          "id": "Carrier:770",
+          "name": "Jetstar Japan",
+          "code": "GK"
+         },
+         "cabinClass": "ECONOMY",
+         "hiddenDestination": null,
+         "throwawayDestination": null,
+         "followingTechnicalStop": false
+        },
+        "guarantee": null,
+        "layover": null
+       }
+      ],
+      "id": "Sector:bfd014a55805e0072ef5f25cf32814907f057b21~bfd014a55805e0072ef5f25cf32814907f057b21",
+      "duration": 14700
+     },
+     "id": "ItineraryReturn:eyJwcm92aWRlcnMiOiJLSVdJLUJBU0lDOktJV0kiLCJyb3V0ZV9kYXRhIjoiSVQ6NzM2OlRQRToxODAwMzk4MTAwOklTRzoxODAwNDAxNzAwOmVjb25vbXk6RmFsc2U6OjpJVHxNTTo1Mjg6SVNHOjE4MDA0MTgyMDA6TlJUOjE4MDA0MjgxMDA6ZWNvbm9teTpUcnVlOjpUcnVlOk1NfEdLOjExOk5SVDoxODAwODgzNTAwOlRQRToxODAwODk4MjAwOmVjb25vbXk6RmFsc2U6OjpHSyIsInByaWNlIjoiMTIwMTcifQ==",
+     "price": {
+      "roundedFormattedValue": "NT$12,017",
+      "amount": "12017",
+      "priceBeforeDiscount": null
+     },
+     "shareId": "eyJyIjoiSVQ6NzM2OlRQRToxODAwMzk4MTAwOklTRzoxODAwNDAxNzAwOmVjb25vbXk6RmFsc2U6OjpJVHxNTTo1Mjg6SVNHOjE4MDA0MTgyMDA6TlJUOjE4MDA0MjgxMDA6ZWNvbm9teTpUcnVlOjpUcnVlOk1NfEdLOjExOk5SVDoxODAwODgzNTAwOlRQRToxODAwODk4MjAwOmVjb25vbXk6RmFsc2U6OjpHSyIsImkiOlsiMTcxMjE0OTA1MTY2MDAwMGIwNzE0YzkwXzB8MTQ5MDIwOWY1MTY2MDAwMDBlZDUxNThkXzAiLCIyMDlmMTcxMjUxNmIwMDAwMjA4OGZkZjVfMCJdLCJ0aGMiOjAsInRhdCI6MCwidmkiOjEsInQiOiJSVCJ9",
+     "wishlistItineraryInfo": {
+      "isItineraryWishlisted": false,
+      "wishlistItineraryId": null,
+      "wishlistItineraryToken": null,
+      "wishlistItineraryBookingToken": "HBe2m6Ta57tYrp7h0DiT0DZZ6Bac8y-xFh9y31M6e3OLmuxZD4suqgd6nvmmszzcpxDN5SZ0ElvV50D_UAan4XEHWZu-LUiXE00a3jU5a2E-PSHtdQzML0VRjSWrPCG7d4TzIDUUpvNI4NQiOkd598EFK-ZmWktrNgiE1SKkd9-W4EhJM0LH9TGqIWYfWL5zWrA7dJLLP_KUs5Aqt8I3JLnssSz2a6zI0sbYZc0MI-VIPyZwl_U9w5ixVpy7NoKFo_N19jc3ZUa6-4X3gk28iHxeURm0a_o6LT2X--MWoMwBd5Hs4KrYLu-mL0tCrUn5zNAa-YnHU2khcdByZ39mne4nm6G9Q2TWyrlcoCnNMeDKPv3MSWQRCaXnxv4lfp3EJU2zD-bbyxDXwSSYXlJxCtvjXvmoPMDMU0Fc--ZNShkHlDkxoTtwWKOQxkQNoUghIs7ZAaj14w8-vO1HOMv5uBFdOWC90AAy-xPLt46ftoyRGIeA1mQf-oXdnPno9Hf_siNXcs74IRha-wfjCVHTceuyars9rckofzdp8LZ--Kn5LxaGb-c227D1e_dx9rVAS-f5ubVpYAnIVa4hUMy7YcBRW2C13Su6TncnuiemRZ2sR2B2Hs8cMFSe_iAZKndlbmTmJ2zWx8cxdiUApioBf2YD-B38QDHEiS_kHyT7_Yb3cHLklEzpR3D0e2XyzOP3Mlfy6TM0BsbpfX_Ne3T4jotKq-mPANKEDQM8FP2ZTw2lkf4fxtJhiVzwDf85Vr3F_3rX82hE-iEHuT6EtfrjDdh-MIeqIuIR_Gcs2cvebs3Q271-wUPjTSGqYLc8YBRKrN1HJ-gfWIJMw1BCzCOPPyZR3mK4VP44Kkt4DhIa5SPHfswQSiGt_hum0W4Pb86f-jVbsBJkv3BYzc2lo5IV9-F3vHLiWh1rK1qalJd5AHOwOsG6vG8oz4NY6ObmDjkpiczlNdEAwY4oKj6hsI4xLHBCmjurXajOyfzhlEA-bC2MK6hlwTbVw2B1EFUQ16Hcgec2zGHCH4xJUb7Km3DzVHMrlMHLzthv6oIRKkp1gZK4HAvRSVixCY3yu6G_vOcZ5nIieQD0scPGmJA6-ltSYNiFgxcIYHQBWLx0pyuWlez4a1d3uLwVNvfD_TVjtNFMkHi4rBW7j_zIPV_qHm-gSIDSx5rrrWib3lhk45HCPHlN2-ubNY3Hjoho5-LT7cCDBNz_FzqPMHHh87YR8Z5eAzLxQwSjvnCxQNmbhs-Yyk8z8p-nSgmr3eBdBgHx94pflNE6piTM_lAGLYUjzmWQFmR0NLWkBcKU131SufFWPcSEfuY55FX6T5qjsXlESqK164BJGj2xba-a3tJAwKGKvMQqwq_ahNp3V8k7a0IUDS8yazhi72Yk-TiLjZ8pNkwqgwdnSLzVziiCsI85rY4ZqeyVqlFJbKklPZis6ww0J7_o=",
+      "wishlistId": null,
+      "wishlistName": null
+     },
+     "priceEur": {
+      "amount": "334.340807"
+     },
+     "provider": {
+      "name": "Kiwi.com",
+      "code": "KIWI-BASIC",
+      "contentProvider": {
+       "code": "KIWI-BASIC"
+      },
+      "id": "ItineraryProvider:KIWI-BASIC"
+     },
+     "bagsInfo": {
+      "includedCheckedBags": 0,
+      "includedHandBags": 1,
+      "hasNoBaggageSupported": false,
+      "hasNoCheckedBaggage": false,
+      "checkedBagTiers": [
+       {
+        "tierPrice": {
+         "amount": "2766.8"
+        },
+        "bags": [
+         {
+          "weight": {
+           "value": 15
+          }
+         }
+        ]
+       }
+      ],
+      "handBagTiers": [
+       {
+        "tierPrice": {
+         "amount": "0"
+        },
+        "bags": [
+         {
+          "weight": {
+           "value": 5
+          }
+         }
+        ]
+       }
+      ],
+      "includedPersonalItem": 1,
+      "personalItemTiers": [
+       {
+        "tierPrice": {
+         "amount": "0"
+        },
+        "bags": [
+         {
+          "weight": {
+           "value": 2
+          },
+          "height": {
+           "value": 30
+          },
+          "width": {
+           "value": 15
+          },
+          "length": {
+           "value": 40
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "bookingOptions": {
+      "edges": [
+       {
+        "node": {
+         "token": "HBe2m6Ta57tYrp7h0DiT0DZZ6Bac8y-xFh9y31M6e3OLmuxZD4suqgd6nvmmszzcpxDN5SZ0ElvV50D_UAan4XEHWZu-LUiXE00a3jU5a2E-PSHtdQzML0VRjSWrPCG7d4TzIDUUpvNI4NQiOkd598EFK-ZmWktrNgiE1SKkd9-W4EhJM0LH9TGqIWYfWL5zWrA7dJLLP_KUs5Aqt8I3JLnssSz2a6zI0sbYZc0MI-VIPyZwl_U9w5ixVpy7NoKFo_N19jc3ZUa6-4X3gk28iHxeURm0a_o6LT2X--MWoMwBd5Hs4KrYLu-mL0tCrUn5zNAa-YnHU2khcdByZ39mne4nm6G9Q2TWyrlcoCnNMeDKPv3MSWQRCaXnxv4lfp3EJU2zD-bbyxDXwSSYXlJxCtvjXvmoPMDMU0Fc--ZNShkHlDkxoTtwWKOQxkQNoUghIs7ZAaj14w8-vO1HOMv5uBFdOWC90AAy-xPLt46ftoyRGIeA1mQf-oXdnPno9Hf_siNXcs74IRha-wfjCVHTceuyars9rckofzdp8LZ--Kn5LxaGb-c227D1e_dx9rVAS-f5ubVpYAnIVa4hUMy7YcBRW2C13Su6TncnuiemRZ2sR2B2Hs8cMFSe_iAZKndlbmTmJ2zWx8cxdiUApioBf2YD-B38QDHEiS_kHyT7_Yb3cHLklEzpR3D0e2XyzOP3Mlfy6TM0BsbpfX_Ne3T4jotKq-mPANKEDQM8FP2ZTw2lkf4fxtJhiVzwDf85Vr3F_3rX82hE-iEHuT6EtfrjDdh-MIeqIuIR_Gcs2cvebs3Q271-wUPjTSGqYLc8YBRKrN1HJ-gfWIJMw1BCzCOPPyZR3mK4VP44Kkt4DhIa5SPHfswQSiGt_hum0W4Pb86f-jVbsBJkv3BYzc2lo5IV9-F3vHLiWh1rK1qalJd5AHOwOsG6vG8oz4NY6ObmDjkpiczlNdEAwY4oKj6hsI4xLHBCmjurXajOyfzhlEA-bC2MK6hlwTbVw2B1EFUQ16Hcgec2zGHCH4xJUb7Km3DzVHMrlMHLzthv6oIRKkp1gZK4HAvRSVixCY3yu6G_vOcZ5nIieQD0scPGmJA6-ltSYNiFgxcIYHQBWLx0pyuWlez4a1d3uLwVNvfD_TVjtNFMkHi4rBW7j_zIPV_qHm-gSIDSx5rrrWib3lhk45HCPHlN2-ubNY3Hjoho5-LT7cCDBNz_FzqPMHHh87YR8Z5eAzLxQwSjvnCxQNmbhs-Yyk8z8p-nSgmr3eBdBgHx94pflNE6piTM_lAGLYUjzmWQFmR0NLWkBcKU131SufFWPcSEfuY55FX6T5qjsXlESqK164BJGj2xba-a3tJAwKGKvMQqwq_ahNp3V8k7a0IUDS8yazhi72Yk-TiLjZ8pNkwqgwdnSLzVziiCsI85rY4ZqeyVqlFJbKklPZis6ww0J7_o=",
+         "bookingUrl": "/zh-tw/booking/?direct=true&locale=zh-tw&currency=twd&passengers=1-0-0&token=HBe2m6Ta57tYrp7h0DiT0DZZ6Bac8y-xFh9y31M6e3OLmuxZD4suqgd6nvmmszzcpxDN5SZ0ElvV50D_UAan4XEHWZu-LUiXE00a3jU5a2E-PSHtdQzML0VRjSWrPCG7d4TzIDUUpvNI4NQiOkd598EFK-ZmWktrNgiE1SKkd9-W4EhJM0LH9TGqIWYfWL5zWrA7dJLLP_KUs5Aqt8I3JLnssSz2a6zI0sbYZc0MI-VIPyZwl_U9w5ixVpy7NoKFo_N19jc3ZUa6-4X3gk28iHxeURm0a_o6LT2X--MWoMwBd5Hs4KrYLu-mL0tCrUn5zNAa-YnHU2khcdByZ39mne4nm6G9Q2TWyrlcoCnNMeDKPv3MSWQRCaXnxv4lfp3EJU2zD-bbyxDXwSSYXlJxCtvjXvmoPMDMU0Fc--ZNShkHlDkxoTtwWKOQxkQNoUghIs7ZAaj14w8-vO1HOMv5uBFdOWC90AAy-xPLt46ftoyRGIeA1mQf-oXdnPno9Hf_siNXcs74IRha-wfjCVHTceuyars9rckofzdp8LZ--Kn5LxaGb-c227D1e_dx9rVAS-f5ubVpYAnIVa4hUMy7YcBRW2C13Su6TncnuiemRZ2sR2B2Hs8cMFSe_iAZKndlbmTmJ2zWx8cxdiUApioBf2YD-B38QDHEiS_kHyT7_Yb3cHLklEzpR3D0e2XyzOP3Mlfy6TM0BsbpfX_Ne3T4jotKq-mPANKEDQM8FP2ZTw2lkf4fxtJhiVzwDf85Vr3F_3rX82hE-iEHuT6EtfrjDdh-MIeqIuIR_Gcs2cvebs3Q271-wUPjTSGqYLc8YBRKrN1HJ-gfWIJMw1BCzCOPPyZR3mK4VP44Kkt4DhIa5SPHfswQSiGt_hum0W4Pb86f-jVbsBJkv3BYzc2lo5IV9-F3vHLiWh1rK1qalJd5AHOwOsG6vG8oz4NY6ObmDjkpiczlNdEAwY4oKj6hsI4xLHBCmjurXajOyfzhlEA-bC2MK6hlwTbVw2B1EFUQ16Hcgec2zGHCH4xJUb7Km3DzVHMrlMHLzthv6oIRKkp1gZK4HAvRSVixCY3yu6G_vOcZ5nIieQD0scPGmJA6-ltSYNiFgxcIYHQBWLx0pyuWlez4a1d3uLwVNvfD_TVjtNFMkHi4rBW7j_zIPV_qHm-gSIDSx5rrrWib3lhk45HCPHlN2-ubNY3Hjoho5-LT7cCDBNz_FzqPMHHh87YR8Z5eAzLxQwSjvnCxQNmbhs-Yyk8z8p-nSgmr3eBdBgHx94pflNE6piTM_lAGLYUjzmWQFmR0NLWkBcKU131SufFWPcSEfuY55FX6T5qjsXlESqK164BJGj2xba-a3tJAwKGKvMQqwq_ahNp3V8k7a0IUDS8yazhi72Yk-TiLjZ8pNkwqgwdnSLzVziiCsI85rY4ZqeyVqlFJbKklPZis6ww0J7_o%3D&searchType=return&searchBags=0.0",
+         "trackingPixel": "https://www.kiwi.com/pixel?affilid=skypicker&currency=TWD&flightsId=1712149051660000b0714c90_0%7C1490209f516600000ed5158d_0%7C209f1712516b00002088fdf5_0&from=TPE&lang=en&passengers=1&searchBags=0.0&to=NRT&booking_token=HBe2m6Ta57tYrp7h0DiT0DZZ6Bac8y-xFh9y31M6e3OLmuxZD4suqgd6nvmmszzcpxDN5SZ0ElvV50D_UAan4XEHWZu-LUiXE00a3jU5a2E-PSHtdQzML0VRjSWrPCG7d4TzIDUUpvNI4NQiOkd598EFK-ZmWktrNgiE1SKkd9-W4EhJM0LH9TGqIWYfWL5zWrA7dJLLP_KUs5Aqt8I3JLnssSz2a6zI0sbYZc0MI-VIPyZwl_U9w5ixVpy7NoKFo_N19jc3ZUa6-4X3gk28iHxeURm0a_o6LT2X--MWoMwBd5Hs4KrYLu-mL0tCrUn5zNAa-YnHU2khcdByZ39mne4nm6G9Q2TWyrlcoCnNMeDKPv3MSWQRCaXnxv4lfp3EJU2zD-bbyxDXwSSYXlJxCtvjXvmoPMDMU0Fc--ZNShkHlDkxoTtwWKOQxkQNoUghIs7ZAaj14w8-vO1HOMv5uBFdOWC90AAy-xPLt46ftoyRGIeA1mQf-oXdnPno9Hf_siNXcs74IRha-wfjCVHTceuyars9rckofzdp8LZ--Kn5LxaGb-c227D1e_dx9rVAS-f5ubVpYAnIVa4hUMy7YcBRW2C13Su6TncnuiemRZ2sR2B2Hs8cMFSe_iAZKndlbmTmJ2zWx8cxdiUApioBf2YD-B38QDHEiS_kHyT7_Yb3cHLklEzpR3D0e2XyzOP3Mlfy6TM0BsbpfX_Ne3T4jotKq-mPANKEDQM8FP2ZTw2lkf4fxtJhiVzwDf85Vr3F_3rX82hE-iEHuT6EtfrjDdh-MIeqIuIR_Gcs2cvebs3Q271-wUPjTSGqYLc8YBRKrN1HJ-gfWIJMw1BCzCOPPyZR3mK4VP44Kkt4DhIa5SPHfswQSiGt_hum0W4Pb86f-jVbsBJkv3BYzc2lo5IV9-F3vHLiWh1rK1qalJd5AHOwOsG6vG8oz4NY6ObmDjkpiczlNdEAwY4oKj6hsI4xLHBCmjurXajOyfzhlEA-bC2MK6hlwTbVw2B1EFUQ16Hcgec2zGHCH4xJUb7Km3DzVHMrlMHLzthv6oIRKkp1gZK4HAvRSVixCY3yu6G_vOcZ5nIieQD0scPGmJA6-ltSYNiFgxcIYHQBWLx0pyuWlez4a1d3uLwVNvfD_TVjtNFMkHi4rBW7j_zIPV_qHm-gSIDSx5rrrWib3lhk45HCPHlN2-ubNY3Hjoho5-LT7cCDBNz_FzqPMHHh87YR8Z5eAzLxQwSjvnCxQNmbhs-Yyk8z8p-nSgmr3eBdBgHx94pflNE6piTM_lAGLYUjzmWQFmR0NLWkBcKU131SufFWPcSEfuY55FX6T5qjsXlESqK164BJGj2xba-a3tJAwKGKvMQqwq_ahNp3V8k7a0IUDS8yazhi72Yk-TiLjZ8pNkwqgwdnSLzVziiCsI85rY4ZqeyVqlFJbKklPZis6ww0J7_o=",
+         "itineraryProvider": {
+          "code": "KIWI-BASIC",
+          "name": "Kiwi.com",
+          "subprovider": null,
+          "contentProvider": {
+           "code": "KIWI-BASIC"
+          },
+          "id": "ItineraryProvider:KIWI-BASIC"
+         },
+         "price": {
+          "amount": "12017"
+         },
+         "priceEur": {
+          "amount": "334.34"
+         },
+         "priceLocks": {
+          "priceLocksCurr": [
+           {
+            "default": true,
+            "price": {
+             "amount": "1201.7",
+             "roundedFormattedValue": "NT$1,202"
+            }
+           }
+          ],
+          "priceLocksEur": [
+           {
+            "default": true,
+            "price": {
+             "amount": "33.43",
+             "roundedFormattedValue": "33 €"
+            }
+           }
+          ]
+         },
+         "kiwiProduct": "KIWI_BASIC",
+         "disruptionTreatment": "CONNECTION_PROTECTION",
+         "usRulesApply": null
+        }
+       },
+       {
+        "node": {
+         "token": "HhcIKru1CuxCp2Bh10VebnVQnKyiuexpowqFI4Pvq_98GFyjibA0ahgTy_Q-dUKA6lTS6tGhdNvjD0y43xqYyahYCs8nhAq1eeNPN6wtI_Gx7Ty8vhLhd6O4OBn6hriB4lwoojWBhvsLhvj6rMcuJr79HlI2vfefuWYSf-p2AFFkJ7RAVTWy7QUOgqOin1hWA3MM-Wdsc9Fqrdn9bX4tKO4QFTAohRMdbGm42q2yoa7YoywnN2mN1qIL5T1O3icbpPXXYeKYOxwGv8bcHHFMSJ-K09jAicYsj7d956Jc1X-80ECUYBScoRLqrKc6Am9E50VWp1grnt5FE11FdV8bBa0q4yR9iD1CyBJuwzerZZnspKYW5PyecKjhOIeznLccvAjWDMmqJsU5ViRIe90cNZy_kXWb_Wlhq1fWhmP-W1JC67U6NCqJ5cDXm2Thc1soO5_RTY0yTF4T9Vl1CHYxSP7jHvObK6eKhE-sSDHiWGYDJFyxAN7MYngKiDJzUfY8MzeW3nrdlmykvFNCwEfkSfzWIotRUqGgg7wX4D5K1JMSpxrvFeeDOZZAGk4nbDcFldjR43N2UjzpOw_rwi2cfxMz60-6pXPszISkoe5szWJ1hOF3YjwnjWxlxe2QZzk4RvA1mpz6tcl6G5QxgpH0MnIFPctxWKNYNwY0IdU-6H95weLGjKJRMjuW97rF-qkqhzG3IOjxjjexDJQdi_Hjvmi50pAWzMU1invJE0SopJ0fP6Jd9e4OB6abd4oNkSORIvX0-NCYI3PILMVm-p1F8ZXazjTf9aJP7v1o2T0yMVRGuF4YUPGaLrsiq6sAtxl3fN-_4qupyddiFENO53DqiEGEDdh7ZjuE0r2iksrbypyPb_WGjKvMIs6kfYKTwg7QO6OjNjTr8K88EN6ykiSGZifjF9-TgS6VoxJ_aUcUwpTVngEfABk-9-Z5Q9LqHaB7z2V5ICGaloQz54K6D8XS_cmE1OoVW6N1e1zkdcPb2iHtxkevsQyxDI2OyzPiIy_zVgnNb0R7JztwMQVl50WJp13l5p4ymhX_oOqea-r2c9THnvxRzPAftMkpxdgjhrOPIE7HIAohTt1pse7hrqbCfnzS6hiTeWrTENx0Er9A6HzXfwqLr5hKEnAS7cwGmO9a5cm1KiidGtKh_SrQIgGpEE3HTaELQGVhR4GypQQk70LYX3r2U_LT7rINSEYNgGmk7A8FmSf_dzmx5nlKOZFNwbrGaX79WDN9OQ8MCGlE2abfW-sLMg-yQHr-MAHGD9VOOp8ETq80-zisW8Z1xS3qvZuDpzNEeQwpEDHwmRv-p_Vvx9rxcqiYYHOKWT170V2S4S34EiQUJpx8benWFhQrG7s69Zglp2RqfwGLGZa-9diLfpffcOgRoa_2NYzQMnKN1qiYuPuW1qbdW6VcKwL_FwrjVgd5Msp2pVOVTu9fUpNk=",
+         "bookingUrl": "/zh-tw/booking/?direct=true&locale=zh-tw&currency=twd&passengers=1-0-0&token=HhcIKru1CuxCp2Bh10VebnVQnKyiuexpowqFI4Pvq_98GFyjibA0ahgTy_Q-dUKA6lTS6tGhdNvjD0y43xqYyahYCs8nhAq1eeNPN6wtI_Gx7Ty8vhLhd6O4OBn6hriB4lwoojWBhvsLhvj6rMcuJr79HlI2vfefuWYSf-p2AFFkJ7RAVTWy7QUOgqOin1hWA3MM-Wdsc9Fqrdn9bX4tKO4QFTAohRMdbGm42q2yoa7YoywnN2mN1qIL5T1O3icbpPXXYeKYOxwGv8bcHHFMSJ-K09jAicYsj7d956Jc1X-80ECUYBScoRLqrKc6Am9E50VWp1grnt5FE11FdV8bBa0q4yR9iD1CyBJuwzerZZnspKYW5PyecKjhOIeznLccvAjWDMmqJsU5ViRIe90cNZy_kXWb_Wlhq1fWhmP-W1JC67U6NCqJ5cDXm2Thc1soO5_RTY0yTF4T9Vl1CHYxSP7jHvObK6eKhE-sSDHiWGYDJFyxAN7MYngKiDJzUfY8MzeW3nrdlmykvFNCwEfkSfzWIotRUqGgg7wX4D5K1JMSpxrvFeeDOZZAGk4nbDcFldjR43N2UjzpOw_rwi2cfxMz60-6pXPszISkoe5szWJ1hOF3YjwnjWxlxe2QZzk4RvA1mpz6tcl6G5QxgpH0MnIFPctxWKNYNwY0IdU-6H95weLGjKJRMjuW97rF-qkqhzG3IOjxjjexDJQdi_Hjvmi50pAWzMU1invJE0SopJ0fP6Jd9e4OB6abd4oNkSORIvX0-NCYI3PILMVm-p1F8ZXazjTf9aJP7v1o2T0yMVRGuF4YUPGaLrsiq6sAtxl3fN-_4qupyddiFENO53DqiEGEDdh7ZjuE0r2iksrbypyPb_WGjKvMIs6kfYKTwg7QO6OjNjTr8K88EN6ykiSGZifjF9-TgS6VoxJ_aUcUwpTVngEfABk-9-Z5Q9LqHaB7z2V5ICGaloQz54K6D8XS_cmE1OoVW6N1e1zkdcPb2iHtxkevsQyxDI2OyzPiIy_zVgnNb0R7JztwMQVl50WJp13l5p4ymhX_oOqea-r2c9THnvxRzPAftMkpxdgjhrOPIE7HIAohTt1pse7hrqbCfnzS6hiTeWrTENx0Er9A6HzXfwqLr5hKEnAS7cwGmO9a5cm1KiidGtKh_SrQIgGpEE3HTaELQGVhR4GypQQk70LYX3r2U_LT7rINSEYNgGmk7A8FmSf_dzmx5nlKOZFNwbrGaX79WDN9OQ8MCGlE2abfW-sLMg-yQHr-MAHGD9VOOp8ETq80-zisW8Z1xS3qvZuDpzNEeQwpEDHwmRv-p_Vvx9rxcqiYYHOKWT170V2S4S34EiQUJpx8benWFhQrG7s69Zglp2RqfwGLGZa-9diLfpffcOgRoa_2NYzQMnKN1qiYuPuW1qbdW6VcKwL_FwrjVgd5Msp2pVOVTu9fUpNk%3D&searchType=return&searchBags=0.0",
+         "trackingPixel": "https://www.kiwi.com/pixel?affilid=skypicker&currency=TWD&flightsId=1712149051660000b0714c90_0%7C1490209f516600000ed5158d_0%7C209f1712516b00002088fdf5_0&from=TPE&lang=en&passengers=1&searchBags=0.0&to=NRT&booking_token=HhcIKru1CuxCp2Bh10VebnVQnKyiuexpowqFI4Pvq_98GFyjibA0ahgTy_Q-dUKA6lTS6tGhdNvjD0y43xqYyahYCs8nhAq1eeNPN6wtI_Gx7Ty8vhLhd6O4OBn6hriB4lwoojWBhvsLhvj6rMcuJr79HlI2vfefuWYSf-p2AFFkJ7RAVTWy7QUOgqOin1hWA3MM-Wdsc9Fqrdn9bX4tKO4QFTAohRMdbGm42q2yoa7YoywnN2mN1qIL5T1O3icbpPXXYeKYOxwGv8bcHHFMSJ-K09jAicYsj7d956Jc1X-80ECUYBScoRLqrKc6Am9E50VWp1grnt5FE11FdV8bBa0q4yR9iD1CyBJuwzerZZnspKYW5PyecKjhOIeznLccvAjWDMmqJsU5ViRIe90cNZy_kXWb_Wlhq1fWhmP-W1JC67U6NCqJ5cDXm2Thc1soO5_RTY0yTF4T9Vl1CHYxSP7jHvObK6eKhE-sSDHiWGYDJFyxAN7MYngKiDJzUfY8MzeW3nrdlmykvFNCwEfkSfzWIotRUqGgg7wX4D5K1JMSpxrvFeeDOZZAGk4nbDcFldjR43N2UjzpOw_rwi2cfxMz60-6pXPszISkoe5szWJ1hOF3YjwnjWxlxe2QZzk4RvA1mpz6tcl6G5QxgpH0MnIFPctxWKNYNwY0IdU-6H95weLGjKJRMjuW97rF-qkqhzG3IOjxjjexDJQdi_Hjvmi50pAWzMU1invJE0SopJ0fP6Jd9e4OB6abd4oNkSORIvX0-NCYI3PILMVm-p1F8ZXazjTf9aJP7v1o2T0yMVRGuF4YUPGaLrsiq6sAtxl3fN-_4qupyddiFENO53DqiEGEDdh7ZjuE0r2iksrbypyPb_WGjKvMIs6kfYKTwg7QO6OjNjTr8K88EN6ykiSGZifjF9-TgS6VoxJ_aUcUwpTVngEfABk-9-Z5Q9LqHaB7z2V5ICGaloQz54K6D8XS_cmE1OoVW6N1e1zkdcPb2iHtxkevsQyxDI2OyzPiIy_zVgnNb0R7JztwMQVl50WJp13l5p4ymhX_oOqea-r2c9THnvxRzPAftMkpxdgjhrOPIE7HIAohTt1pse7hrqbCfnzS6hiTeWrTENx0Er9A6HzXfwqLr5hKEnAS7cwGmO9a5cm1KiidGtKh_SrQIgGpEE3HTaELQGVhR4GypQQk70LYX3r2U_LT7rINSEYNgGmk7A8FmSf_dzmx5nlKOZFNwbrGaX79WDN9OQ8MCGlE2abfW-sLMg-yQHr-MAHGD9VOOp8ETq80-zisW8Z1xS3qvZuDpzNEeQwpEDHwmRv-p_Vvx9rxcqiYYHOKWT170V2S4S34EiQUJpx8benWFhQrG7s69Zglp2RqfwGLGZa-9diLfpffcOgRoa_2NYzQMnKN1qiYuPuW1qbdW6VcKwL_FwrjVgd5Msp2pVOVTu9fUpNk=",
+         "itineraryProvider": {
+          "code": "KIWI",
+          "name": "Kiwi.com",
+          "subprovider": null,
+          "contentProvider": {
+           "code": "KIWI"
+          },
+          "id": "ItineraryProvider:KIWI"
+         },
+         "price": {
+          "amount": "13414.913668"
+         },
+         "priceEur": {
+          "amount": "373.23"
+         },
+         "priceLocks": {
+          "priceLocksCurr": [
+           {
+            "default": true,
+            "price": {
+             "amount": "1201.7",
+             "roundedFormattedValue": "NT$1,202"
+            }
+           }
+          ],
+          "priceLocksEur": [
+           {
+            "default": true,
+            "price": {
+             "amount": "33.43",
+             "roundedFormattedValue": "33 €"
+            }
+           }
+          ]
+         },
+         "kiwiProduct": "KIWI_GUARANTEE",
+         "disruptionTreatment": "DISRUPTION_PROTECTION",
+         "usRulesApply": null
+        }
+       }
+      ]
+     },
+     "travelHack": {
+      "isTrueHiddenCity": false,
+      "isVirtualInterlining": true,
+      "isThrowawayTicket": false
+     },
+     "isVanilla": false,
+     "duration": 44700,
+     "pnrCount": 3,
+     "partnerships": [],
+     "legacyId": "1712149051660000b0714c90_0-1490209f516600000ed5158d_0-209f1712516b00002088fdf5_0",
+     "stopover": {
+      "nightsCount": 5,
+      "arrival": {
+       "type": "AIRPORT",
+       "city": {
+        "name": "東京",
+        "id": "City:tokyo_jp"
+       },
+       "id": "Station:airport:NRT"
+      },
+      "departure": {
+       "type": "AIRPORT",
+       "city": {
+        "name": "東京",
+        "id": "City:tokyo_jp"
+       },
+       "id": "Station:airport:NRT"
+      },
+      "duration": 7590
+     },
+     "lastAvailable": {
+      "seatsLeft": null
+     },
+     "isRyanair": false,
+     "benefitsData": {
+      "automaticCheckinAvailable": true,
+      "instantChatSupportAvailable": true,
+      "disruptionProtectionAvailable": true,
+      "guaranteeAvailable": true,
+      "guaranteeFee": {
+       "roundedAmount": "1398"
+      },
+      "guaranteeFeeEur": {
+       "amount": "38.8932"
+      },
+      "searchReferencePrice": {
+       "roundedAmount": "12017"
+      },
+      "guaranteeFlexiFee": null,
+      "flexiFeeEur": null
+     },
+     "isAirBaggageBundleEligible": null,
+     "testEligibilityInformation": {
+      "paretoABTestNewItinerary": null
+     },
+     "kiwiClub": {
+      "status": "NONE",
+      "flexiPrice": null,
+      "flexi": null,
+      "fupLimit": null
+     },
+     "checkinDetails": {
+      "type": "UNAVAILABLE",
+      "items": []
+     }
+    }
+   ]
+  },
+  "message": "Success"
+ }
+}

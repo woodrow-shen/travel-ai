@@ -104,6 +104,22 @@ async def test_kiwi_search_deals_parses_itineraries():
     await client.close()
 
 
+async def test_kiwi_search_flights_allows_connections():
+    """Kiwi treats stops=0 as direct-only; monitoring must see connecting fares too."""
+    from app.clients.kiwi_client import KiwiClient
+
+    with patch("app.clients.kiwi_client.settings") as mock_settings:
+        mock_settings.RAPIDAPI_KEY = "test-key"
+        mock_settings.RAPIDAPI_KIWI_HOST = "flights-scraper-real-time.p.rapidapi.com"
+        client = KiwiClient()
+
+    get = AsyncMock(return_value=_mock_response(200, {"status": True, "data": {"itineraries": []}}))
+    with patch.object(client._client, "get", get):
+        await client.search_flights("TPE", "NRT", "2027-01-20")
+    assert get.await_args.kwargs["params"]["stops"] == 2
+    await client.close()
+
+
 async def test_kiwi_search_flights():
     from app.clients.kiwi_client import KiwiClient
 
@@ -131,22 +147,37 @@ async def test_kiwi_search_flights():
 # --- Normalizer tests ---
 
 
-def test_extract_kiwi_price():
+def _kiwi_real():
+    import json
+    from pathlib import Path
+
+    return json.loads((Path(__file__).parent / "fixtures" / "kiwi_flights.json").read_text())
+
+
+def test_extract_kiwi_price_real_oneway():
+    """Real Kiwi shape (captured 2026-12-10): price.amount string + sector.sectorSegments."""
     from app.clients.normalizer import extract_kiwi_price
 
-    itin = {
-        "price": {"raw": 3200.0, "currency": "TWD"},
-        "legs": [{
-            "carriers": {"marketing": [{"alternateId": "TG"}]},
-            "stopCount": 1,
-            "departure": "2026-04-01T10:30:00",
-        }],
-    }
-    result = extract_kiwi_price(itin)
+    direct, one_stop = _kiwi_real()["oneway"]["data"]["itineraries"]
+    result = extract_kiwi_price(direct)
     assert result is not None
-    assert result["price"] == 3200.0
-    assert result["airline"] == "TG"
+    assert result["price"] == 9004.0
+    assert result["currency"] == "TWD"
+    assert result["stops"] == 0
+    assert result["departure_date"] == "2027-01-20"
+    assert result["airline"]
+
+    assert extract_kiwi_price(one_stop)["stops"] >= 1
+
+
+def test_extract_kiwi_price_real_roundtrip_uses_outbound():
+    from app.clients.normalizer import extract_kiwi_price
+
+    rt = _kiwi_real()["roundtrip"]["data"]["itineraries"][0]
+    result = extract_kiwi_price(rt)
+    assert result["price"] == 12017.0
     assert result["stops"] == 1
+    assert result["departure_date"] == "2027-01-20"
 
 
 def test_extract_kiwi_price_invalid():

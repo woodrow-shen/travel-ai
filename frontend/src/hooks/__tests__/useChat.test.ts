@@ -1,4 +1,4 @@
-import { renderHook, act } from "@testing-library/react";
+import { renderHook, act, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useChat } from "../useChat";
 import { useChatStore } from "@/stores/chat";
@@ -6,7 +6,7 @@ import { useChatStore } from "@/stores/chat";
 type OnEvent = (event: { type: string; data: string }) => void;
 
 vi.mock("@/lib/api", () => ({
-  api: { streamSSE: vi.fn() },
+  api: { streamSSE: vi.fn(), get: vi.fn() },
 }));
 
 import { api } from "@/lib/api";
@@ -83,5 +83,54 @@ describe("useChat", () => {
 
     act(() => result.current.sendMessage("again"));
     expect(lastStream().body.session_id).toBeUndefined();
+  });
+
+  it("keeps the session id in localStorage so a reload can continue", () => {
+    const { result } = renderHook(() => useChat());
+    act(() => result.current.sendMessage("first"));
+    act(() => {
+      lastStream().onEvent({ type: "done", data: JSON.stringify({ session_id: "s-1" }) });
+    });
+
+    const saved = JSON.parse(localStorage.getItem("travel-ai-chat") ?? "{}");
+    expect(saved.state).toEqual({ sessionId: "s-1" });
+  });
+
+  it("restores the messages of the saved session", async () => {
+    useChatStore.setState({ sessionId: "s-1" });
+    vi.mocked(api.get).mockResolvedValue({
+      session_id: "s-1",
+      title: "TPE",
+      messages: [
+        { role: "user", content: "TPE to NRT?" },
+        { role: "assistant", content: "Flights found" },
+      ],
+    });
+    const { result } = renderHook(() => useChat());
+
+    await act(() => result.current.restoreSession());
+
+    expect(api.get).toHaveBeenCalledWith("/chat/s-1");
+    expect(result.current.messages.map((m) => [m.role, m.content])).toEqual([
+      ["user", "TPE to NRT?"],
+      ["assistant", "Flights found"],
+    ]);
+  });
+
+  it("forgets a saved session the server no longer has", async () => {
+    useChatStore.setState({ sessionId: "gone" });
+    vi.mocked(api.get).mockRejectedValue({ detail: "Chat session not found", status_code: 404 });
+    const { result } = renderHook(() => useChat());
+
+    await act(() => result.current.restoreSession());
+
+    await waitFor(() => expect(useChatStore.getState().sessionId).toBeNull());
+    expect(result.current.error).toBeNull();
+  });
+
+  it("does not restore when there is no saved session", async () => {
+    const { result } = renderHook(() => useChat());
+    await act(() => result.current.restoreSession());
+    expect(api.get).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import type { ChatMessage } from "@/types";
 import { generateId } from "@/lib/utils";
 
@@ -20,10 +21,16 @@ interface ChatState {
   setTripId: (tripId: string | null) => void;
   setSessionId: (sessionId: string | null) => void;
   setStatus: (status: string[] | null) => void;
+  /** Replace the message list (restoring a saved session) */
+  setMessages: (messages: ChatMessage[]) => void;
   clearMessages: () => void;
 }
 
-export const useChatStore = create<ChatState>((set) => ({
+// Only the session id is saved to localStorage: the messages live on the server
+// (GET /chat/{id}) and are loaded again after a page reload.
+export const useChatStore = create<ChatState>()(
+  persist(
+    (set) => ({
   messages: [],
   isStreaming: false,
   error: null,
@@ -78,5 +85,13 @@ export const useChatStore = create<ChatState>((set) => ({
 
   setStatus: (status) => set({ status }),
 
+  setMessages: (messages) => set({ messages }),
+
   clearMessages: () => set({ messages: [], error: null, sessionId: null, status: null }),
-}));
+    }),
+    {
+      name: "travel-ai-chat",
+      partialize: (state) => ({ sessionId: state.sessionId }),
+    }
+  )
+);

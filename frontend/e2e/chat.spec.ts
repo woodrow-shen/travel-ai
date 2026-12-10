@@ -47,6 +47,57 @@ test.describe("Chat page", () => {
     expect(requests[1]).toMatchObject({ message: "And Osaka?", session_id: "session-1" });
   });
 
+  test("restores the conversation after a reload and starts over on New chat", async ({ page }) => {
+    const requests: Array<Record<string, unknown>> = [];
+    await page.route("**/api/chat", async (route) => {
+      requests.push(route.request().postDataJSON());
+      await route.fulfill({
+        status: 200,
+        contentType: "text/event-stream",
+        body: sse([
+          ["text", { content: "Flights found." }],
+          ["done", { session_id: "session-1" }],
+        ]),
+      });
+    });
+    await page.route("**/api/chat/session-1", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          session_id: "session-1",
+          title: "TPE to NRT?",
+          messages: [
+            { role: "user", content: "TPE to NRT?" },
+            { role: "assistant", content: "Flights found." },
+          ],
+        }),
+      })
+    );
+
+    await page.goto("/chat");
+    const input = page.getByLabel("Chat message input");
+    await input.fill("TPE to NRT?");
+    await input.press("Enter");
+    await expect(page.getByText("Flights found.")).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText("TPE to NRT?")).toBeVisible();
+    await expect(page.getByText("Flights found.")).toBeVisible();
+
+    await input.fill("And Osaka?");
+    await input.press("Enter");
+    await expect.poll(() => requests.length).toBe(2);
+    expect(requests[1]).toMatchObject({ message: "And Osaka?", session_id: "session-1" });
+
+    await page.getByRole("button", { name: "New chat" }).click();
+    await expect(page.getByText("Travel AI Assistant")).toBeVisible();
+    await input.fill("Fresh start");
+    await input.press("Enter");
+    await expect.poll(() => requests.length).toBe(3);
+    expect(requests[2].session_id).toBeUndefined();
+  });
+
   test("is reachable from the header", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Chat" }).first().click();

@@ -3,6 +3,13 @@
 import { useCallback, useRef } from "react";
 import { api } from "@/lib/api";
 import { useChatStore } from "@/stores/chat";
+import { generateId } from "@/lib/utils";
+
+interface SessionResponse {
+  session_id: string;
+  title: string | null;
+  messages: { role: "user" | "assistant"; content: string }[];
+}
 
 /** Parse an SSE data payload; the backend always sends JSON objects. */
 function parseData(data: string): Record<string, unknown> | null {
@@ -102,6 +109,29 @@ export function useChat() {
     ]
   );
 
+  /** Load the saved session's messages after a page reload. */
+  const restoreSession = useCallback(async () => {
+    const { sessionId: savedId, messages: current } = useChatStore.getState();
+    if (!savedId || current.length > 0) return;
+    try {
+      const session = await api.get<SessionResponse>(`/chat/${savedId}`);
+      // The user may have started typing meanwhile: never overwrite a live conversation
+      const state = useChatStore.getState();
+      if (state.sessionId !== savedId || state.messages.length > 0) return;
+      state.setMessages(
+        session.messages.map((m) => ({
+          id: generateId(),
+          role: m.role,
+          content: m.content,
+          timestamp: "",
+        }))
+      );
+    } catch {
+      // Gone (404) or belongs to another account: start fresh
+      if (useChatStore.getState().sessionId === savedId) setSessionId(null);
+    }
+  }, [setSessionId]);
+
   const stopStreaming = useCallback(() => {
     abortRef.current?.abort();
     finishStreaming();
@@ -115,6 +145,7 @@ export function useChat() {
     status,
     sendMessage,
     stopStreaming,
+    restoreSession,
     setTripId,
     clearMessages,
   };

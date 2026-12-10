@@ -8,10 +8,25 @@ import { Button } from "@/components/ui/Button";
 
 export function ChatWindow() {
   const t = useTranslations("chat");
-  const { messages, isStreaming, error, status, sendMessage, stopStreaming } = useChat();
+  const {
+    messages,
+    isStreaming,
+    error,
+    status,
+    sendMessage,
+    stopStreaming,
+    restoreSession,
+    clearMessages,
+  } = useChat();
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // After a reload, show the conversation the user was having
+  useEffect(() => {
+    void restoreSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -61,6 +76,13 @@ export function ChatWindow() {
           </div>
         ) : (
           <div className="mx-auto flex max-w-3xl flex-col gap-4">
+            {!isStreaming && (
+              <div className="flex justify-end">
+                <Button type="button" variant="secondary" size="sm" onClick={clearMessages}>
+                  {t("newChat")}
+                </Button>
+              </div>
+            )}
             {messages.map((msg) => (
               <ChatMessage key={msg.id} message={msg} />
             ))}

@@ -1,4 +1,5 @@
 import logging
+import re
 from collections.abc import AsyncGenerator
 from typing import Any
 
@@ -18,6 +19,19 @@ _DISPATCH_AGENTS = {
     "dispatch_itinerary": "itinerary",
     "dispatch_budget": "budget",
 }
+
+_TOOL_MARKER = re.compile(r"^\[Tools used: [^\]]*\]\n")
+
+
+def display_history(messages: list) -> list[dict]:
+    """Stored history as the user saw it: text turns without the tools-used marker."""
+    return [
+        {"role": m["role"], "content": _TOOL_MARKER.sub("", m["content"], count=1)}
+        for m in messages
+        if isinstance(m, dict)
+        and m.get("role") in ("user", "assistant")
+        and isinstance(m.get("content"), str)
+    ]
 
 
 def _clean_history(history: list) -> list[dict]:

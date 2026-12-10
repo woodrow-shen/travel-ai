@@ -78,3 +78,42 @@ async def test_chat_streams_and_remembers_the_conversation(
         "And Osaka?",
         "[Tools used: dispatch_search]\nFlights found",
     ]
+
+
+async def test_get_session_returns_messages_without_tool_marker(
+    client: AsyncClient, auth_headers, db_session: AsyncSession, test_user
+):
+    session = ChatSession(
+        user_id=test_user.id,
+        title="TPE to NRT?",
+        messages=[
+            {"role": "user", "content": "TPE to NRT?"},
+            {"role": "assistant", "content": "[Tools used: dispatch_search]\nFlights found"},
+        ],
+    )
+    db_session.add(session)
+    await db_session.commit()
+
+    resp = await client.get(f"/api/v1/chat/{session.id}", headers=auth_headers)
+
+    assert resp.status_code == 200
+    assert resp.json() == {
+        "session_id": str(session.id),
+        "title": "TPE to NRT?",
+        "messages": [
+            {"role": "user", "content": "TPE to NRT?"},
+            {"role": "assistant", "content": "Flights found"},
+        ],
+    }
+
+
+async def test_get_session_of_another_user_is_404(
+    client: AsyncClient, auth_headers, db_session: AsyncSession, premium_user
+):
+    session = ChatSession(user_id=premium_user.id, title="secret", messages=[])
+    db_session.add(session)
+    await db_session.commit()
+
+    resp = await client.get(f"/api/v1/chat/{session.id}", headers=auth_headers)
+
+    assert resp.status_code == 404

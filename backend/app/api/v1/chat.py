@@ -13,11 +13,31 @@ from app.dependencies import get_current_user
 from app.models.chat_session import ChatSession
 from app.models.user import User
 from app.schemas.chat import ChatRequest
-from app.services.chat_service import ChatService
+from app.services.chat_service import ChatService, display_history
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+@router.get("/{session_id}")
+async def get_session(
+    session_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Messages of one of the user's chat sessions, to restore the chat after a reload."""
+    result = await db.execute(
+        select(ChatSession).where(ChatSession.id == session_id, ChatSession.user_id == user.id)
+    )
+    session = result.scalar_one_or_none()
+    if session is None:
+        raise HTTPException(status_code=404, detail="Chat session not found")
+    return {
+        "session_id": str(session.id),
+        "title": session.title,
+        "messages": display_history(session.messages or []),
+    }
 
 
 @router.post("")

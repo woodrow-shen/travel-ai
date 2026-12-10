@@ -73,6 +73,7 @@ Travel-AI 是一個智能旅遊聚合平台，透過多代理 AI 系統（基於
 
 - **事件類型**：`text`（AI 回覆片段，逐字串流）、`status`（正在工作的專職代理，前端顯示進度，如「正在搜尋航班與飯店」）、`done`（結束，附 `session_id`）
 - **對話記憶**：同一對話（帶 `session_id`）會記得前文，可接續提問（如「那改成大阪呢？」）；保留最近 20 則訊息
+- **重新整理後接續**：重新整理頁面後顯示原本的對話並可繼續；「新對話」按鈕可開始新的對話
 - **多代理協調**：Coordinator Agent 解析意圖後分派至專職代理，支援並行執行
 
 ### 3.2 機票搜尋
@@ -374,6 +375,7 @@ RapidAPI 免費額度（每月，依回應 header 實測）：Google Flights 110
 | Trips | CRUD `/trips` | JWT | 行程管理 |
 | Itineraries | `POST /itineraries` | JWT | 行程表生成 |
 | Chat | `POST /chat` | JWT | SSE 串流聊天 |
+| Chat | `GET /chat/{session_id}` | JWT | 讀回自己的對話訊息 |
 | Subscriptions | CRUD `/subscriptions` | JWT | 訂閱管理 |
 | Subscriptions | `POST /subscriptions/emails` | JWT | 新增接收 Email |
 | Subscriptions | `GET /subscriptions/emails/verify` | Token | 驗證 Email |

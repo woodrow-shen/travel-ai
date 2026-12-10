@@ -150,7 +150,7 @@ All IDs are UUIDs. JSONB columns for flexible data (`raw_data`, `metadata`, `sch
 | Compare | `POST /compare/flights`, `POST /compare/hotels` | JWT |
 | Trips | `GET /`, `POST /`, `GET /{id}`, `PATCH /{id}`, `DELETE /{id}` | JWT |
 | Itineraries | `POST /` | JWT |
-| Chat | `POST /` (SSE stream: `status`, `text`, `done` events; pass `session_id` to continue) | JWT |
+| Chat | `POST /` (SSE stream: `status`, `text`, `done` events; pass `session_id` to continue), `GET /{session_id}` (restore after reload) | JWT |
 | Subscriptions | CRUD + `POST /emails`, `GET /emails`, `DELETE /emails/{id}`, `GET /emails/verify`, `GET /unsubscribe` | JWT (verify/unsub are token-based) |
 | Users | `GET /preferences`, `PATCH /preferences` | JWT |
 

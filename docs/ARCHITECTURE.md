@@ -186,6 +186,7 @@ All endpoints are under the `/api/v1/` prefix.
 | Method | Path      | Description                                          |
 |--------|-----------|------------------------------------------------------|
 | POST   | `/chat`   | Send message (optional `session_id`); returns SSE stream: `status` `{agents}`, `text` `{content}`, `done` `{session_id}` |
+| GET    | `/chat/{session_id}` | Messages of one of the user's sessions (404 otherwise), `[Tools used: ...]` prefix removed; used to restore the chat after a reload |
 
 **Subscriptions (JWT required, except token-based verify/unsubscribe)**
 
@@ -324,7 +325,7 @@ Converts provider-specific flight data into a unified format:
 |----------------|------------------------------------------|
 | `useAuth()`    | Authentication state + Google login flow |
 | `useSearch()`  | Search form state and result management  |
-| `useChat()`    | SSE streaming, agent status, sends `session_id` back |
+| `useChat()`    | SSE streaming, agent status, sends `session_id` back; `restoreSession()` reloads the saved session (id kept in localStorage) |
 | `useTrip()`    | Trip CRUD management                     |
 | `useCompare()` | Comparison logic and state               |
 | `useMonitor()`  | Price history + notification fetching    |
@@ -843,7 +844,7 @@ Note: CI does not spin up Redis. Tests that require Redis should degrade gracefu
 - Native browser support via `EventSource` API.
 - Compatible with HTTP/2 and standard reverse proxies without special configuration.
 
-**Flow (0.8.0):** `POST /chat` commits the chat session, then streams. The coordinator runs `BaseAgent.run_stream()`: Claude's text is streamed as `text` events, and each dispatch tool call becomes a `status` event naming the specialist agents (specialists themselves run non-streaming). After the stream, the plain-text history is saved in a separate DB session (the request session may be closed by then) and `done` returns `session_id`, which the frontend sends back on the next message. History holds only user/assistant text (last 20 messages); tool calls are not replayed, so a stored reply is prefixed with `[Tools used: ...]`, and the coordinator prompt says such replies came from real tool results. Without that, Claude later claimed its earlier (real) figures were invented.
+**Flow (0.8.0):** `POST /chat` commits the chat session, then streams. The coordinator runs `BaseAgent.run_stream()`: Claude's text is streamed as `text` events, and each dispatch tool call becomes a `status` event naming the specialist agents (specialists themselves run non-streaming). After the stream, the plain-text history is saved in a separate DB session (the request session may be closed by then) and `done` returns `session_id`, which the frontend sends back on the next message. History holds only user/assistant text (last 20 messages); tool calls are not replayed, so a stored reply is prefixed with `[Tools used: ...]`, and the coordinator prompt says such replies came from real tool results. Without that, Claude later claimed its earlier (real) figures were invented. The frontend keeps only `session_id` in localStorage (zustand `persist`); after a page reload `GET /chat/{session_id}` returns the stored messages without the prefix, and a session that is gone (404) is forgotten. "New chat" clears the id.
 
 ### ADR-9: next-intl for Frontend i18n
 

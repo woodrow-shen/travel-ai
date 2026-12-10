@@ -7,6 +7,17 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 **Versioning**: `MAJOR.MINOR.PATCH` — Minor (new features, API changes) and patch (bug fixes, tests, docs) are bumped by the dev team. Major bumps (1.0.0, 2.0.0, ...) are owner-decided only.
 
+## [0.8.1] - 2026-12-10
+
+### Added
+
+- **`GET /chat/{session_id}`**: Returns the messages of one of the user's chat sessions (404 for others), with the internal `[Tools used: ...]` prefix removed
+- **"New chat" button**: Clears the conversation and starts a new session
+
+### Fixed
+
+- **Reload lost the chat**: Messages and `session_id` lived only in memory, so a page reload started a new conversation and Claude forgot the context. The session id is now kept in localStorage and the messages are loaded again from the server
+
 ## [0.8.0] - 2026-12-10
 
 ### Added

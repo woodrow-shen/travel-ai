@@ -57,6 +57,8 @@ async def test_chat_streams_and_remembers_the_conversation(
     finally:
         await engine.dispose()
 
+    # Without no-transform, `next start` gzips the proxied stream and holds it back until the end
+    assert "no-transform" in first.headers["cache-control"]
     assert [e for e, _ in events] == ["status", "text", "text", "done"]
     assert events[0][1] == {"agents": ["search"]}
     assert events[1][1] == {"content": "Flights "}

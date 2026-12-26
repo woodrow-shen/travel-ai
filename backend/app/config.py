@@ -92,7 +92,7 @@ class Settings(BaseSettings):
     def is_development(self) -> bool:
         return self.ENV in ("development", "test")
 
-    model_config = {"env_file": _env_file, "extra": "ignore"}
+    model_config = {"env_file": _env_file, "extra": "ignore", "hide_input_in_errors": True}
 
 
 settings = Settings()

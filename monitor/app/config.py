@@ -51,7 +51,7 @@ class MonitorSettings(BaseSettings):
             raise ValueError(f"SECRET_KEY must be set to a private value when ENV={self.ENV}")
         return self
 
-    model_config = {"env_file": ".env", "extra": "ignore"}
+    model_config = {"env_file": ".env", "extra": "ignore", "hide_input_in_errors": True}
 
 
 settings = MonitorSettings()

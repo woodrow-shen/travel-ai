@@ -57,3 +57,10 @@ def test_admin_needs_a_password():
 def test_database_url_uses_the_async_driver(url):
     """Railway provides postgresql://, which SQLAlchemy would open with a sync driver."""
     assert _settings(DATABASE_URL=url).DATABASE_URL == "postgresql+asyncpg://u:p@h:5432/d"
+
+
+def test_errors_do_not_print_other_secrets():
+    """The startup error ends up in logs, so it must not include the settings' values."""
+    with pytest.raises(ValidationError) as exc:
+        _settings(SECRET_KEY="")
+    assert "input_value" not in str(exc.value)

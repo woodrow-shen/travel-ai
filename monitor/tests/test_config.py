@@ -27,3 +27,10 @@ def test_development_allows_default_secret():
 @pytest.mark.parametrize("url", ["postgres://u:p@h/d", "postgresql://u:p@h/d"])
 def test_database_url_uses_the_async_driver(url):
     assert _settings(DATABASE_URL=url).DATABASE_URL == "postgresql+asyncpg://u:p@h/d"
+
+
+def test_errors_do_not_print_other_secrets():
+    """The startup error ends up in logs, so it must not include the settings' values."""
+    with pytest.raises(ValidationError) as exc:
+        _settings(SECRET_KEY="")
+    assert "input_value" not in str(exc.value)

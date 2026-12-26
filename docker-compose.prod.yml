@@ -1,4 +1,20 @@
 services:
+  # Applies database migrations once, before backend and monitor start
+  migrate:
+    build:
+      context: ./backend
+      target: production
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      - ENV=production
+      - DATABASE_URL
+      - SECRET_KEY
+      - JWT_SECRET_KEY
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   backend:
     build:
       context: ./backend
@@ -13,28 +29,48 @@ services:
       - FRONTEND_URL
       - BACKEND_URL
       - SECRET_KEY
+      - JWT_SECRET_KEY
+      - JWT_ALGORITHM
+      - JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+      - JWT_REFRESH_TOKEN_EXPIRE_DAYS
       - GOOGLE_CLIENT_ID
       - GOOGLE_CLIENT_SECRET
       - GOOGLE_REDIRECT_URI
-      - OPENAI_API_KEY
       - ANTHROPIC_API_KEY
+      - ANTHROPIC_MODEL
+      - RAPIDAPI_KEY
+      - RAPIDAPI_KIWI_HOST
+      - RAPIDAPI_GOOGLE_FLIGHTS_HOST
+      - RAPIDAPI_CACHE_TTL
+      - SMTP_HOST
+      - SMTP_PORT
+      - SMTP_USER
+      - SMTP_PASSWORD
+      - EMAIL_FROM
+      - EMAIL_FROM_NAME
       - ALLOW_TIER_SWITCH=false
+      - ADMIN_ENABLED
+      - ADMIN_USERNAME
+      - ADMIN_PASSWORD
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   frontend:
     build:
       context: ./frontend
       target: production
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://backend:8000}
     expose:
       - "3000"
     environment:
       - NODE_ENV=production
-      - NEXT_PUBLIC_API_URL
     depends_on:
       - backend
     restart: unless-stopped
@@ -45,14 +81,26 @@ services:
       target: production
     environment:
       - ENV=production
-      - DEBUG=false
       - DATABASE_URL
       - REDIS_URL
+      - SECRET_KEY
+      - BACKEND_URL
+      - RAPIDAPI_KEY
+      - RAPIDAPI_KIWI_HOST
+      - RAPIDAPI_GOOGLE_FLIGHTS_HOST
+      - SMTP_HOST
+      - SMTP_PORT
+      - SMTP_USER
+      - SMTP_PASSWORD
+      - EMAIL_FROM
+      - EMAIL_FROM_NAME
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: always
 
   db:

@@ -1,8 +1,8 @@
 FROM node:22-slim AS base
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 
 COPY . .
 
@@ -10,6 +10,9 @@ FROM base AS development
 CMD ["npm", "run", "dev"]
 
 FROM base AS builder
+# next build writes the /api proxy target into the output, so it must be known here.
+# Setting it only at runtime has no effect. Railway passes its variables to ARGs.
+ARG NEXT_PUBLIC_API_URL
 RUN npm run build
 
 FROM node:22-slim AS production

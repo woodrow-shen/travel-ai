@@ -20,4 +20,7 @@ RUN uv pip install --system ".[dev]"
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
 
 FROM base AS production
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+# Safe by default: production refuses to start with the public default secrets
+ENV ENV=production DEBUG=false
+# Railway sets PORT and sends its health checks there
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 4"]

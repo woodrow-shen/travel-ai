@@ -17,4 +17,5 @@ RUN uv pip install --system ".[dev]"
 CMD ["python", "-m", "app.main"]
 
 FROM base AS production
+ENV ENV=production
 CMD ["python", "-m", "app.main"]

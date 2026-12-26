@@ -31,7 +31,7 @@ test.describe("Trip page", () => {
 
     await page.goto("/trip");
 
-    await expect(page.getByLabel("Loading trips...")).toBeVisible();
+    await expect(page.getByLabel("Loading...")).toBeVisible();
 
     resolveTrips();
 

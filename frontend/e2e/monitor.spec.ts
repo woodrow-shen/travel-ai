@@ -87,7 +87,7 @@ test.describe("Monitor — Authenticated, with subscriptions", () => {
     await expect(page.getByText("Price Trend")).not.toBeVisible();
 
     // Select a route
-    await page.locator("#route-selector").selectOption("TPE-NRT");
+    await page.locator("#route-selector").selectOption("TPE-NRT--");
 
     // Chart section appears
     await expect(page.getByText("Price Trend")).toBeVisible();
@@ -103,7 +103,7 @@ test.describe("Monitor — Authenticated, with subscriptions", () => {
 
     await page.goto("/monitor");
 
-    await page.locator("#route-selector").selectOption("TPE-NRT");
+    await page.locator("#route-selector").selectOption("TPE-NRT--");
 
     await expect(
       page.getByText("No price data available")
@@ -153,7 +153,7 @@ test.describe("Monitor — Authenticated, with subscriptions", () => {
     await page.locator("p.font-semibold", { hasText: "TPE → NRT" }).click();
 
     // Route selector should now have TPE-NRT selected
-    await expect(page.locator("#route-selector")).toHaveValue("TPE-NRT");
+    await expect(page.locator("#route-selector")).toHaveValue("TPE-NRT--");
 
     // Chart section should appear
     await expect(page.getByText("Price Trend")).toBeVisible();

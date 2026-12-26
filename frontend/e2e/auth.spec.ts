@@ -34,7 +34,7 @@ test.describe("Auth flow", () => {
     await page.getByText("Test User").click();
     await page.getByText("Sign out").first().click();
 
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/en");
   });
 
   test("unauthenticated user sees sign in on settings pages", async ({ page }) => {
@@ -97,7 +97,7 @@ test.describe("User menu", () => {
     await page.getByText("Test User").click();
     await page.getByRole("link", { name: "Subscriptions" }).click();
 
-    await expect(page).toHaveURL("/settings/subscriptions");
+    await expect(page).toHaveURL("/en/settings/subscriptions");
     await expect(page.getByText("Subscription Management")).toBeVisible();
   });
 
@@ -109,7 +109,7 @@ test.describe("User menu", () => {
     await page.getByText("Test User").click();
     await page.getByRole("link", { name: "Preferences" }).click();
 
-    await expect(page).toHaveURL("/settings/preferences");
+    await expect(page).toHaveURL("/en/settings/preferences");
     await expect(page.getByRole("heading", { name: "Preferences" })).toBeVisible();
   });
 });

@@ -30,7 +30,7 @@ test.describe("Search → Results → Compare flow", () => {
 
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
     await expect(page.getByText("2 results found")).toBeVisible();
     await expect(page.getByText("China Airlines")).toBeVisible();
     await expect(page.getByText("EVA Air")).toBeVisible();
@@ -44,7 +44,7 @@ test.describe("Search → Results → Compare flow", () => {
     await page.getByLabel("Departure").fill("2026-04-01");
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
 
     const compareButtons = page.getByRole("button", { name: "Compare" });
     await compareButtons.nth(0).click();
@@ -53,7 +53,7 @@ test.describe("Search → Results → Compare flow", () => {
     await expect(page.getByText("2 selected")).toBeVisible();
 
     await page.locator(".fixed").getByRole("link", { name: "Compare" }).click();
-    await expect(page).toHaveURL("/compare");
+    await expect(page).toHaveURL("/en/compare");
 
     await expect(page.getByRole("heading", { name: "Price Comparison" })).toBeVisible();
   });
@@ -66,7 +66,7 @@ test.describe("Search → Results → Compare flow", () => {
     await page.getByLabel("Departure").fill("2026-04-01");
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
     await expect(page.getByText("Low to High")).toBeVisible();
 
     await page.getByText("Low to High").click();
@@ -81,7 +81,7 @@ test.describe("Search → Results → Compare flow", () => {
     await page.getByLabel("Departure").fill("2026-04-01");
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
 
     await page.locator("#sort-by").selectOption("duration");
     await expect(page.locator("#sort-by")).toHaveValue("duration");
@@ -95,7 +95,7 @@ test.describe("Search → Results → Compare flow", () => {
     await page.getByLabel("Departure").fill("2026-04-01");
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
 
     await expect(page.getByText("Low to High")).toBeVisible();
     await page.getByText("Low to High").click();
@@ -131,7 +131,7 @@ test.describe("Search → Results → Compare flow", () => {
 
     resolveFlight();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
     await expect(page.getByText("2 results found")).toBeVisible();
   });
 
@@ -162,7 +162,7 @@ test.describe("Search → Results → Compare flow", () => {
     await page.getByLabel("Departure").fill("2026-04-01");
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
     await expect(page.getByText("No results found")).toBeVisible();
   });
 
@@ -174,7 +174,7 @@ test.describe("Search → Results → Compare flow", () => {
     await page.getByLabel("Departure").fill("2026-04-01");
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
 
     const compareButtons = page.getByRole("button", { name: "Compare" });
 
@@ -195,14 +195,14 @@ test.describe("Search → Results → Compare flow", () => {
     await page.getByLabel("Departure").fill("2026-04-01");
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
 
     const compareButtons = page.getByRole("button", { name: "Compare" });
     await compareButtons.nth(0).click();
     await compareButtons.nth(1).click();
     await expect(page.getByText("2 selected")).toBeVisible();
 
-    await page.getByLabel("Clear selection").click();
+    await page.getByRole("button", { name: "Clear" }).click();
     await expect(page.getByText("selected")).not.toBeVisible();
   });
 
@@ -214,7 +214,7 @@ test.describe("Search → Results → Compare flow", () => {
     await page.getByLabel("Departure").fill("2026-04-01");
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
 
     // Default sort is price asc — EVA Air (14500) comes first
     const firstCard = page.locator("[role=article]").first();
@@ -242,7 +242,7 @@ test.describe("One-way flight search", () => {
 
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
     await expect(page.getByText("2 results found")).toBeVisible();
   });
 
@@ -278,7 +278,7 @@ test.describe("Roundtrip flight search", () => {
 
     await page.getByRole("button", { name: "Search Flights" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
     await expect(page.getByText("1 result found")).toBeVisible();
     // Return label in the card
     await expect(page.getByText("Return", { exact: true }).first()).toBeVisible();
@@ -323,7 +323,7 @@ test.describe("Hotel search flow", () => {
 
     await page.getByRole("button", { name: "Search Hotels" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
     await expect(page.getByText("2 results found")).toBeVisible();
     await expect(page.getByText("Grand Tokyo Hotel")).toBeVisible();
     await expect(page.getByText("Shinjuku Inn")).toBeVisible();
@@ -339,7 +339,7 @@ test.describe("Hotel search flow", () => {
     await page.getByLabel("Check-out").fill("2026-04-05");
     await page.getByRole("button", { name: "Search Hotels" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
 
     // Default sort is price asc — Shinjuku Inn (3000) comes first
     const firstCard = page.locator("[role=article]").first();
@@ -367,7 +367,7 @@ test.describe("Hotel search flow", () => {
     await page.getByLabel("Check-out").fill("2026-04-05");
     await page.getByRole("button", { name: "Search Hotels" }).click();
 
-    await expect(page).toHaveURL("/search");
+    await expect(page).toHaveURL("/en/search");
 
     const compareButtons = page.getByRole("button", { name: "Compare" });
     await compareButtons.nth(0).click();
@@ -375,7 +375,7 @@ test.describe("Hotel search flow", () => {
     await expect(page.getByText("2 selected")).toBeVisible();
 
     await page.locator(".fixed").getByRole("link", { name: "Compare" }).click();
-    await expect(page).toHaveURL("/compare");
+    await expect(page).toHaveURL("/en/compare");
     await expect(page.getByRole("heading", { name: "Price Comparison" })).toBeVisible();
   });
 });

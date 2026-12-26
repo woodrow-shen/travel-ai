@@ -37,6 +37,6 @@ test.describe("Auth callback page", () => {
     await expect(page.getByText("Authentication Failed")).toBeVisible();
 
     await page.getByText("Return to home").click();
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/en");
   });
 });

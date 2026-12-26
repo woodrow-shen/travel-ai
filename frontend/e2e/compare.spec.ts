@@ -30,7 +30,7 @@ test.describe("Compare page", () => {
     await page.getByLabel("Item IDs (comma separated)").fill("flight-1, flight-2");
     await page.getByRole("button", { name: "Compare" }).click();
 
-    await expect(page.getByRole("table", { name: "Price comparison table" })).toBeVisible();
+    await expect(page.getByRole("table")).toBeVisible();
     await expect(page.getByText("TPE → NRT (CI100)")).toBeVisible();
     await expect(page.getByText("TPE → NRT (BR198)")).toBeVisible();
   });
@@ -53,11 +53,11 @@ test.describe("Compare page", () => {
     await page.getByLabel("Item IDs (comma separated)").fill("flight-1, flight-2");
     await page.getByRole("button", { name: "Compare" }).click();
 
-    await expect(page.getByLabel("Loading comparison...")).toBeVisible();
+    await expect(page.getByLabel("Loading...")).toBeVisible();
 
     resolveCompare();
 
-    await expect(page.getByRole("table", { name: "Price comparison table" })).toBeVisible();
+    await expect(page.getByRole("table")).toBeVisible();
   });
 
   test("error alert on API failure", async ({ page }) => {

@@ -1,10 +1,12 @@
+# Ports are published on localhost only. Other devices connect through Tailscale
+# (scripts/tailscale-up.sh), so the LAN cannot reach the database or the API.
 services:
   backend:
     build:
       context: ./backend
       target: production
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file: .env
     depends_on:
       db:
@@ -18,7 +20,7 @@ services:
       context: ./frontend
       target: production
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     env_file: .env
     depends_on:
       - backend
@@ -44,7 +46,7 @@ services:
   db:
     image: postgres:16-alpine
     ports:
-      - "5433:5432"  # host 5433 avoids clashing with other local Postgres; containers still use db:5432
+      - "127.0.0.1:5433:5432"  # host 5433 avoids clashing with other local Postgres; containers still use db:5432
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-travelai}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-travelai_dev_password}
@@ -60,7 +62,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:

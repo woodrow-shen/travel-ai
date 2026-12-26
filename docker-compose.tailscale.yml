@@ -1,0 +1,45 @@
+# Self-hosting for your own devices: production images behind `tailscale serve`.
+# Use scripts/tailscale-up.sh, which sets TAILSCALE_URL. Same containers and database
+# as the dev setup (docker-compose.yml), so only one of the two runs at a time.
+x-app-env: &app-env
+  ENV: production
+  DEBUG: "false"
+  FRONTEND_URL: ${TAILSCALE_URL:?run scripts/tailscale-up.sh}
+  BACKEND_URL: ${TAILSCALE_URL}
+  GOOGLE_REDIRECT_URI: ${TAILSCALE_URL}/api/v1/auth/google/callback
+
+services:
+  migrate:
+    build:
+      context: ./backend
+      target: production
+    command: ["alembic", "upgrade", "head"]
+    env_file: .env
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    environment: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    environment:
+      NODE_ENV: production
+
+  monitor:
+    environment: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Start again with Docker after a reboot
+  db:
+    restart: unless-stopped
+
+  redis:
+    restart: unless-stopped

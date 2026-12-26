@@ -1,4 +1,11 @@
+import re
+from typing import Self
+
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings
+
+# Values published in this repo: anyone could forge unsubscribe links signed with them
+_PUBLIC_SECRETS = {"", "change-me-in-production", "your-secret-key-change-in-production"}
 
 
 class MonitorSettings(BaseSettings):
@@ -31,6 +38,18 @@ class MonitorSettings(BaseSettings):
 
     SECRET_KEY: str = "change-me-in-production"
     BACKEND_URL: str = "http://localhost:8000"
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _use_async_driver(cls, url: str) -> str:
+        """Hosts such as Railway provide postgres(ql)://, which would pick a sync driver."""
+        return re.sub(r"^postgres(ql)?://", "postgresql+asyncpg://", url)
+
+    @model_validator(mode="after")
+    def _refuse_public_secret(self) -> Self:
+        if self.ENV not in ("development", "test") and self.SECRET_KEY in _PUBLIC_SECRETS:
+            raise ValueError(f"SECRET_KEY must be set to a private value when ENV={self.ENV}")
+        return self
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 

@@ -1,5 +1,8 @@
+import re
 from pathlib import Path
+from typing import Self
 
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings
 
 # Resolve .env: prefer project root (../.env) over CWD (.env)
@@ -7,6 +10,14 @@ _this_dir = Path(__file__).resolve().parent  # backend/app/
 _project_root_env = _this_dir.parent.parent / ".env"  # travel-ai/.env
 _backend_env = _this_dir.parent / ".env"  # backend/.env
 _env_file = str(_project_root_env) if _project_root_env.is_file() else str(_backend_env)
+
+# Values published in this repo: anyone could forge login tokens signed with them
+_PUBLIC_SECRETS = {
+    "",
+    "change-me-in-production",
+    "your-secret-key-change-in-production",
+    "your-jwt-secret-change-in-production",
+}
 
 
 class Settings(BaseSettings):
@@ -56,8 +67,26 @@ class Settings(BaseSettings):
     # Tier switch (dev/test only)
     ALLOW_TIER_SWITCH: bool = False
 
-    # Admin panel (dev/ops only)
-    ADMIN_ENABLED: bool = True
+    # Admin panel (dev/ops only): reads and edits all data, so off unless a password is set
+    ADMIN_ENABLED: bool = False
+    ADMIN_USERNAME: str = "admin"
+    ADMIN_PASSWORD: str = ""
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _use_async_driver(cls, url: str) -> str:
+        """Hosts such as Railway provide postgres(ql)://, which would pick a sync driver."""
+        return re.sub(r"^postgres(ql)?://", "postgresql+asyncpg://", url)
+
+    @model_validator(mode="after")
+    def _refuse_unsafe_values(self) -> Self:
+        if not self.is_development:
+            for name in ("SECRET_KEY", "JWT_SECRET_KEY"):
+                if getattr(self, name) in _PUBLIC_SECRETS:
+                    raise ValueError(f"{name} must be set to a private value when ENV={self.ENV}")
+        if self.ADMIN_ENABLED and not self.ADMIN_PASSWORD:
+            raise ValueError("ADMIN_PASSWORD must be set when ADMIN_ENABLED=true")
+        return self
 
     @property
     def is_development(self) -> bool:

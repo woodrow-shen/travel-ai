@@ -1,10 +1,18 @@
 """SQLAdmin configuration — dev/ops database browser.
 
-Mounted at /admin when ADMIN_ENABLED=true (default in development).
+Mounted at /admin only when ADMIN_ENABLED=true (default: off). It reads and edits every
+user's data, so it requires a login (ADMIN_USERNAME / ADMIN_PASSWORD).
 """
 
-from sqladmin import Admin, ModelView
+import secrets
 
+from sqladmin import Admin, ModelView
+from sqladmin.authentication import AuthenticationBackend
+from starlette.middleware import Middleware
+from starlette.middleware.sessions import SessionMiddleware
+from starlette.requests import Request
+
+from app.config import settings
 from app.models.activity import Activity
 from app.models.chat_session import ChatSession
 from app.models.flight import Flight
@@ -15,6 +23,42 @@ from app.models.price_history import PriceHistory
 from app.models.subscription import Subscription, SubscriptionEmail
 from app.models.trip import Trip
 from app.models.user import User, UserPreference
+
+
+class AdminAuth(AuthenticationBackend):
+    def __init__(self) -> None:
+        self.middlewares = [
+            Middleware(
+                SessionMiddleware,
+                # Changing the password also ends existing sessions
+                secret_key=f"{settings.SECRET_KEY}:{settings.ADMIN_PASSWORD}",
+                session_cookie="admin_session",
+                max_age=8 * 3600,
+                same_site="strict",
+                https_only=not settings.is_development,
+            )
+        ]
+
+    async def login(self, request: Request) -> bool:
+        form = await request.form()
+        # Compare both, in constant time, so timing does not reveal which one is wrong
+        user_ok = secrets.compare_digest(
+            str(form.get("username", "")).encode(), settings.ADMIN_USERNAME.encode()
+        )
+        password_ok = secrets.compare_digest(
+            str(form.get("password", "")).encode(), settings.ADMIN_PASSWORD.encode()
+        )
+        if not (user_ok and password_ok and settings.ADMIN_PASSWORD):
+            return False
+        request.session["admin"] = True
+        return True
+
+    async def logout(self, request: Request) -> bool:
+        request.session.clear()
+        return True
+
+    async def authenticate(self, request: Request) -> bool:
+        return request.session.get("admin") is True
 
 
 class UserAdmin(ModelView, model=User):
@@ -191,6 +235,7 @@ def setup_admin(app, engine) -> Admin:
         engine,
         title="Travel-AI Admin",
         base_url="/admin",
+        authentication_backend=AdminAuth(),
     )
     admin.add_view(UserAdmin)
     admin.add_view(UserPreferenceAdmin)

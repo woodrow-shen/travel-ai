@@ -647,7 +647,23 @@ Each Dockerfile uses multi-stage builds:
 | `frontend` | `npm run dev` (HMR)     | `npm start` (production build)|
 | `monitor`  | `python -m app.main`     | `python -m app.main`          |
 
-### Railway Deployment (Primary)
+### Self-hosting over Tailscale (current)
+
+```bash
+./scripts/tailscale-up.sh        # build, start, share on the tailnet
+./scripts/tailscale-up.sh down   # stop sharing
+```
+
+`docker-compose.tailscale.yml` runs the production images with the same containers and database volume as development. `tailscale serve` terminates HTTPS on port 8443 (`TAILSCALE_PORT`) with one origin:
+
+| Path      | Target                         |
+|-----------|--------------------------------|
+| `/`       | frontend (`127.0.0.1:3000`)    |
+| `/api/v1` | backend (`127.0.0.1:8000`), used by the Google callback and email links |
+
+It is not public (no Funnel), and `/admin` is not routed. All container ports are published on `127.0.0.1` only. `<url>/api/v1/auth/google/callback` must be an authorized redirect URI of the Google OAuth client. The app is available only while this machine is on.
+
+### Railway Deployment (on hold)
 
 Each service has a `railway.toml` with Dockerfile builder configuration. Railway provides managed PostgreSQL and Redis add-ons.
 
@@ -805,6 +821,8 @@ Note: CI does not spin up Redis. Tests that require Redis should degrade gracefu
 - Adding a new capability means adding a new specialist without modifying existing ones.
 
 ### ADR-4: Railway for Production Hosting
+
+**Status:** On hold since 0.9.0. The app is self-hosted over Tailscale for personal use; Railway remains the option for a public release.
 
 **Decision:** Deploy to Railway as the primary production platform.
 

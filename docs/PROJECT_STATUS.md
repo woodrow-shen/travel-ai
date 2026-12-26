@@ -3,7 +3,7 @@
 | Field         | Value                                  |
 |---------------|----------------------------------------|
 | **Product**   | Travel-AI                              |
-| **Version**   | 0.8.2                                  |
+| **Version**   | 0.9.0                                  |
 | **Date**      | 2026-12-27                             |
 | **Owner**     | Woodrow Shen (woodrow.shen@gmail.com)  |
 | **Status**    | Active Development                     |
@@ -16,24 +16,24 @@
 
 ```
 Features       ██████████████████████  100% (97/97 items)
-Infrastructure █████████████████░░░░░  80%  (16/20 items)
+Infrastructure █████████████████░░░░░  81%  (17/21 items)
 Quality        ██████████████████████  100% (31/31 items)
 Documentation  ████████████████░░░░░░  73%  (8/11 items)
 ─────────────────────────────────────────────
-OVERALL        █████████████████████░  96%  (152/159 items)
+OVERALL        █████████████████████░  96%  (153/160 items)
 ```
 
 | Category | Done | Total | Remaining | Blocked |
 |----------|------|-------|-----------|---------|
 | Features (§3) | 97 | 97 | 0 | 0 |
-| Infrastructure (§4) | 16 | 20 | 4 | 0 |
+| Infrastructure (§4) | 17 | 21 | 4 | 0 |
 | Quality Assurance (§5) | 31 | 31 | 0 | 0 |
 | Documentation (§6) | 8 | 11 | 3 | 1 |
-| **Total** | **152** | **159** | **7** | **1** |
+| **Total** | **153** | **160** | **7** | **1** |
 
 **Top blockers**: None — all remaining items are unblocked and ready for development.
 
-**Next priorities**: Production deployment (Medium).
+**Next priorities**: PostgreSQL backup (the only copy of the data is on the self-hosting machine).
 
 ---
 
@@ -58,8 +58,8 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 | Metric                  | Value      |
 |-------------------------|------------|
-| Backend test count      | 213        |
-| Monitor test count      | 46         |
+| Backend test count      | 214        |
+| Monitor test count      | 47         |
 | Frontend test count     | 184        |
 | E2E test count          | 91         |
 | Total API endpoints     | 25+        |
@@ -246,6 +246,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 ### 4.4 Deployment
 
+- [x] Self-hosting over Tailscale (`scripts/tailscale-up.sh`)
 - [x] Railway configuration (`railway.toml` per service)
 - [x] Environment variable documentation (`.env.example`)
 - [ ] Production deployment verified end-to-end
@@ -256,7 +257,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 ## 5. Quality Assurance Checklist
 
-### 5.1 Backend Tests (213 passing)
+### 5.1 Backend Tests (214 passing)
 
 - [x] Model tests (SQLAlchemy ORM)
 - [x] Auth API tests (Google OAuth, JWT, tiers)
@@ -266,7 +267,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 - [x] Normalizer tests (multi-source → unified format)
 - [x] Currency conversion tests
 
-### 5.2 Monitor Tests (46 passing)
+### 5.2 Monitor Tests (47 passing)
 
 - [x] Anomaly detector tests
 - [x] Client tests (RapidAPI base, Kiwi, Google Flights)
@@ -362,6 +363,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | BF-16 | 2026-12-27 | — | A deployment without `JWT_SECRET_KEY` / `SECRET_KEY` silently used the default published in this repo, so login tokens could be forged; `docker-compose.prod.yml` did not pass `JWT_SECRET_KEY` | Backend and monitor refuse to start with a public default outside development; all variables passed | — |
 | BF-17 | 2026-12-27 | — | A first deployment could not work: frontend image failed (`public/` missing), API URL fixed to `http://backend:8000` at build time, no migrations, backend ignored Railway's `PORT`, `postgresql://` URLs picked a sync driver | All fixed; `scripts/smoke-prod.sh` runs the production stack in CI | — |
 | BF-18 | 2026-12-27 | — | 25 of 91 E2E tests failed unnoticed since 0.4.0 (locale in URLs, renamed labels, new route keys): CI did not run them, and this file reported the suite as passing | Tests updated; E2E runs in CI against the production build | — |
+| BF-19 | 2026-12-27 | — | In production, chat replies arrived all at once: `next start` gzips the proxied SSE stream and holds it until the end | Chat response sends `Cache-Control: no-transform` | — |
 
 ---
 
@@ -371,12 +373,13 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 | Item | Description | Estimated Effort | Blocked By |
 |------|-------------|-----------------|------------|
-| Production deployment | Railway 端到端驗證（env vars、health check、DB migration、域名設定） | Medium | — |
+| PostgreSQL backup | 資料只存在自架的這台機器上，需要定期備份並驗證可還原 | Small | — |
 
 ### Priority: Low
 
 | Item | Description | Estimated Effort | Blocked By |
 |------|-------------|-----------------|------------|
+| Railway deployment | 暫緩：目前用 Tailscale 自架，需要對外公開時再做 | Medium | — |
 | Caddyfile | TLS config for VM deployment（僅 VM 部署需要，Railway 不需要） | Small | — |
 | Deployment runbook | Step-by-step production deployment documentation | Small | — |
 | Incident playbook | Monitoring alerts and response procedures | Small | Production deployment |
@@ -399,6 +402,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | 0.6.1   | 2026-03-20 | SQLAdmin database browser (/admin), fix frontend 500 error (stale .next manifest), roundtrip ↔ arrow display |
 | 0.6.0   | 2026-03-20 | Monitor refactoring: fixed departure date + roundtrip support for all clients, subscription config (departure_date, return_date, trip_type, date_flexibility), expired subscription auto-cleanup, price-history date filters, frontend date pickers and trip type UI, i18n updates (12 locales) |
 | 0.7.0   | 2026-12-10 | Data sources reduced to Google Flights + Kiwi (Amadeus shut down, Skyscanner dropped); direct, adventure and hotel search fixed; price-drop alerts restored; Claude model updated to claude-sonnet-5-5; dev DB host port 5433 |
+| 0.9.0   | 2026-12-27 | Self-hosting over Tailscale with production images; ports closed to the LAN; chat streaming fixed in production |
 | 0.8.2   | 2026-12-27 | Launch blockers fixed: `/admin` login and off by default, public default secrets refused, production images build and run, migrations on deploy; Next.js 15.5.31; E2E and production smoke tests in CI |
 | 0.8.1   | 2026-12-10 | Chat conversation restored after a page reload (`GET /chat/{session_id}`), "New chat" button |
 | 0.8.0   | 2026-12-10 | AI chat enabled: streamed replies with agent progress, conversation memory via session_id, localized chat UI (12 languages) |

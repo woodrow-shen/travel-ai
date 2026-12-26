@@ -7,6 +7,21 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 **Versioning**: `MAJOR.MINOR.PATCH` — Minor (new features, API changes) and patch (bug fixes, tests, docs) are bumped by the dev team. Major bumps (1.0.0, 2.0.0, ...) are owner-decided only.
 
+## [0.9.0] - 2026-12-27
+
+### Added
+
+- **Self-hosting over Tailscale**: `scripts/tailscale-up.sh` runs the production images on this machine and shares them over HTTPS with your own tailnet only (`docker-compose.tailscale.yml`)
+
+### Changed
+
+- **Ports on localhost only**: Backend, frontend, PostgreSQL and Redis are no longer reachable from the local network
+
+### Fixed
+
+- **Chat streaming in production**: Replies arrived all at once because `next start` compressed the stream. The response now sends `no-transform`
+- **Secrets in startup errors**: Settings errors no longer print the configured values to the log
+
 ## [0.8.2] - 2026-12-27
 
 ### Security

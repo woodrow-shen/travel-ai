@@ -11,7 +11,7 @@ Intelligent travel aggregation platform powered by multi-agent AI (Claude). Sear
 - **Frontend**: Next.js 15 + React 19 + Zustand + Tailwind CSS
 - **AI**: Anthropic Claude (multi-agent coordinator pattern)
 - **Monitor**: APScheduler price monitoring daemon
-- **Infrastructure**: Docker Compose + GitHub Actions CI/CD + Railway
+- **Infrastructure**: Docker Compose + GitHub Actions CI/CD + Tailscale self-hosting
 
 ## Quick Start
 

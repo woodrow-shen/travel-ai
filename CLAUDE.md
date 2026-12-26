@@ -76,6 +76,7 @@ travel-ai/
 │       └── tasks/                    # price_scan, deal_digest, cleanup (implemented)
 ├── docker-compose.yml                # 5 services: backend, frontend, monitor, db, redis
 ├── docker-compose.override.yml       # Dev overrides: hot-reload, volume mounts, .env mount
+├── docker-compose.tailscale.yml       # Self-hosting overlay (scripts/tailscale-up.sh)
 ├── docker-compose.prod.yml           # Production: Caddy proxy, no volumes, env vars only
 ├── .env.example                      # All required environment variables
 ├── .github/
@@ -271,7 +272,11 @@ Each Dockerfile has multi-stage builds:
 
 ## Deployment
 
-### Railway (Primary)
+### Tailscale self-hosting (current)
+
+`./scripts/tailscale-up.sh` runs the production images on this machine and shares them on the tailnet (HTTPS port 8443); `down` stops sharing. It replaces the dev containers and uses the same database. Run it again after code changes. Production images have no pytest or hot reload: go back to dev with `docker compose up -d --build`. The user's machine also serves another app on port 443: do not touch it.
+
+### Railway (on hold)
 
 Each service has a `railway.toml` with Dockerfile builder. CI/CD via GitHub Actions:
 - `test.yml`: runs on all pushes/PRs — lint + type-check + pytest with PostgreSQL service container, Vitest, Playwright E2E, production smoke test

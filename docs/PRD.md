@@ -720,7 +720,7 @@ RapidAPI 免費額度（每月，依回應 header 實測）：Google Flights 110
 
 | 里程碑 | 優先級 | 內容 |
 |---|---|---|
-| Production 部署驗證 | 中 | Railway 端到端驗證（env vars、health check、DB migration、域名設定） |
+| Production 部署驗證 | 低 | 暫緩：Railway 端到端驗證（env vars、health check、DB migration、域名設定） |
 | Agent 層整合 Service | 低 | SearchAgent/PriceAgent 改用 SearchService/PriceService（僅影響 Chat 功能） |
 | Caddyfile | 低 | docker-compose.prod.yml 參考的 TLS 設定（僅 VM 部署需要，Railway 不需要） |
 | 部署 Runbook | 低 | 上線 SOP、環境設定、rollback 流程文件 |
@@ -767,7 +767,11 @@ RapidAPI 免費額度（每月，依回應 header 實測）：Google Flights 110
 
 ## 9. 部署策略
 
-### 9.1 Railway（主要）
+### 9.0 Tailscale 自架（目前採用）
+
+用 `scripts/tailscale-up.sh` 在自己的機器上執行正式版，透過 Tailscale 以 HTTPS 提供給自己的裝置，不對外公開。各服務的 port 只開在本機。Google OAuth 需加入對應的重新導向 URI。
+
+### 9.1 Railway（暫緩，需要對外公開時採用）
 
 每個服務有 `railway.toml`，使用 Dockerfile builder。CI/CD 透過 GitHub Actions：
 

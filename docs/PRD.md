@@ -4,7 +4,7 @@
 |---|---|
 | **產品名稱** | Travel-AI |
 | **文件版本** | 2.0 |
-| **最後更新** | 2026-12-10 |
+| **最後更新** | 2026-12-27 |
 | **負責人** | Woodrow Shen (woodrow.shen@gmail.com) |
 | **授權** | MIT |
 | **狀態** | 開發中 |
@@ -642,7 +642,7 @@ RapidAPI 免費額度（每月，依回應 header 實測）：Google Flights 110
 | 里程碑 | 內容 |
 |---|---|
 | 專案骨架 | 目錄結構、pyproject.toml、package.json、Dockerfile（multi-stage）、docker-compose.yml、.env.example |
-| 資料庫層 | SQLAlchemy models（11 tables）、Alembic migration、async session factory、Redis client |
+| 資料庫層 | SQLAlchemy models（12 tables）、Alembic migration、async session factory、Redis client |
 | 認證系統 | Google OAuth 2.0（authlib）、JWT 簽發（access 30min + refresh 7d）、用戶等級（Basic/Premium）、tier switch API |
 | Docker Compose | 5 services + dev override + prod compose |
 | CI/CD | GitHub Actions test.yml + deploy.yml（Railway） |
@@ -791,8 +791,10 @@ RapidAPI 免費額度（每月，依回應 header 實測）：Google Flights 110
 | `FRONTEND_URL` | `http://localhost:3000` | `https://<frontend>.up.railway.app` |
 | `BACKEND_URL` | `http://localhost:8000` | `https://<backend>.up.railway.app` |
 | `GOOGLE_REDIRECT_URI` | `localhost:8000/...` | `<backend>.up.railway.app/...` |
+| `SECRET_KEY`、`JWT_SECRET_KEY` | 任意值 | 必填，各用一個隨機值；空值或 repo 內的預設值會拒絕啟動。monitor 的 `SECRET_KEY` 要與 backend 相同 |
+| `ADMIN_ENABLED` | `false` | `false`（要開啟須同時設定 `ADMIN_PASSWORD`） |
 | `ALLOW_TIER_SWITCH` | `true` | `false` |
-| `NEXT_PUBLIC_API_URL` | 未設定（Docker DNS fallback） | `https://<backend>.up.railway.app` |
+| `NEXT_PUBLIC_API_URL` | 未設定（Docker DNS fallback） | `https://<backend>.up.railway.app`（build 時寫入，修改後須重新部署） |
 
 ### 9.4 Docker Build Targets
 

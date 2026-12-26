@@ -48,7 +48,7 @@ travel-ai/
 │       ├── services/                 # Business logic layer
 │       ├── clients/                  # External API clients (RapidAPI: Google Flights, Kiwi)
 │       ├── lib/                      # Shared utilities (currency conversion, etc.)
-│       ├── models/                   # SQLAlchemy ORM (11 models)
+│       ├── models/                   # SQLAlchemy ORM (12 models)
 │       ├── schemas/                  # Pydantic request/response schemas
 │       ├── db/                       # session.py (async engine), redis.py
 │       └── templates/emails/         # Jinja2 email templates (4 templates)
@@ -130,7 +130,7 @@ All agents inherit `BaseAgent` (ABC) which implements the Anthropic tool-use age
 2. If `stop_reason == "tool_use"` → execute tool locally → feed result back
 3. Repeat until `stop_reason == "end_turn"` or max 10 turns
 
-### Database Models (11 tables, PostgreSQL)
+### Database Models (12 tables, PostgreSQL)
 
 `User` → `UserPreference` (1:1), `Trip` (1:N), `ChatSession` (1:N), `Subscription` (1:N), `SubscriptionEmail` (1:N)
 `Trip` → `Flight` (1:N), `Hotel` (1:N), `Activity` (1:N), `Itinerary` (1:N)
@@ -216,12 +216,12 @@ pytest --cov=app --cov-report=term-missing
 # Frontend tests
 cd frontend
 npm test                # vitest (unit tests, watch mode)
-npm run test:e2e        # playwright (no E2E tests written yet)
+npm run test:e2e        # playwright (91 tests, API mocked; uses the dev server on :3000)
 ```
 
 Test environment variables:
 ```
-DATABASE_URL=postgresql+asyncpg://travelai:travelai_test_password@localhost:5433/travelai_test
+DATABASE_URL=postgresql+asyncpg://travelai:travelai_dev_password@localhost:5433/travelai_test
 REDIS_URL=redis://localhost:6379/0
 ENV=test
 SECRET_KEY=test-secret-key
@@ -274,10 +274,12 @@ Each Dockerfile has multi-stage builds:
 ### Railway (Primary)
 
 Each service has a `railway.toml` with Dockerfile builder. CI/CD via GitHub Actions:
-- `test.yml`: runs on all pushes/PRs — lint + type-check + pytest with PostgreSQL service container
+- `test.yml`: runs on all pushes/PRs — lint + type-check + pytest with PostgreSQL service container, Vitest, Playwright E2E, production smoke test
 - `deploy.yml`: runs after the Tests workflow succeeds on a push to `main` (or manually via `workflow_dispatch`), then deploys backend/frontend/monitor in parallel. Deploy jobs are skipped while `RAILWAY_TOKEN` is not set
 
 Required GitHub secret: `RAILWAY_TOKEN`
+
+Migrations run before each deploy (`preDeployCommand`). Production refuses to start with the public default `SECRET_KEY`/`JWT_SECRET_KEY`. After changing Dockerfiles, `docker-compose.prod.yml` or settings, run `./scripts/smoke-prod.sh`. Regenerate `frontend/package-lock.json` with npm 10 (`npx npm@10 install`): npm 11 writes a lock that `npm ci` rejects in the Node 22 image.
 
 Railway environment variables to set: see `docs/PRD.md` or `.env.example`.
 
@@ -300,6 +302,7 @@ See `.env.example` for the complete list. Key groups:
 | Redis | `REDIS_HOST`, `REDIS_PORT`, `REDIS_URL` |
 | Google OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` |
 | JWT | `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, `JWT_REFRESH_TOKEN_EXPIRE_DAYS` |
+| Admin | `ADMIN_ENABLED`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` |
 | AI | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` |
 | RapidAPI | `RAPIDAPI_KEY` (Google Flights + Kiwi), `RAPIDAPI_KIWI_HOST`, `RAPIDAPI_GOOGLE_FLIGHTS_HOST` |
 | Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`, `EMAIL_FROM_NAME` |
@@ -487,5 +490,6 @@ When the user reports their token usage level, adjust behavior:
 - **Kiwi flight search**: Sometimes returns 0 itineraries for routes that returned results earlier; empty answers are not cached. Kiwi `stops=0` means direct only (client default is 2)
 - **Price history**: `PriceAgent._get_price_history()` wired to price_history table with trend analysis
 - **Recommendation preferences**: `RecommendationAgent._get_user_preferences()` wired to user_preferences table
-- **Frontend tests**: Store tests done (57 passing), but no component/hook tests or E2E tests yet
+- **Admin panel**: `/admin` is off by default; set `ADMIN_ENABLED=true` and `ADMIN_PASSWORD` in `.env` to use it
+- **Schema drift**: five columns are NOT NULL in the models but nullable in the database (KI-15)
 - **Caddyfile**: Referenced in `docker-compose.prod.yml` but not created

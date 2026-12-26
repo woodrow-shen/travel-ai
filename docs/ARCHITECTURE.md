@@ -4,7 +4,7 @@
 |-------------|----------------------------------------|
 | **Product** | Travel-AI                              |
 | **Version** | 1.0                                    |
-| **Date**    | 2026-12-10                             |
+| **Date**    | 2026-12-27                             |
 | **Owner**   | Woodrow Shen (woodrow.shen@gmail.com)  |
 | **License** | MIT                                    |
 
@@ -655,10 +655,15 @@ Each service has a `railway.toml` with Dockerfile builder configuration. Railway
 
 | Workflow       | Trigger              | Steps                                           |
 |----------------|----------------------|--------------------------------------------------|
-| `test.yml`     | All pushes and PRs   | Spin up PostgreSQL service container, lint (`ruff check`), type-check (`mypy`), run `pytest` for backend and monitor |
+| `test.yml`     | All pushes and PRs   | Spin up PostgreSQL service container, lint (`ruff check`), type-check (`mypy`), run `pytest` for backend and monitor; frontend lint, types and Vitest; Playwright E2E against the production build; `scripts/smoke-prod.sh` |
 | `deploy.yml`   | Tests succeeded on a push to `main` (`workflow_run`), or manual | Deploy backend/frontend/monitor to Railway in parallel (matrix); skipped while `RAILWAY_TOKEN` is unset |
 
 Required GitHub secret: `RAILWAY_TOKEN`.
+
+- **Migrations:** `backend/railway.toml` runs `alembic upgrade head` as `preDeployCommand`; a failed migration stops the deploy.
+- **Port:** the backend listens on Railway's `PORT` (default 8000).
+- **Database URL:** `postgres://` and `postgresql://` are rewritten to `postgresql+asyncpg://` in the settings.
+- **API URL:** `NEXT_PUBLIC_API_URL` is a build argument of the frontend image. `next build` writes the `/api` proxy target into its output, so changing it needs a rebuild.
 
 ### VM Deployment (Alternative)
 
@@ -666,7 +671,9 @@ Required GitHub secret: `RAILWAY_TOKEN`.
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-Uses production build targets, no volume mounts, reads environment variables directly (no `.env` file). Includes a Caddy reverse proxy for automatic TLS via Let's Encrypt.
+Uses production build targets, no volume mounts, reads environment variables directly (no `.env` file). A one-off `migrate` service applies migrations before backend and monitor start. Includes a Caddy reverse proxy for automatic TLS via Let's Encrypt.
+
+`scripts/smoke-prod.sh` builds and runs this stack (without Caddy) with throwaway values, locally or in CI.
 
 ### Secrets Management
 
@@ -675,7 +682,9 @@ Uses production build targets, no volume mounts, reads environment variables dir
 | Development | `.env` file          | Local file (gitignored)       |
 | Production  | Railway Dashboard    | Platform environment variables |
 
-Secrets are never committed to version control.
+Secrets are never committed to version control. Because the repository is public, backend and monitor refuse to start outside `development`/`test` when `SECRET_KEY` or `JWT_SECRET_KEY` is empty or a value from this repo. Production images set `ENV=production`.
+
+**Admin panel:** `/admin` (SQLAdmin) reads and edits all data. It is mounted only when `ADMIN_ENABLED=true`, which requires `ADMIN_PASSWORD`; login is a signed session cookie (8 hours, `SameSite=Strict`, HTTPS-only in production).
 
 ### Environment Variables
 
@@ -688,6 +697,7 @@ See `.env.example` for the complete list. Key variable groups:
 | Redis         | `REDIS_HOST`, `REDIS_PORT`, `REDIS_URL`                               |
 | Google OAuth  | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`     |
 | JWT           | `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, `JWT_REFRESH_TOKEN_EXPIRE_DAYS` |
+| Admin         | `ADMIN_ENABLED` (default `false`), `ADMIN_USERNAME`, `ADMIN_PASSWORD`  |
 | AI            | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`)   |
 | RapidAPI      | `RAPIDAPI_KEY` (shared by Google Flights + Kiwi), `RAPIDAPI_KIWI_HOST`, `RAPIDAPI_GOOGLE_FLIGHTS_HOST` |
 | Email         | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`, `EMAIL_FROM_NAME` |

@@ -7,6 +7,28 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 **Versioning**: `MAJOR.MINOR.PATCH` — Minor (new features, API changes) and patch (bug fixes, tests, docs) are bumped by the dev team. Major bumps (1.0.0, 2.0.0, ...) are owner-decided only.
 
+## [0.8.2] - 2026-12-27
+
+### Security
+
+- **`/admin` needs a login**: The admin panel was on by default and open to anyone, with full read, edit and delete access. It is now off by default; `ADMIN_ENABLED=true` also requires `ADMIN_PASSWORD` (user name: `ADMIN_USERNAME`, default `admin`)
+- **Public default secrets refused**: Outside development and test, backend and monitor do not start when `SECRET_KEY` or `JWT_SECRET_KEY` is empty or a value published in this repo. Production images default to `ENV=production`
+- **Dependencies**: Next.js 15.5.31, next-intl 4.17.5 and patched transitive packages. `npm audit --omit=dev` reports no vulnerabilities
+
+### Fixed
+
+- **Frontend production image**: Failed to build because `public/` did not exist. It now also installs from the lock file (`npm ci`)
+- **`NEXT_PUBLIC_API_URL` had no effect**: The API proxy target is written at build time, so the Dockerfile now takes it as a build argument
+- **Database migrations on deploy**: Run before each Railway deploy (`preDeployCommand`) and by a one-off `migrate` service in `docker-compose.prod.yml`
+- **Railway compatibility**: Backend listens on `PORT`; `postgres://` and `postgresql://` URLs are switched to the async driver
+- **`docker-compose.prod.yml`**: Passes the JWT, RapidAPI, SMTP and admin variables that were missing
+- **E2E tests**: 25 of 91 were outdated since 0.4.0 and failed
+
+### Added
+
+- **`scripts/smoke-prod.sh`**: Builds the production images, runs them with throwaway values and checks migrations, API proxy, `/admin` and secrets
+- **CI**: Runs the E2E suite against the production build, and the production smoke test
+
 ## [0.8.1] - 2026-12-10
 
 ### Added

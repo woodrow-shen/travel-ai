@@ -3,8 +3,8 @@
 | Field         | Value                                  |
 |---------------|----------------------------------------|
 | **Product**   | Travel-AI                              |
-| **Version**   | 0.6.1                                  |
-| **Date**      | 2026-03-20                             |
+| **Version**   | 0.8.2                                  |
+| **Date**      | 2026-12-27                             |
 | **Owner**     | Woodrow Shen (woodrow.shen@gmail.com)  |
 | **Status**    | Active Development                     |
 
@@ -16,20 +16,20 @@
 
 ```
 Features       ██████████████████████  100% (97/97 items)
-Infrastructure ████████████████░░░░░░  79%  (15/19 items)
-Quality        ██████████████████████  100% (30/30 items)
+Infrastructure █████████████████░░░░░  80%  (16/20 items)
+Quality        ██████████████████████  100% (31/31 items)
 Documentation  ████████████████░░░░░░  73%  (8/11 items)
 ─────────────────────────────────────────────
-OVERALL        ████████████████████░░  96%  (150/157 items)
+OVERALL        █████████████████████░  96%  (152/159 items)
 ```
 
 | Category | Done | Total | Remaining | Blocked |
 |----------|------|-------|-----------|---------|
 | Features (§3) | 97 | 97 | 0 | 0 |
-| Infrastructure (§4) | 15 | 19 | 4 | 0 |
-| Quality Assurance (§5) | 30 | 30 | 0 | 0 |
+| Infrastructure (§4) | 16 | 20 | 4 | 0 |
+| Quality Assurance (§5) | 31 | 31 | 0 | 0 |
 | Documentation (§6) | 8 | 11 | 3 | 1 |
-| **Total** | **150** | **157** | **7** | **1** |
+| **Total** | **152** | **159** | **7** | **1** |
 
 **Top blockers**: None — all remaining items are unblocked and ready for development.
 
@@ -58,12 +58,12 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 | Metric                  | Value      |
 |-------------------------|------------|
-| Backend test count      | 190        |
-| Monitor test count      | 40         |
+| Backend test count      | 213        |
+| Monitor test count      | 46         |
 | Frontend test count     | 184        |
-| E2E test count          | 78         |
+| E2E test count          | 91         |
 | Total API endpoints     | 25+        |
-| Database tables         | 11         |
+| Database tables         | 12         |
 | AI agents               | 6 (1 coordinator + 5 specialists) |
 | External data sources   | 2 (Google Flights, Kiwi) — Amadeus and Skyscanner removed in 0.7.0 |
 | Docker services         | 5          |
@@ -232,7 +232,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 ### 4.2 Admin & Operations
 
-- [x] SQLAdmin database browser (`/admin`, controlled by `ADMIN_ENABLED` setting)
+- [x] SQLAdmin database browser (`/admin`, off by default; `ADMIN_ENABLED=true` also needs `ADMIN_PASSWORD`, login required)
 
 ### 4.3 CI/CD
 
@@ -242,6 +242,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 - [x] Frontend lint/type-check in CI (ESLint + TypeScript `--noEmit`)
 - [x] Frontend unit tests in CI (Vitest)
 - [x] Redis service container in CI (redis:7-alpine for backend + monitor)
+- [x] E2E tests and production smoke test in CI (`scripts/smoke-prod.sh`)
 
 ### 4.4 Deployment
 
@@ -255,7 +256,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 ## 5. Quality Assurance Checklist
 
-### 5.1 Backend Tests (190 passing)
+### 5.1 Backend Tests (213 passing)
 
 - [x] Model tests (SQLAlchemy ORM)
 - [x] Auth API tests (Google OAuth, JWT, tiers)
@@ -265,7 +266,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 - [x] Normalizer tests (multi-source → unified format)
 - [x] Currency conversion tests
 
-### 5.2 Monitor Tests (40 passing)
+### 5.2 Monitor Tests (46 passing)
 
 - [x] Anomaly detector tests
 - [x] Client tests (RapidAPI base, Kiwi, Google Flights)
@@ -282,7 +283,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 - [x] Component tests (Button, Input, Card, FlightCard, HotelCard, Footer, Header, SearchForm, CompareTable — 89 tests)
 - [x] Hook tests (useCompare, useTrip — 14 tests)
 
-### 5.4 End-to-End Tests (78 passing)
+### 5.4 End-to-End Tests (91 passing, run in CI)
 
 - [x] Auth flow — sign in, user name, logout, protected pages, navigation, user menu, mobile menu (11 tests)
 - [x] Auth callback — success, error params, no token, return-to-home (4 tests)
@@ -291,6 +292,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 - [x] Trip management — CRUD, status badges, itinerary view, confirm dialogs, empty/error states (14 tests)
 - [x] Settings — subscription CRUD, email add/remove, toggle, preferences save/load, complete flow (19 tests)
 - [x] Chat conversation flow — streamed answer, session continued, restored after reload, New chat, header link (3 tests)
+- [x] Price monitor page — route selector, trend chart, subscriptions, notifications (13 tests)
 
 ### 5.5 Code Quality
 
@@ -332,7 +334,8 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | KI-12 | Low | Backend | Roundtrip results show outbound legs only: Google Flights and Kiwi normalizers do not fill `return_segments` | Partly fixed — Kiwi return legs parsed (0.7.1). Google Flights still outbound only: its return legs need one extra request per flight |
 | KI-13 | Low | Backend | Kiwi flight search is not passed the user's currency (always TWD) | Fixed (0.7.1) |
 | KI-14 | Low | External | Kiwi flight search sometimes returns 0 itineraries for routes that returned results earlier the same day | Mitigated — default was `stops=0` (direct only); now up to 2 stops, and empty answers are never cached (0.7.1). Google Flights also occasionally times out (30 s) and returns nothing for one request |
-| KI-08 | Low | Testing | Frontend E2E tests not written (Playwright configured but empty) | Fixed — 78 E2E tests (7 spec files) |
+| KI-08 | Low | Testing | Frontend E2E tests not written (Playwright configured but empty) | Fixed — 91 E2E tests (8 spec files), run in CI since 0.8.2 |
+| KI-15 | Low | Backend | Five columns are NOT NULL in the models but nullable in the database (`chat_sessions.messages`, `flights.stops`, `subscription_emails.is_verified`, `subscriptions.config`, `subscriptions.is_active`); found with `alembic check` | Open — needs a migration |
 | KI-09 | Low | Infra | `alembic.ini` has hardcoded dev DB URL | Fixed — URL removed; `alembic/env.py` uses `DATABASE_URL` (0.7.1) |
 
 ---
@@ -355,6 +358,10 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | BF-12 | 2026-12-10 | — | When the RapidAPI monthly quota ran out, every search silently returned an empty list, so users saw "no flights/hotels found" | Empty results while a source is backing off after a 429 now raise `QuotaExceededError`: API returns 503 with a localized message, agent tools return it as an error, and the 429 reason is logged | — |
 | BF-13 | 2026-12-10 | — | AI chat unusable: `/chat` showed a "coming soon" page and the header link was disabled; the reply arrived only after all agents finished; text events showed raw JSON; history was never saved (SDK objects, duplicated turns) and the frontend never sent `session_id` | Chat page enabled; coordinator reply streamed with agent status events; plain-text history saved after the stream and continued via `session_id`; stored replies marked `[Tools used: ...]` so Claude does not disown earlier real results | — |
 | BF-14 | 2026-12-10 | — | Reloading `/chat` lost the conversation: messages and `session_id` lived only in memory and there was no API to read a session back, so the next message started a new conversation | `session_id` kept in localStorage; new `GET /chat/{session_id}` (own sessions only, tools-used marker removed) restores the messages; "New chat" button starts over | — |
+| BF-15 | 2026-12-27 | — | `/admin` was on by default, also in production, without any login: anyone could read, edit and delete all user data | Off by default; needs `ADMIN_PASSWORD` and a login | — |
+| BF-16 | 2026-12-27 | — | A deployment without `JWT_SECRET_KEY` / `SECRET_KEY` silently used the default published in this repo, so login tokens could be forged; `docker-compose.prod.yml` did not pass `JWT_SECRET_KEY` | Backend and monitor refuse to start with a public default outside development; all variables passed | — |
+| BF-17 | 2026-12-27 | — | A first deployment could not work: frontend image failed (`public/` missing), API URL fixed to `http://backend:8000` at build time, no migrations, backend ignored Railway's `PORT`, `postgresql://` URLs picked a sync driver | All fixed; `scripts/smoke-prod.sh` runs the production stack in CI | — |
+| BF-18 | 2026-12-27 | — | 25 of 91 E2E tests failed unnoticed since 0.4.0 (locale in URLs, renamed labels, new route keys): CI did not run them, and this file reported the suite as passing | Tests updated; E2E runs in CI against the production build | — |
 
 ---
 
@@ -392,6 +399,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | 0.6.1   | 2026-03-20 | SQLAdmin database browser (/admin), fix frontend 500 error (stale .next manifest), roundtrip ↔ arrow display |
 | 0.6.0   | 2026-03-20 | Monitor refactoring: fixed departure date + roundtrip support for all clients, subscription config (departure_date, return_date, trip_type, date_flexibility), expired subscription auto-cleanup, price-history date filters, frontend date pickers and trip type UI, i18n updates (12 locales) |
 | 0.7.0   | 2026-12-10 | Data sources reduced to Google Flights + Kiwi (Amadeus shut down, Skyscanner dropped); direct, adventure and hotel search fixed; price-drop alerts restored; Claude model updated to claude-sonnet-5-5; dev DB host port 5433 |
+| 0.8.2   | 2026-12-27 | Launch blockers fixed: `/admin` login and off by default, public default secrets refused, production images build and run, migrations on deploy; Next.js 15.5.31; E2E and production smoke tests in CI |
 | 0.8.1   | 2026-12-10 | Chat conversation restored after a page reload (`GET /chat/{session_id}`), "New chat" button |
 | 0.8.0   | 2026-12-10 | AI chat enabled: streamed replies with agent progress, conversation memory via session_id, localized chat UI (12 languages) |
 | 0.7.4   | 2026-12-10 | Quota exhaustion reported as 503 with a localized message instead of empty results; agents relay it; 429 reason logged |
@@ -401,4 +409,4 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 ---
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-27*

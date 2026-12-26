@@ -94,7 +94,8 @@ jobs:
         run: npx vitest run
 
   e2e-tests:
-    runs-on: ubuntu-latest
+    # Playwright 1.58 has no browser build for ubuntu 26.04 (ubuntu-latest)
+    runs-on: ubuntu-24.04
 
     defaults:
       run:

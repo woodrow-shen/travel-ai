@@ -28,6 +28,25 @@ backup=$(find "$BACKUP_DIR" -name '*.dump')
   || fail "check database left behind"
 echo "ok backup created and verified"
 
+# Two backups in the same second: the clock stands still for the first two calls
+fake=$(mktemp -d)
+cat >"$fake/date" <<SH
+#!/bin/sh
+echo x >>"$fake/calls"
+if [ "\$(wc -l <"$fake/calls")" -le 2 ]; then echo 20200101-000000; else exec $(command -v date) "\$@"; fi
+SH
+chmod +x "$fake/date"
+PATH="$fake:$PATH" ./backup-db.sh >/dev/null
+first=$(sha256sum "$BACKUP_DIR/travelai-20200101-000000.dump")
+sql "insert into users values (3,'c')"
+PATH="$fake:$PATH" ./backup-db.sh >/dev/null
+[ "$first" = "$(sha256sum "$BACKUP_DIR/travelai-20200101-000000.dump")" ] \
+  || fail "a backup in the same second overwrote the previous one"
+[ "$(files)" = 3 ] || fail "expected three backup files"
+find "$BACKUP_DIR" -type f ! -path "$backup" -delete
+rm -r "$fake"
+echo "ok never overwrites a backup"
+
 sql "delete from users; create table later(x int)"
 ./restore-db.sh "$backup" </dev/null >/dev/null 2>&1 && fail "restored without confirmation"
 [ "$(sql 'select count(*) from users')" = 0 ] || fail "unconfirmed restore changed data"

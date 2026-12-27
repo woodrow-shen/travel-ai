@@ -24,14 +24,8 @@ check=travelai_backup_check
 in_db() { docker exec -i -e PGOPTIONS="-c client_min_messages=warning" "$db" sh -c "$1"; }
 
 cleanup() {
-  status=$?
   rm -f "$tmp"
   in_db "dropdb -U \"\$POSTGRES_USER\" --if-exists $check" >/dev/null 2>&1 || true
-  # Started by the systemd timer: nobody reads the output, so show a desktop message
-  if [ "$status" -ne 0 ] && [ -n "${INVOCATION_ID:-}" ]; then
-    notify-send -u critical "Travel-AI backup failed" \
-      "journalctl --user -u travelai-backup" 2>/dev/null || true
-  fi
 }
 trap cleanup EXIT
 

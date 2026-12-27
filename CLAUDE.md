@@ -276,6 +276,8 @@ Each Dockerfile has multi-stage builds:
 
 `./scripts/tailscale-up.sh` runs the production images on this machine and shares them on the tailnet (HTTPS port 8443); `down` stops sharing. It replaces the dev containers and uses the same database. Run it again after code changes. Production images have no pytest or hot reload: go back to dev with `docker compose up -d --build`. The user's machine also serves another app on port 443: do not touch it.
 
+Backups: `./scripts/backup-db.sh` (daily systemd user timer, `~/backups/travel-ai`), `./scripts/restore-db.sh <file>`, tests in `scripts/tests/backup-test.sh`.
+
 ### Railway (on hold)
 
 Each service has a `railway.toml` with Dockerfile builder. CI/CD via GitHub Actions:

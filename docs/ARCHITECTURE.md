@@ -663,6 +663,8 @@ Each Dockerfile uses multi-stage builds:
 
 It is not public (no Funnel), and `/admin` is not routed. All container ports are published on `127.0.0.1` only. `<url>/api/v1/auth/google/callback` must be an authorized redirect URI of the Google OAuth client. The app is available only while this machine is on.
 
+**Backups:** a systemd user timer runs `scripts/backup-db.sh` daily at 02:30 UTC, before the monitor's cleanup job. Each `pg_dump` is restored into a scratch database before it counts as a backup; the newest 30 are kept in `~/backups/travel-ai`. `scripts/restore-db.sh` restores into a new database and swaps it in only on success. The files are on the same disk as the database, so they do not protect against losing the machine. Redis is not backed up (cache only).
+
 ### Railway Deployment (on hold)
 
 Each service has a `railway.toml` with Dockerfile builder configuration. Railway provides managed PostgreSQL and Redis add-ons.

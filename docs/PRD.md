@@ -769,7 +769,7 @@ RapidAPI 免費額度（每月，依回應 header 實測）：Google Flights 110
 
 ### 9.0 Tailscale 自架（目前採用）
 
-用 `scripts/tailscale-up.sh` 在自己的機器上執行正式版，透過 Tailscale 以 HTTPS 提供給自己的裝置，不對外公開。各服務的 port 只開在本機。Google OAuth 需加入對應的重新導向 URI。
+用 `scripts/tailscale-up.sh` 在自己的機器上執行正式版，透過 Tailscale 以 HTTPS 提供給自己的裝置，不對外公開。各服務的 port 只開在本機。Google OAuth 需加入對應的重新導向 URI。資料庫每天自動備份，每份都要驗證可還原，保留最新 30 份。
 
 ### 9.1 Railway（暫緩，需要對外公開時採用）
 

@@ -7,6 +7,13 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 **Versioning**: `MAJOR.MINOR.PATCH` — Minor (new features, API changes) and patch (bug fixes, tests, docs) are bumped by the dev team. Major bumps (1.0.0, 2.0.0, ...) are owner-decided only.
 
+## [0.9.1] - 2026-12-27
+
+### Added
+
+- **Daily database backup**: `scripts/backup-db.sh` writes to `~/backups/travel-ai`, restores every backup into a scratch database to prove it works, and keeps the newest 30. `scripts/install-backup-timer.sh` schedules it daily with systemd and catches up after the computer was off
+- **Restore**: `scripts/restore-db.sh <file>` backs up the current data first and replaces the database only when the restore succeeded
+
 ## [0.9.0] - 2026-12-27
 
 ### Added

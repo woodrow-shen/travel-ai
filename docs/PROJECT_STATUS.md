@@ -3,7 +3,7 @@
 | Field         | Value                                  |
 |---------------|----------------------------------------|
 | **Product**   | Travel-AI                              |
-| **Version**   | 0.9.0                                  |
+| **Version**   | 0.9.1                                  |
 | **Date**      | 2026-12-27                             |
 | **Owner**     | Woodrow Shen (woodrow.shen@gmail.com)  |
 | **Status**    | Active Development                     |
@@ -16,24 +16,24 @@
 
 ```
 Features       ██████████████████████  100% (97/97 items)
-Infrastructure █████████████████░░░░░  81%  (17/21 items)
+Infrastructure ██████████████████░░░░  86%  (18/21 items)
 Quality        ██████████████████████  100% (31/31 items)
 Documentation  ████████████████░░░░░░  73%  (8/11 items)
 ─────────────────────────────────────────────
-OVERALL        █████████████████████░  96%  (153/160 items)
+OVERALL        █████████████████████░  96%  (154/160 items)
 ```
 
 | Category | Done | Total | Remaining | Blocked |
 |----------|------|-------|-----------|---------|
 | Features (§3) | 97 | 97 | 0 | 0 |
-| Infrastructure (§4) | 17 | 21 | 4 | 0 |
+| Infrastructure (§4) | 18 | 21 | 3 | 0 |
 | Quality Assurance (§5) | 31 | 31 | 0 | 0 |
 | Documentation (§6) | 8 | 11 | 3 | 1 |
-| **Total** | **153** | **160** | **7** | **1** |
+| **Total** | **154** | **160** | **6** | **1** |
 
 **Top blockers**: None — all remaining items are unblocked and ready for development.
 
-**Next priorities**: PostgreSQL backup (the only copy of the data is on the self-hosting machine).
+**Next priorities**: Copy backups to a second device (they are on the same disk as the database).
 
 ---
 
@@ -251,7 +251,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 - [x] Environment variable documentation (`.env.example`)
 - [ ] Production deployment verified end-to-end
 - [ ] Monitoring / alerting setup (Grafana, Sentry, etc.)
-- [ ] Backup strategy for PostgreSQL
+- [x] Backup strategy for PostgreSQL (daily, verified, 30 kept; `scripts/backup-db.sh`, `scripts/restore-db.sh`)
 
 ---
 
@@ -373,7 +373,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 
 | Item | Description | Estimated Effort | Blocked By |
 |------|-------------|-----------------|------------|
-| PostgreSQL backup | 資料只存在自架的這台機器上，需要定期備份並驗證可還原 | Small | — |
+| Off-machine backup copy | 每日備份與資料庫在同一顆硬碟，需另存一份到其他裝置 | Small | — |
 
 ### Priority: Low
 
@@ -402,6 +402,7 @@ Travel-AI is an intelligent travel aggregation platform targeting Taiwanese trav
 | 0.6.1   | 2026-03-20 | SQLAdmin database browser (/admin), fix frontend 500 error (stale .next manifest), roundtrip ↔ arrow display |
 | 0.6.0   | 2026-03-20 | Monitor refactoring: fixed departure date + roundtrip support for all clients, subscription config (departure_date, return_date, trip_type, date_flexibility), expired subscription auto-cleanup, price-history date filters, frontend date pickers and trip type UI, i18n updates (12 locales) |
 | 0.7.0   | 2026-12-10 | Data sources reduced to Google Flights + Kiwi (Amadeus shut down, Skyscanner dropped); direct, adventure and hotel search fixed; price-drop alerts restored; Claude model updated to claude-sonnet-5-5; dev DB host port 5433 |
+| 0.9.1   | 2026-12-27 | Daily verified database backups and a restore script |
 | 0.9.0   | 2026-12-27 | Self-hosting over Tailscale with production images; ports closed to the LAN; chat streaming fixed in production |
 | 0.8.2   | 2026-12-27 | Launch blockers fixed: `/admin` login and off by default, public default secrets refused, production images build and run, migrations on deploy; Next.js 15.5.31; E2E and production smoke tests in CI |
 | 0.8.1   | 2026-12-10 | Chat conversation restored after a page reload (`GET /chat/{session_id}`), "New chat" button |

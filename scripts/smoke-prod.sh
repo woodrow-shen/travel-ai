@@ -61,7 +61,7 @@ expect("http://frontend:3000/api/auth/me", 401, 403)
 PY
 
 echo "== monitor is running"
-dc ps monitor --status running --quiet | grep -q .
+[ -n "$(dc ps monitor --status running --quiet)" ]
 
 echo "== backend listens on PORT"
 dc run --rm -T -d --no-deps --name travelai-smoke-port -e PORT=9123 backend >/dev/null
